@@ -1531,6 +1531,291 @@
 
       </div> <!-- End journeyModeContainer -->
 
+      <!-- ==============================================
+           16. LOCATION SHARING FULL EXPERIENCE CONTAINER
+           ============================================== -->
+      <div class="location-sharing-container" id="locationSharingContainer" aria-hidden="true">
+
+        <!-- ==========================================
+             SCREEN STATE A: LOCATION SHARING SETUP
+             (Left side of reference image)
+             ========================================== -->
+        <div class="locshare-screen-view active" id="screenLocShareSetup">
+          <!-- Status Bar -->
+          <div class="locshare-top-status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
+                <rect x="0" y="9" width="3" height="5" rx="0.7"/>
+                <rect x="5" y="6" width="3" height="8" rx="0.7"/>
+                <rect x="10" y="3" width="3" height="11" rx="0.7"/>
+                <rect x="15" y="0" width="3" height="14" rx="0.7"/>
+              </svg>
+              <svg class="status-icon battery-icon" viewBox="0 0 25 12" fill="currentColor">
+                <rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor"/>
+                <path d="M23 4.5v3c.6-.3 1-.8 1-1.5s-.4-1.2-1-1.5z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Setup Content Scroll Body -->
+          <div class="locshare-content-body">
+            <!-- Header Section -->
+            <div class="locshare-header-section">
+              <div class="locshare-header-title-row">
+                <h1 class="locshare-main-title">Location sharing</h1>
+                <button class="locshare-close-btn" id="btnCloseLocShareSetup" aria-label="Close Location Sharing">&times;</button>
+              </div>
+              <p class="locshare-subtitle">Choose who can see where you are.</p>
+            </div>
+
+            <!-- Current Location Map Card -->
+            <div class="locshare-map-card setup-map-card">
+              <div class="locshare-map-canvas">
+                <!-- Road / Grid SVG Lines -->
+                <svg class="locshare-roads-svg" viewBox="0 0 360 170" preserveAspectRatio="none">
+                  <line x1="-20" y1="55" x2="380" y2="75" stroke="#162234" stroke-width="6"/>
+                  <line x1="-20" y1="110" x2="380" y2="120" stroke="#18263A" stroke-width="5"/>
+                  <line x1="65" y1="-10" x2="85" y2="180" stroke="#152132" stroke-width="5"/>
+                  <line x1="195" y1="-10" x2="180" y2="180" stroke="#172437" stroke-width="6"/>
+                  <line x1="290" y1="-10" x2="310" y2="180" stroke="#141E2F" stroke-width="4"/>
+                </svg>
+
+                <!-- Center Location Beacon -->
+                <div class="locshare-beacon-wrapper setup-center">
+                  <div class="locshare-beacon-halo"></div>
+                  <div class="locshare-beacon-disc">
+                    <div class="locshare-beacon-ring"></div>
+                  </div>
+                </div>
+
+                <!-- Bottom Label: Current location -->
+                <div class="locshare-map-footer-label">
+                  <span>Current location</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Share With Section -->
+            <div class="locshare-share-with-section">
+              <h3 class="locshare-section-label">Share with</h3>
+
+              <!-- Selectable Contacts List -->
+              <div class="locshare-contacts-list" id="locShareContactsList">
+                <!-- Contact 1: Mother (Selected by default) -->
+                <div class="locshare-contact-card selected" data-contact-id="mother" data-contact-name="Mother" role="button" tabindex="0">
+                  <div class="locshare-contact-left">
+                    <div class="locshare-contact-avatar avatar-m">
+                      <span>M</span>
+                    </div>
+                    <span class="locshare-contact-name">Mother</span>
+                  </div>
+                  <div class="locshare-checkbox checked">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Contact 2: Father (Selected by default) -->
+                <div class="locshare-contact-card selected" data-contact-id="father" data-contact-name="Father" role="button" tabindex="0">
+                  <div class="locshare-contact-left">
+                    <div class="locshare-contact-avatar avatar-f">
+                      <span>F</span>
+                    </div>
+                    <span class="locshare-contact-name">Father</span>
+                  </div>
+                  <div class="locshare-checkbox checked">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Contact 3: Best friend (Unselected by default) -->
+                <div class="locshare-contact-card" data-contact-id="bestfriend" data-contact-name="Best friend" role="button" tabindex="0">
+                  <div class="locshare-contact-left">
+                    <div class="locshare-contact-avatar avatar-b">
+                      <span>B</span>
+                    </div>
+                    <span class="locshare-contact-name">Best friend</span>
+                  </div>
+                  <div class="locshare-checkbox">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Frontend-only Validation Warning Banner -->
+              <div class="locshare-validation-banner" id="locShareValidationMsg" style="display: none;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" y1="8" x2="12" y2="12"></line>
+                  <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span>Select at least one contact to start sharing.</span>
+              </div>
+
+              <!-- Explanation Text -->
+              <p class="locshare-explanation-text">
+                Sharing only runs while you choose. You can<br>stop anytime.
+              </p>
+
+              <!-- Start Sharing Primary Button -->
+              <div class="locshare-bottom-action">
+                <button class="btn-start-sharing" id="btnStartLocSharing">
+                  <span>Start sharing</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             SCREEN STATE B: LOCATION SHARING ACTIVE
+             (Right side of reference image)
+             ========================================== -->
+        <div class="locshare-screen-view" id="screenLocShareActive">
+          <!-- Status Bar -->
+          <div class="locshare-top-status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
+                <rect x="0" y="9" width="3" height="5" rx="0.7"/>
+                <rect x="5" y="6" width="3" height="8" rx="0.7"/>
+                <rect x="10" y="3" width="3" height="11" rx="0.7"/>
+                <rect x="15" y="0" width="3" height="14" rx="0.7"/>
+              </svg>
+              <svg class="status-icon battery-icon" viewBox="0 0 25 12" fill="currentColor">
+                <rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor"/>
+                <path d="M23 4.5v3c.6-.3 1-.8 1-1.5s-.4-1.2-1-1.5z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Active Content Body -->
+          <div class="locshare-content-body active-body">
+            <!-- Header Row with Active Badge -->
+            <div class="locshare-active-header">
+              <h1 class="locshare-main-title">Location sharing</h1>
+              <div class="locshare-status-pill">
+                <span class="status-pill-dot">●</span>
+                <span class="status-pill-text">Active</span>
+              </div>
+            </div>
+
+            <!-- Live Location Map Card -->
+            <div class="locshare-map-card active-map-card">
+              <div class="locshare-map-canvas">
+                <!-- Roads SVG Lines -->
+                <svg class="locshare-roads-svg" viewBox="0 0 360 280" preserveAspectRatio="none">
+                  <line x1="-20" y1="90" x2="380" y2="105" stroke="#162234" stroke-width="6"/>
+                  <line x1="-20" y1="180" x2="380" y2="195" stroke="#18263A" stroke-width="5"/>
+                  <line x1="90" y1="-10" x2="115" y2="290" stroke="#152132" stroke-width="5"/>
+                  <line x1="240" y1="-10" x2="220" y2="290" stroke="#172437" stroke-width="6"/>
+                  <line x1="310" y1="-10" x2="330" y2="290" stroke="#141E2F" stroke-width="4"/>
+                </svg>
+
+                <!-- Mother Marker (Upper-Right) -->
+                <div class="locshare-contact-marker-container loc-mother" id="markerContactMother">
+                  <span class="marker-contact-name">Mother</span>
+                  <div class="marker-contact-beacon teal-beacon">
+                    <div class="marker-contact-halo"></div>
+                    <div class="marker-contact-dot"></div>
+                  </div>
+                </div>
+
+                <!-- Dynamic Contact Markers for Father & Best friend -->
+                <div class="locshare-contact-marker-container loc-father" id="markerContactFather" style="display: none;">
+                  <span class="marker-contact-name">Father</span>
+                  <div class="marker-contact-beacon blue-beacon">
+                    <div class="marker-contact-halo"></div>
+                    <div class="marker-contact-dot"></div>
+                  </div>
+                </div>
+
+                <div class="locshare-contact-marker-container loc-bestfriend" id="markerContactBestFriend" style="display: none;">
+                  <span class="marker-contact-name">Best friend</span>
+                  <div class="marker-contact-beacon purple-beacon">
+                    <div class="marker-contact-halo"></div>
+                    <div class="marker-contact-dot"></div>
+                  </div>
+                </div>
+
+                <!-- User Marker: You (Center-Lower) -->
+                <div class="locshare-user-marker-container">
+                  <div class="locshare-user-beacon">
+                    <div class="user-beacon-halo"></div>
+                    <div class="user-beacon-disc">
+                      <div class="user-beacon-ring"></div>
+                    </div>
+                  </div>
+                  <span class="marker-user-name">You</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Shared With Info Card -->
+            <div class="locshare-shared-info-card">
+              <h4 class="shared-card-heading">Shared with</h4>
+
+              <!-- Dynamic Pills Container -->
+              <div class="shared-contacts-chips" id="activeSharedChipsContainer">
+                <span class="shared-chip">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <span>Mother</span>
+                </span>
+                <span class="shared-chip">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                  </svg>
+                  <span>Father</span>
+                </span>
+              </div>
+
+              <!-- Sharing Duration -->
+              <div class="shared-duration-row">
+                <svg class="duration-clock-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <polyline points="12 6 12 12 16 14"></polyline>
+                </svg>
+                <span class="duration-text" id="locShareDurationText">Sharing for 12 min</span>
+              </div>
+            </div>
+
+            <!-- Stop Sharing Outlined Red Action -->
+            <div class="locshare-active-bottom-action">
+              <button class="btn-stop-sharing" id="btnStopLocSharing">
+                <span>Stop sharing</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             STOP SHARING CONFIRMATION MODAL
+             ========================================== -->
+        <div class="locshare-dialog-backdrop" id="modalStopSharingConfirm">
+          <div class="locshare-dialog-box">
+            <h3 class="dialog-title">Stop location sharing?</h3>
+            <p class="dialog-message">Your selected contacts will no longer be able to see your location.</p>
+            <div class="dialog-action-buttons">
+              <button class="btn-dialog-secondary" id="btnContinueLocSharing">Continue sharing</button>
+              <button class="btn-dialog-danger" id="btnConfirmStopLocSharing">Stop sharing</button>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- End locationSharingContainer -->
+
       <!-- Home Indicator Bar (iOS style bottom pill) -->
       <div class="home-indicator-pill"></div>
 

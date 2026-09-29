@@ -662,7 +662,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // 3. QUICK ACTIONS & TOP HEADER EVENTS
   // =========================================================================
   if (cardShareLocation) {
-    cardShareLocation.addEventListener('click', () => openDrawer(drawerLocation));
+    cardShareLocation.addEventListener('click', () => openLocationSharingFlow('setup'));
   }
 
   if (cardSafetyTimer) {
@@ -714,7 +714,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (toolLocationSharing) {
-    toolLocationSharing.addEventListener('click', () => openDrawer(drawerLocation));
+    toolLocationSharing.addEventListener('click', () => openLocationSharingFlow('setup'));
   }
 
   if (toolJourneyMode) {
@@ -883,9 +883,196 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // =========================================================================
+  // 17. LOCATION SHARING CONTROLLER (MASTER UI/UX PROTOCOL)
+  // =========================================================================
+  const locationSharingContainer = document.getElementById('locationSharingContainer');
+  const screenLocShareSetup = document.getElementById('screenLocShareSetup');
+  const screenLocShareActive = document.getElementById('screenLocShareActive');
+  const btnCloseLocShareSetup = document.getElementById('btnCloseLocShareSetup');
+  const btnStartLocSharing = document.getElementById('btnStartLocSharing');
+  const btnStopLocSharing = document.getElementById('btnStopLocSharing');
+  const modalStopSharingConfirm = document.getElementById('modalStopSharingConfirm');
+  const btnContinueLocSharing = document.getElementById('btnContinueLocSharing');
+  const btnConfirmStopLocSharing = document.getElementById('btnConfirmStopLocSharing');
+  const locShareContactsList = document.getElementById('locShareContactsList');
+  const locShareValidationMsg = document.getElementById('locShareValidationMsg');
+  const activeSharedChipsContainer = document.getElementById('activeSharedChipsContainer');
+  const locShareDurationText = document.getElementById('locShareDurationText');
+  const markerContactMother = document.getElementById('markerContactMother');
+  const markerContactFather = document.getElementById('markerContactFather');
+  const markerContactBestFriend = document.getElementById('markerContactBestFriend');
+
+  // Contact dictionary and initial selection (Mother + Father selected, Best friend unselected)
+  const locShareContacts = [
+    { id: 'mother', name: 'Mother', initial: 'M' },
+    { id: 'father', name: 'Father', initial: 'F' },
+    { id: 'bestfriend', name: 'Best friend', initial: 'B' }
+  ];
+
+  let selectedLocShareContacts = new Set(['mother', 'father']);
+  let locSharingElapsedMinutes = 12; // Reference: "Sharing for 12 min"
+
+  function openLocationSharingFlow(state = 'setup') {
+    if (!locationSharingContainer) return;
+    locationSharingContainer.classList.add('open');
+    locationSharingContainer.setAttribute('aria-hidden', 'false');
+
+    if (state === 'active') {
+      if (screenLocShareSetup) screenLocShareSetup.classList.remove('active');
+      if (screenLocShareActive) screenLocShareActive.classList.add('active');
+      renderActiveLocationSharing();
+    } else {
+      if (screenLocShareActive) screenLocShareActive.classList.remove('active');
+      if (screenLocShareSetup) screenLocShareSetup.classList.add('active');
+      renderSetupContactCards();
+    }
+  }
+
+  function closeLocationSharingFlow() {
+    if (!locationSharingContainer) return;
+    locationSharingContainer.classList.remove('open');
+    locationSharingContainer.setAttribute('aria-hidden', 'true');
+    if (modalStopSharingConfirm) modalStopSharingConfirm.classList.remove('active');
+  }
+
+  function renderSetupContactCards() {
+    if (!locShareContactsList) return;
+    const cards = locShareContactsList.querySelectorAll('.locshare-contact-card');
+    cards.forEach(card => {
+      const contactId = card.getAttribute('data-contact-id');
+      const isSelected = selectedLocShareContacts.has(contactId);
+      card.classList.toggle('selected', isSelected);
+      const checkbox = card.querySelector('.locshare-checkbox');
+      if (checkbox) checkbox.classList.toggle('checked', isSelected);
+    });
+
+    if (locShareValidationMsg && selectedLocShareContacts.size > 0) {
+      locShareValidationMsg.style.display = 'none';
+    }
+  }
+
+  function toggleLocShareContact(contactId) {
+    if (selectedLocShareContacts.has(contactId)) {
+      selectedLocShareContacts.delete(contactId);
+    } else {
+      selectedLocShareContacts.add(contactId);
+    }
+    renderSetupContactCards();
+  }
+
+  function renderActiveLocationSharing() {
+    // 1. Render chips
+    if (activeSharedChipsContainer) {
+      activeSharedChipsContainer.innerHTML = '';
+      locShareContacts.forEach(contact => {
+        if (selectedLocShareContacts.has(contact.id)) {
+          const chip = document.createElement('span');
+          chip.className = 'shared-chip';
+          chip.innerHTML = `
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>${contact.name}</span>
+          `;
+          activeSharedChipsContainer.appendChild(chip);
+        }
+      });
+    }
+
+    // 2. Update map markers (Per Section 12: Mother is primary visible contact marker matching reference image)
+    const showMother = selectedLocShareContacts.has('mother');
+    const showFather = !showMother && selectedLocShareContacts.has('father');
+    const showBestFriend = !showMother && !showFather && selectedLocShareContacts.has('bestfriend');
+
+    if (markerContactMother) {
+      markerContactMother.style.display = showMother ? 'flex' : 'none';
+    }
+    if (markerContactFather) {
+      markerContactFather.style.display = showFather ? 'flex' : 'none';
+    }
+    if (markerContactBestFriend) {
+      markerContactBestFriend.style.display = showBestFriend ? 'flex' : 'none';
+    }
+
+    // 3. Update duration
+    if (locShareDurationText) {
+      locShareDurationText.textContent = `Sharing for ${locSharingElapsedMinutes} min`;
+    }
+  }
+
+  // Contact list click listeners
+  if (locShareContactsList) {
+    locShareContactsList.querySelectorAll('.locshare-contact-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const contactId = card.getAttribute('data-contact-id');
+        if (contactId) toggleLocShareContact(contactId);
+      });
+    });
+  }
+
+  // Close Setup
+  if (btnCloseLocShareSetup) {
+    btnCloseLocShareSetup.addEventListener('click', () => {
+      closeLocationSharingFlow();
+    });
+  }
+
+  // Start Sharing Button
+  if (btnStartLocSharing) {
+    btnStartLocSharing.addEventListener('click', () => {
+      if (selectedLocShareContacts.size === 0) {
+        if (locShareValidationMsg) locShareValidationMsg.style.display = 'flex';
+        showToast('⚠️ Select at least one contact to start sharing.');
+        return;
+      }
+
+      if (locShareValidationMsg) locShareValidationMsg.style.display = 'none';
+
+      // Transition to State B: Location Sharing Active
+      if (screenLocShareSetup) screenLocShareSetup.classList.remove('active');
+      if (screenLocShareActive) screenLocShareActive.classList.add('active');
+      renderActiveLocationSharing();
+
+      const names = Array.from(selectedLocShareContacts).map(id => {
+        const c = locShareContacts.find(item => item.id === id);
+        return c ? c.name : id;
+      }).join(', ');
+      showToast(`📍 Live location sharing started with ${names}`);
+    });
+  }
+
+  // Stop Sharing Button -> Confirm Dialog
+  if (btnStopLocSharing) {
+    btnStopLocSharing.addEventListener('click', () => {
+      if (modalStopSharingConfirm) modalStopSharingConfirm.classList.add('active');
+    });
+  }
+
+  // Continue Sharing Button (Modal)
+  if (btnContinueLocSharing) {
+    btnContinueLocSharing.addEventListener('click', () => {
+      if (modalStopSharingConfirm) modalStopSharingConfirm.classList.remove('active');
+    });
+  }
+
+  // Confirm Stop Sharing Button (Modal)
+  if (btnConfirmStopLocSharing) {
+    btnConfirmStopLocSharing.addEventListener('click', () => {
+      if (modalStopSharingConfirm) modalStopSharingConfirm.classList.remove('active');
+      if (screenLocShareActive) screenLocShareActive.classList.remove('active');
+      if (screenLocShareSetup) screenLocShareSetup.classList.add('active');
+      renderSetupContactCards();
+      showToast('Location sharing stopped. Contacts notified.');
+    });
+  }
+
   // Global test hooks for prototype inspection
   window.openEmergencyFlow = openEmergencyFlow;
   window.closeEmergencyFlow = closeEmergencyFlow;
   window.openJourneyFlow = openJourneyFlow;
   window.closeJourneyFlow = closeJourneyFlow;
+  window.openLocationSharingFlow = openLocationSharingFlow;
+  window.closeLocationSharingFlow = closeLocationSharingFlow;
 });
