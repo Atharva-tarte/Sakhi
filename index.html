@@ -653,6 +653,467 @@
         </button>
       </nav>
 
+      <!-- ==============================================
+           EMERGENCY MODE SYSTEM (REFERENCE RECREATION)
+           Dedicated Emergency Experience with State A & State B
+           ============================================== -->
+      <div class="emergency-mode-container" id="emergencyModeContainer" aria-hidden="true">
+        
+        <!-- ==========================================
+             SCREEN STATE A: SOS ACTIVATION / COUNTDOWN
+             (Left side of reference image)
+             ========================================== -->
+        <div class="emergency-screen-view active" id="screenSosActivation">
+          <!-- Status Bar -->
+          <div class="emergency-top-status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
+                <rect x="0" y="9" width="3" height="5" rx="0.7"/>
+                <rect x="5" y="6" width="3" height="8" rx="0.7"/>
+                <rect x="10" y="3" width="3" height="11" rx="0.7"/>
+                <rect x="15" y="0" width="3" height="14" rx="0.7"/>
+              </svg>
+              <svg class="status-icon battery-icon" viewBox="0 0 25 12" fill="currentColor">
+                <rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor"/>
+                <path d="M23 4.5v3c.6-.3 1-.8 1-1.5s-.4-1.2-1-1.5z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Activation Main Content -->
+          <div class="activation-content-body">
+            <!-- Header Section -->
+            <div class="activation-header-section">
+              <span class="activation-eyebrow">SOS activation</span>
+              <h1 class="activation-main-title">Keep holding to send alert</h1>
+            </div>
+
+            <!-- Central Circular Countdown Control -->
+            <div class="activation-countdown-zone">
+              <div class="countdown-circle-assembly" id="countdownCircleAssembly">
+                <!-- Faint outermost red beacon depth ring -->
+                <div class="countdown-outer-glow-ring"></div>
+                <div class="countdown-middle-faint-ring"></div>
+
+                <!-- SVG Progress Ring System (r = 100, 240x240) -->
+                <svg class="countdown-progress-svg" viewBox="0 0 240 240">
+                  <!-- Dark Track Ring -->
+                  <circle class="countdown-ring-track" cx="120" cy="120" r="100" />
+                  <!-- Glowing Red Progress Arc (Circumference 628.32) -->
+                  <circle class="countdown-ring-fill" id="countdownSvgFill" cx="120" cy="120" r="100" />
+                </svg>
+
+                <!-- Large Central Red Circle Core -->
+                <div class="countdown-core-disc">
+                  <span class="countdown-digit" id="countdownDigitDisplay">2</span>
+                  <span class="countdown-seconds-label">seconds</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Activation Information -->
+            <div class="activation-instruction-box">
+              <p class="activation-instruction-text">
+                Your chosen contacts will be alerted the<br>moment the ring completes.
+              </p>
+            </div>
+
+            <!-- Release to Cancel Button -->
+            <div class="activation-bottom-action">
+              <button class="btn-release-cancel" id="btnReleaseCancel" aria-label="Release to cancel alert">
+                <span>Release to cancel</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             SCREEN STATE B: SOS ACTIVE / IN PROGRESS
+             (Right side of reference image)
+             ========================================== -->
+        <div class="emergency-screen-view" id="screenSosActive">
+          <!-- Status Bar -->
+          <div class="emergency-top-status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
+                <rect x="0" y="9" width="3" height="5" rx="0.7"/>
+                <rect x="5" y="6" width="3" height="8" rx="0.7"/>
+                <rect x="10" y="3" width="3" height="11" rx="0.7"/>
+                <rect x="15" y="0" width="3" height="14" rx="0.7"/>
+              </svg>
+              <svg class="status-icon battery-icon" viewBox="0 0 25 12" fill="currentColor">
+                <rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor"/>
+                <path d="M23 4.5v3c.6-.3 1-.8 1-1.5s-.4-1.2-1-1.5z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- SOS Active Scroll Body -->
+          <div class="sos-active-scroll-body">
+            
+            <!-- Top Status Bar Row: SOS Active Pill + Elapsed Timer -->
+            <div class="sos-active-header-row">
+              <div class="sos-active-status-pill">
+                <span class="sos-active-indicator-dot"></span>
+                <span class="sos-active-pill-title">SOS active</span>
+              </div>
+              <div class="sos-elapsed-timer-badge" id="sosElapsedTimerDisplay">
+                00:42
+              </div>
+            </div>
+
+            <!-- Live Location Map Card -->
+            <div class="sos-map-card">
+              <div class="sos-map-canvas-container">
+                <!-- Dark Stylized Geometric Grid Roads -->
+                <svg class="sos-map-lines-svg" viewBox="0 0 360 170" preserveAspectRatio="none">
+                  <line x1="-20" y1="45" x2="380" y2="125" stroke="#1E2A3E" stroke-width="7" stroke-linecap="round"/>
+                  <line x1="-20" y1="115" x2="380" y2="55" stroke="#1E2A3E" stroke-width="6" stroke-linecap="round"/>
+                  <line x1="120" y1="-20" x2="165" y2="190" stroke="#1A2537" stroke-width="6" stroke-linecap="round"/>
+                  <line x1="275" y1="-20" x2="245" y2="190" stroke="#1A2537" stroke-width="5" stroke-linecap="round"/>
+                  <line x1="55" y1="-20" x2="95" y2="190" stroke="#172233" stroke-width="4" stroke-linecap="round"/>
+                  <line x1="0" y1="28" x2="360" y2="28" stroke="#162030" stroke-width="3"/>
+                  <line x1="0" y1="145" x2="360" y2="145" stroke="#162030" stroke-width="3"/>
+                </svg>
+
+                <!-- Concentric Radar Beacon Pulses -->
+                <div class="map-radar-pulse pulse-large"></div>
+                <div class="map-radar-pulse pulse-small"></div>
+
+                <!-- Emergency Location Pin Marker (Red Core + White Ring) -->
+                <div class="map-emergency-pin">
+                  <div class="pin-soft-glow"></div>
+                  <div class="pin-white-circle"></div>
+                  <div class="pin-red-dot"></div>
+                </div>
+              </div>
+
+              <!-- Map Card Footer Label -->
+              <div class="sos-map-footer">
+                <span class="sos-map-footer-label">Live location shared</span>
+              </div>
+            </div>
+
+            <!-- Emergency Alert Summary Heading -->
+            <div class="sos-alert-summary-header">
+              <h2 class="sos-summary-title">Alerts sent to your chosen contacts</h2>
+            </div>
+
+            <!-- 3 Alert Channel Cards -->
+            <div class="sos-alert-cards-stack">
+              
+              <!-- CARD 1: Calls (Teal Accent) -->
+              <div class="sos-channel-card card-calls" id="cardActiveCalls" role="button" tabindex="0">
+                <div class="channel-card-left">
+                  <div class="channel-icon-box teal-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                    </svg>
+                  </div>
+                  <span class="channel-title">Calls</span>
+                </div>
+                <div class="channel-card-right">
+                  <span class="channel-recipient-count">2 contacts</span>
+                  <div class="channel-check-badge teal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CARD 2: SMS (Blue Accent) -->
+              <div class="sos-channel-card card-sms" id="cardActiveSms" role="button" tabindex="0">
+                <div class="channel-card-left">
+                  <div class="channel-icon-box blue-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                  </div>
+                  <span class="channel-title">SMS</span>
+                </div>
+                <div class="channel-card-right">
+                  <span class="channel-recipient-count">3 contacts</span>
+                  <div class="channel-check-badge blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- CARD 3: Notifications (Amber Accent) -->
+              <div class="sos-channel-card card-notifs" id="cardActiveNotifs" role="button" tabindex="0">
+                <div class="channel-card-left">
+                  <div class="channel-icon-box amber-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                  </div>
+                  <span class="channel-title">Notifications</span>
+                </div>
+                <div class="channel-card-right">
+                  <span class="channel-recipient-count">2 contacts</span>
+                  <div class="channel-check-badge amber">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+
+            <!-- View Details Link -->
+            <div class="sos-view-details-wrapper">
+              <button class="btn-sos-view-details" id="btnSosViewDetails">
+                View details
+              </button>
+            </div>
+
+            <!-- Bottom Action Buttons: Call Contact & End Emergency -->
+            <div class="sos-active-bottom-actions">
+              <button class="btn-sos-action btn-call-contact" id="btnActiveCallContact">
+                <span>Call contact</span>
+              </button>
+              <button class="btn-sos-action btn-end-emergency" id="btnActiveEndEmergency">
+                <span>End emergency</span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ==========================================
+             SCREEN STATE C: EMERGENCY RESOLVED
+             Calm Teal / Emerald Success Feedback
+             ========================================== -->
+        <div class="emergency-screen-view" id="screenSosResolved">
+          <div class="resolved-content-body">
+            <div class="resolved-icon-container">
+              <div class="resolved-glow-halo"></div>
+              <div class="resolved-circle-emblem">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <polyline points="9 12 11 14 15 10"/>
+                </svg>
+              </div>
+            </div>
+            <h2 class="resolved-title">Emergency Resolved</h2>
+            <p class="resolved-description">
+              Your emergency session has safely ended.<br>
+              All chosen contacts have received your safety confirmation.
+            </p>
+
+            <div class="resolved-summary-box">
+              <div class="resolved-summary-row">
+                <span>Duration</span>
+                <strong id="resolvedDurationText">00:42</strong>
+              </div>
+              <div class="resolved-summary-row">
+                <span>Alerts Sent</span>
+                <strong>7 Dispatched</strong>
+              </div>
+              <div class="resolved-summary-row">
+                <span>Location Status</span>
+                <strong class="text-teal">Deactivated Safely</strong>
+              </div>
+            </div>
+
+            <button class="btn-return-home" id="btnReturnHome">
+              <span>Return to Home</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             EMERGENCY CONFIRMATION MODAL
+             "End Emergency?" Dialog
+             ========================================== -->
+        <div class="emergency-dialog-backdrop" id="modalEndEmergencyConfirm">
+          <div class="emergency-dialog-box">
+            <div class="dialog-danger-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="12" y1="8" x2="12" y2="12"></line>
+                <line x1="12" y1="16" x2="12.01" y2="16"></line>
+              </svg>
+            </div>
+            <h3 class="dialog-title">End Emergency?</h3>
+            <p class="dialog-message">Are you sure you want to end the current emergency session?</p>
+            <div class="dialog-action-buttons">
+              <button class="btn-dialog-secondary" id="btnCancelEndEmergency">Continue Emergency</button>
+              <button class="btn-dialog-primary-danger" id="btnConfirmEndEmergency">End Emergency</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             EMERGENCY ALERT DETAILS SHEET
+             Full breakdown of chosen contacts
+             ========================================== -->
+        <div class="emergency-drawer-backdrop" id="drawerEmergencyDetails">
+          <div class="emergency-drawer-sheet">
+            <div class="sheet-drag-handle"></div>
+            <div class="emergency-drawer-header">
+              <div>
+                <h3>Emergency Alert Details</h3>
+                <p>Specific channel recipient breakdown</p>
+              </div>
+              <button class="sheet-close-btn" id="btnCloseDetailsDrawer">&times;</button>
+            </div>
+
+            <div class="emergency-details-body">
+              <!-- Session Status Pill -->
+              <div class="session-status-card">
+                <div class="session-stat-item">
+                  <span class="label">SESSION</span>
+                  <span class="val text-red">● Active</span>
+                </div>
+                <div class="session-stat-item">
+                  <span class="label">LOCATION</span>
+                  <span class="val text-teal">Shared Live</span>
+                </div>
+                <div class="session-stat-item">
+                  <span class="label">STARTED</span>
+                  <span class="val" id="detailsStartTime">9:41 PM</span>
+                </div>
+              </div>
+
+              <!-- Channel 1: Calls -->
+              <div class="details-channel-group">
+                <div class="details-channel-title-row">
+                  <div class="channel-badge teal">📞 Calls</div>
+                  <span class="channel-sub">2 of 4 contacts selected</span>
+                </div>
+                <div class="details-contact-pill-list">
+                  <div class="details-contact-chip">
+                    <span class="check-mark teal">✓</span>
+                    <span class="contact-name">Mother</span>
+                    <span class="contact-phone">+91 98220 12345</span>
+                  </div>
+                  <div class="details-contact-chip">
+                    <span class="check-mark teal">✓</span>
+                    <span class="contact-name">Father</span>
+                    <span class="contact-phone">+91 98220 54321</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Channel 2: SMS -->
+              <div class="details-channel-group">
+                <div class="details-channel-title-row">
+                  <div class="channel-badge blue">💬 SMS</div>
+                  <span class="channel-sub">3 of 4 contacts selected</span>
+                </div>
+                <div class="details-contact-pill-list">
+                  <div class="details-contact-chip">
+                    <span class="check-mark blue">✓</span>
+                    <span class="contact-name">Mother</span>
+                    <span class="contact-phone">+91 98220 12345</span>
+                  </div>
+                  <div class="details-contact-chip">
+                    <span class="check-mark blue">✓</span>
+                    <span class="contact-name">Father</span>
+                    <span class="contact-phone">+91 98220 54321</span>
+                  </div>
+                  <div class="details-contact-chip">
+                    <span class="check-mark blue">✓</span>
+                    <span class="contact-name">Friend (Priya)</span>
+                    <span class="contact-phone">+91 98220 67890</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Channel 3: App Notifications -->
+              <div class="details-channel-group">
+                <div class="details-channel-title-row">
+                  <div class="channel-badge amber">🔔 Notifications</div>
+                  <span class="channel-sub">2 of 4 contacts selected</span>
+                </div>
+                <div class="details-contact-pill-list">
+                  <div class="details-contact-chip">
+                    <span class="check-mark amber">✓</span>
+                    <span class="contact-name">Mother</span>
+                    <span class="contact-device">Push Delivered</span>
+                  </div>
+                  <div class="details-contact-chip">
+                    <span class="check-mark amber">✓</span>
+                    <span class="contact-name">Father</span>
+                    <span class="contact-device">Push Delivered</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Privacy / Choice Explanation Note -->
+              <div class="contact-selection-rule-box">
+                <p>💡 <strong>Contact-Selection Policy:</strong> Alerts are delivered strictly according to your customized channel preferences. Not all contacts receive all alert formats.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             QUICK CALL CONTACT DRAWER
+             ========================================== -->
+        <div class="emergency-drawer-backdrop" id="drawerCallContact">
+          <div class="emergency-drawer-sheet">
+            <div class="sheet-drag-handle"></div>
+            <div class="emergency-drawer-header">
+              <div>
+                <h3>Emergency Direct Call</h3>
+                <p>Connect immediately via simulated cellular call</p>
+              </div>
+              <button class="sheet-close-btn" id="btnCloseCallDrawer">&times;</button>
+            </div>
+
+            <div class="quick-call-list">
+              <button class="quick-call-option teal-outline" data-call="Mother">
+                <div class="call-avatar">M</div>
+                <div class="call-meta">
+                  <strong>Mother (Primary)</strong>
+                  <span>+91 98220 12345</span>
+                </div>
+                <span class="call-action-label">Call Now 📞</span>
+              </button>
+
+              <button class="quick-call-option teal-outline" data-call="Father">
+                <div class="call-avatar">D</div>
+                <div class="call-meta">
+                  <strong>Father</strong>
+                  <span>+91 98220 54321</span>
+                </div>
+                <span class="call-action-label">Call Now 📞</span>
+              </button>
+
+              <button class="quick-call-option red-outline" data-call="Police Control Room (112)">
+                <div class="call-avatar red">🚨</div>
+                <div class="call-meta">
+                  <strong>Emergency Control Room</strong>
+                  <span>Dial 112 (National Emergency)</span>
+                </div>
+                <span class="call-action-label red">Dial 112 🚨</span>
+              </button>
+
+              <button class="quick-call-option red-outline" data-call="Women Helpline (1091)">
+                <div class="call-avatar red">🛡️</div>
+                <div class="call-meta">
+                  <strong>Women Helpline India</strong>
+                  <span>Dial 1091 (Toll-Free 24x7)</span>
+                </div>
+                <span class="call-action-label red">Dial 1091 📞</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- End emergencyModeContainer -->
+
       <!-- Home Indicator Bar (iOS style bottom pill) -->
       <div class="home-indicator-pill"></div>
 
@@ -665,30 +1126,6 @@
        INTERACTIVE PROTOTYPE MODALS & DRAWERS
        ============================================== -->
 
-  <!-- 1. SOS Emergency Triggered Overlay (Simulated Alert) -->
-  <div class="modal-backdrop" id="modalSosAlert">
-    <div class="sos-alert-modal-content">
-      <div class="emergency-siren-animation">
-        <div class="pulsing-beacon">
-          <svg viewBox="0 0 24 24" fill="white" width="40" height="40">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
-          </svg>
-        </div>
-      </div>
-      <h3 class="alert-title">EMERGENCY SOS ACTIVATED</h3>
-      <p class="alert-subtitle">Dispatching live coordinates to emergency contacts & authorities in:</p>
-      
-      <div class="countdown-circle">
-        <span class="countdown-number" id="sosCountdown">5</span>
-      </div>
-
-      <div class="alert-action-buttons">
-        <button class="btn-cancel-alert" id="btnCancelSos">I'M SAFE — CANCEL ALERT</button>
-        <button class="btn-confirm-emergency" id="btnConfirmSos">DISPATCH NOW (SIMULATED)</button>
-      </div>
-      <p class="safe-disclaimer">UI Simulation only • No real phone call or 911/112 connection made</p>
-    </div>
-  </div>
 
   <!-- 2. Share Location Slide Drawer -->
   <div class="bottom-sheet-backdrop" id="drawerLocation">

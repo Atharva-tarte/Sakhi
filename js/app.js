@@ -7,10 +7,38 @@ document.addEventListener('DOMContentLoaded', () => {
   // DOM References
   const sosButton = document.getElementById('sosButton');
   const sosProgressBar = document.getElementById('sosProgressBar');
-  const modalSosAlert = document.getElementById('modalSosAlert');
-  const btnCancelSos = document.getElementById('btnCancelSos');
-  const btnConfirmSos = document.getElementById('btnConfirmSos');
-  const sosCountdown = document.getElementById('sosCountdown');
+
+  // Emergency Mode Master Container & Screens
+  const emergencyModeContainer = document.getElementById('emergencyModeContainer');
+  const screenSosActivation = document.getElementById('screenSosActivation');
+  const screenSosActive = document.getElementById('screenSosActive');
+  const screenSosResolved = document.getElementById('screenSosResolved');
+
+  // State A: Activation Elements
+  const countdownDigitDisplay = document.getElementById('countdownDigitDisplay');
+  const countdownSvgFill = document.getElementById('countdownSvgFill');
+  const btnReleaseCancel = document.getElementById('btnReleaseCancel');
+
+  // State B: Active Screen Elements
+  const sosElapsedTimerDisplay = document.getElementById('sosElapsedTimerDisplay');
+  const cardActiveCalls = document.getElementById('cardActiveCalls');
+  const cardActiveSms = document.getElementById('cardActiveSms');
+  const cardActiveNotifs = document.getElementById('cardActiveNotifs');
+  const btnSosViewDetails = document.getElementById('btnSosViewDetails');
+  const btnActiveCallContact = document.getElementById('btnActiveCallContact');
+  const btnActiveEndEmergency = document.getElementById('btnActiveEndEmergency');
+
+  // Confirmation Modal, Drawers & Resolved State
+  const modalEndEmergencyConfirm = document.getElementById('modalEndEmergencyConfirm');
+  const btnCancelEndEmergency = document.getElementById('btnCancelEndEmergency');
+  const btnConfirmEndEmergency = document.getElementById('btnConfirmEndEmergency');
+  const drawerEmergencyDetails = document.getElementById('drawerEmergencyDetails');
+  const btnCloseDetailsDrawer = document.getElementById('btnCloseDetailsDrawer');
+  const drawerCallContact = document.getElementById('drawerCallContact');
+  const btnCloseCallDrawer = document.getElementById('btnCloseCallDrawer');
+  const btnReturnHome = document.getElementById('btnReturnHome');
+  const resolvedDurationText = document.getElementById('resolvedDurationText');
+  const detailsStartTime = document.getElementById('detailsStartTime');
   
   // Navigation Tabs
   const navTabs = document.querySelectorAll('.nav-tab-item');
@@ -82,108 +110,315 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // =========================================================================
-  // 1. SOS BUTTON "HOLD TO ALERT" INTERACTIVE SYSTEM
+  // 1. SOS / EMERGENCY MODE DEDICATED CONTROLLER (TWO-STATE FLOW)
   // =========================================================================
-  let holdTimer = null;
-  let holdProgress = 0;
-  let countdownInterval = null;
-  const HOLD_DURATION_MS = 1800; // 1.8 seconds hold to trigger
-  const circumference = 515; // 2 * Math.PI * 82
+  let homeHoldTimer = null;
+  let homeHoldProgress = 0;
+  const HOME_HOLD_DURATION_MS = 1400; // Hold ~1.4s on home screen to enter activation
+  const homeCircumference = 515; // 2 * Math.PI * 82
 
-  function updateProgress(percent) {
+  // Activation Countdown State (State A)
+  let activationTimer = null;
+  let activationRemainingMs = 2800; // ~2.8s total countdown
+  const ACTIVATION_TOTAL_MS = 2800;
+  const activationCircumference = 628.32; // 2 * Math.PI * 100
+
+  // Active Emergency State (State B)
+  let elapsedTimerInterval = null;
+  let emergencyElapsedSeconds = 42; // Starts at 00:42 matching reference screenshot!
+
+  // Format MM:SS helper
+  function formatTime(seconds) {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  // Update Progress on Home Screen SOS button
+  function updateHomeProgress(percent) {
     if (!sosProgressBar) return;
-    const offset = circumference - (percent / 100) * circumference;
+    const offset = homeCircumference - (percent / 100) * homeCircumference;
     sosProgressBar.style.strokeDashoffset = offset;
   }
 
-  function startHold() {
-    holdProgress = 0;
-    sosButton.classList.add('holding');
-    const startTime = Date.now();
+  // Open Emergency Mode Flow
+  function openEmergencyFlow(targetScreen = 'activation') {
+    if (!emergencyModeContainer) return;
+    emergencyModeContainer.classList.add('active');
+    emergencyModeContainer.setAttribute('aria-hidden', 'false');
 
-    holdTimer = setInterval(() => {
-      const elapsed = Date.now() - startTime;
-      holdProgress = Math.min((elapsed / HOLD_DURATION_MS) * 100, 100);
-      updateProgress(holdProgress);
+    // Hide all sub-screens
+    [screenSosActivation, screenSosActive, screenSosResolved].forEach(s => s && s.classList.remove('active'));
 
-      if (holdProgress >= 100) {
-        clearInterval(holdTimer);
-        holdTimer = null;
-        sosButton.classList.remove('holding');
-        updateProgress(0);
-        triggerSosEmergencyModal();
-      }
-    }, 25);
-  }
-
-  function cancelHold() {
-    if (holdTimer) {
-      clearInterval(holdTimer);
-      holdTimer = null;
-      if (holdProgress > 10 && holdProgress < 100) {
-        showToast("Hold for 2 seconds to trigger emergency alert");
-      }
+    if (targetScreen === 'activation') {
+      if (screenSosActivation) screenSosActivation.classList.add('active');
+      startActivationCountdown();
+    } else if (targetScreen === 'active') {
+      if (screenSosActive) screenSosActive.classList.add('active');
+      startElapsedTimer();
     }
-    holdProgress = 0;
-    sosButton.classList.remove('holding');
-    updateProgress(0);
   }
 
-  if (sosButton) {
-    // Mouse Events
-    sosButton.addEventListener('mousedown', startHold);
-    window.addEventListener('mouseup', cancelHold);
+  // Close Emergency Mode Flow
+  function closeEmergencyFlow() {
+    if (!emergencyModeContainer) return;
+    stopActivationCountdown();
+    stopElapsedTimer();
 
-    // Touch Events
-    sosButton.addEventListener('touchstart', (e) => {
-      e.preventDefault();
-      startHold();
-    }, { passive: false });
-    window.addEventListener('touchend', cancelHold);
-    window.addEventListener('touchcancel', cancelHold);
+    // Close any dialogs or drawers
+    if (modalEndEmergencyConfirm) modalEndEmergencyConfirm.classList.remove('active');
+    if (drawerEmergencyDetails) drawerEmergencyDetails.classList.remove('active');
+    if (drawerCallContact) drawerCallContact.classList.remove('active');
 
-    // Click fallback for quick feedback
-    sosButton.addEventListener('click', (e) => {
-      if (holdProgress < 100) {
-        showToast("Press and hold for 2 seconds to alert");
+    emergencyModeContainer.classList.remove('active');
+    emergencyModeContainer.setAttribute('aria-hidden', 'true');
+
+    // Reset Home Screen button hold state
+    homeHoldProgress = 0;
+    if (sosButton) sosButton.classList.remove('holding');
+    updateHomeProgress(0);
+  }
+
+  // -------------------------------------------------------------------------
+  // STATE A: SOS ACTIVATION / COUNTDOWN LOGIC
+  // -------------------------------------------------------------------------
+  function startActivationCountdown() {
+    stopActivationCountdown();
+    activationRemainingMs = ACTIVATION_TOTAL_MS;
+
+    const startTimestamp = Date.now();
+    const initialSeconds = Math.ceil(activationRemainingMs / 1000);
+    if (countdownDigitDisplay) countdownDigitDisplay.textContent = initialSeconds.toString();
+
+    // Initial SVG Ring position
+    if (countdownSvgFill) {
+      // In the reference, at 2s remaining the ring is ~2/3 complete (offset ~209)
+      countdownSvgFill.style.strokeDashoffset = '209';
+    }
+
+    activationTimer = setInterval(() => {
+      const elapsed = Date.now() - startTimestamp;
+      const remaining = Math.max(ACTIVATION_TOTAL_MS - elapsed, 0);
+
+      // Remaining integer seconds
+      const currentSec = Math.ceil(remaining / 1000);
+      if (countdownDigitDisplay) {
+        countdownDigitDisplay.textContent = currentSec > 0 ? currentSec.toString() : "0";
       }
+
+      // Smooth progress ring completion
+      if (countdownSvgFill) {
+        const progressFraction = (ACTIVATION_TOTAL_MS - remaining) / ACTIVATION_TOTAL_MS;
+        const currentOffset = 628.32 * (1 - (0.66 + progressFraction * 0.34));
+        countdownSvgFill.style.strokeDashoffset = Math.max(currentOffset, 0);
+      }
+
+      if (remaining <= 0) {
+        stopActivationCountdown();
+        transitionToSosActive();
+      }
+    }, 40);
+  }
+
+  function stopActivationCountdown() {
+    if (activationTimer) {
+      clearInterval(activationTimer);
+      activationTimer = null;
+    }
+  }
+
+  // Release to Cancel button
+  if (btnReleaseCancel) {
+    btnReleaseCancel.addEventListener('click', () => {
+      stopActivationCountdown();
+      closeEmergencyFlow();
+      showToast("✅ Alert activation cancelled. You are safe.");
     });
   }
 
-  // Trigger SOS Emergency Simulation Modal
-  function triggerSosEmergencyModal() {
-    if (!modalSosAlert) return;
-    modalSosAlert.classList.add('active');
-    
-    let count = 5;
-    sosCountdown.textContent = count;
-    
-    if (countdownInterval) clearInterval(countdownInterval);
-    countdownInterval = setInterval(() => {
-      count--;
-      if (count <= 0) {
-        clearInterval(countdownInterval);
-        sosCountdown.textContent = "0";
-        showToast("🚨 Simulated emergency alert dispatched to guardians & 112");
-      } else {
-        sosCountdown.textContent = count;
+  // -------------------------------------------------------------------------
+  // STATE B: SOS ACTIVE / EMERGENCY IN PROGRESS LOGIC
+  // -------------------------------------------------------------------------
+  function transitionToSosActive() {
+    if (screenSosActivation) screenSosActivation.classList.remove('active');
+    if (screenSosActive) screenSosActive.classList.add('active');
+
+    // Dynamic start time
+    if (detailsStartTime) {
+      const now = new Date();
+      const hours = now.getHours() % 12 || 12;
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      const ampm = now.getHours() >= 12 ? 'PM' : 'AM';
+      detailsStartTime.textContent = `${hours}:${mins} ${ampm}`;
+    }
+
+    startElapsedTimer();
+    showToast("🚨 SOS ACTIVE: Live location & alerts dispatched to chosen contacts");
+  }
+
+  function startElapsedTimer() {
+    stopElapsedTimer();
+    emergencyElapsedSeconds = 42; // Start from reference 00:42
+    if (sosElapsedTimerDisplay) {
+      sosElapsedTimerDisplay.textContent = formatTime(emergencyElapsedSeconds);
+    }
+
+    elapsedTimerInterval = setInterval(() => {
+      emergencyElapsedSeconds++;
+      if (sosElapsedTimerDisplay) {
+        sosElapsedTimerDisplay.textContent = formatTime(emergencyElapsedSeconds);
       }
     }, 1000);
   }
 
-  if (btnCancelSos) {
-    btnCancelSos.addEventListener('click', () => {
-      if (countdownInterval) clearInterval(countdownInterval);
-      modalSosAlert.classList.remove('active');
-      showToast("✅ Emergency alert cancelled safely. You are protected.");
+  function stopElapsedTimer() {
+    if (elapsedTimerInterval) {
+      clearInterval(elapsedTimerInterval);
+      elapsedTimerInterval = null;
+    }
+  }
+
+  // Channel cards & View Details -> Open Details Drawer
+  const openDetailsHandler = () => {
+    if (drawerEmergencyDetails) {
+      drawerEmergencyDetails.classList.add('active');
+    }
+  };
+
+  if (btnSosViewDetails) btnSosViewDetails.addEventListener('click', openDetailsHandler);
+  if (cardActiveCalls) cardActiveCalls.addEventListener('click', openDetailsHandler);
+  if (cardActiveSms) cardActiveSms.addEventListener('click', openDetailsHandler);
+  if (cardActiveNotifs) cardActiveNotifs.addEventListener('click', openDetailsHandler);
+
+  if (btnCloseDetailsDrawer) {
+    btnCloseDetailsDrawer.addEventListener('click', () => {
+      if (drawerEmergencyDetails) drawerEmergencyDetails.classList.remove('active');
     });
   }
 
-  if (btnConfirmSos) {
-    btnConfirmSos.addEventListener('click', () => {
-      if (countdownInterval) clearInterval(countdownInterval);
-      modalSosAlert.classList.remove('active');
-      showToast("🚨 Alert transmitted to 4 Guardians (Simulated Mode)");
+  if (drawerEmergencyDetails) {
+    drawerEmergencyDetails.addEventListener('click', (e) => {
+      if (e.target === drawerEmergencyDetails) {
+        drawerEmergencyDetails.classList.remove('active');
+      }
+    });
+  }
+
+  // Call Contact Button -> Open Quick Call Drawer
+  if (btnActiveCallContact) {
+    btnActiveCallContact.addEventListener('click', () => {
+      if (drawerCallContact) drawerCallContact.classList.add('active');
+    });
+  }
+
+  if (btnCloseCallDrawer) {
+    btnCloseCallDrawer.addEventListener('click', () => {
+      if (drawerCallContact) drawerCallContact.classList.remove('active');
+    });
+  }
+
+  if (drawerCallContact) {
+    drawerCallContact.addEventListener('click', (e) => {
+      if (e.target === drawerCallContact) {
+        drawerCallContact.classList.remove('active');
+      }
+    });
+
+    drawerCallContact.querySelectorAll('.quick-call-option').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const contact = btn.getAttribute('data-call');
+        showToast(`📞 Simulating call to ${contact}...`);
+        drawerCallContact.classList.remove('active');
+      });
+    });
+  }
+
+  // End Emergency Button -> Open Confirmation Dialog
+  if (btnActiveEndEmergency) {
+    btnActiveEndEmergency.addEventListener('click', () => {
+      if (modalEndEmergencyConfirm) modalEndEmergencyConfirm.classList.add('active');
+    });
+  }
+
+  if (btnCancelEndEmergency) {
+    btnCancelEndEmergency.addEventListener('click', () => {
+      if (modalEndEmergencyConfirm) modalEndEmergencyConfirm.classList.remove('active');
+    });
+  }
+
+  // Confirm End Emergency -> Transition to Resolved State
+  if (btnConfirmEndEmergency) {
+    btnConfirmEndEmergency.addEventListener('click', () => {
+      if (modalEndEmergencyConfirm) modalEndEmergencyConfirm.classList.remove('active');
+      stopElapsedTimer();
+
+      if (resolvedDurationText) {
+        resolvedDurationText.textContent = formatTime(emergencyElapsedSeconds);
+      }
+
+      if (screenSosActive) screenSosActive.classList.remove('active');
+      if (screenSosResolved) screenSosResolved.classList.add('active');
+      showToast("Emergency session ended. Status safe.");
+    });
+  }
+
+  // Return to Home from Resolved Screen
+  if (btnReturnHome) {
+    btnReturnHome.addEventListener('click', () => {
+      closeEmergencyFlow();
+      showToast("Home protection restored.");
+    });
+  }
+
+  // -------------------------------------------------------------------------
+  // HOME SCREEN SOS BUTTON HOLD & TRIGGER
+  // -------------------------------------------------------------------------
+  function startHomeHold() {
+    homeHoldProgress = 0;
+    if (sosButton) sosButton.classList.add('holding');
+    const startTime = Date.now();
+
+    homeHoldTimer = setInterval(() => {
+      const elapsed = Date.now() - startTime;
+      homeHoldProgress = Math.min((elapsed / HOME_HOLD_DURATION_MS) * 100, 100);
+      updateHomeProgress(homeHoldProgress);
+
+      if (homeHoldProgress >= 100) {
+        clearInterval(homeHoldTimer);
+        homeHoldTimer = null;
+        if (sosButton) sosButton.classList.remove('holding');
+        updateHomeProgress(0);
+        openEmergencyFlow('activation');
+      }
+    }, 25);
+  }
+
+  function cancelHomeHold() {
+    if (homeHoldTimer) {
+      clearInterval(homeHoldTimer);
+      homeHoldTimer = null;
+    }
+    homeHoldProgress = 0;
+    if (sosButton) sosButton.classList.remove('holding');
+    updateHomeProgress(0);
+  }
+
+  if (sosButton) {
+    sosButton.addEventListener('mousedown', startHomeHold);
+    window.addEventListener('mouseup', cancelHomeHold);
+
+    sosButton.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      startHomeHold();
+    }, { passive: false });
+    window.addEventListener('touchend', cancelHomeHold);
+    window.addEventListener('touchcancel', cancelHomeHold);
+
+    // Also support direct click to immediately launch/test the SOS Activation flow!
+    sosButton.addEventListener('click', () => {
+      if (homeHoldProgress < 100) {
+        openEmergencyFlow('activation');
+      }
     });
   }
 
@@ -444,4 +679,8 @@ document.addEventListener('DOMContentLoaded', () => {
       sendUserChatMessage(question);
     });
   });
+
+  // Global test hooks for prototype inspection
+  window.openEmergencyFlow = openEmergencyFlow;
+  window.closeEmergencyFlow = closeEmergencyFlow;
 });
