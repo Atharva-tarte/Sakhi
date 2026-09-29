@@ -449,6 +449,216 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // =========================================================================
+  // JOURNEY MODE DEDICATED CONTROLLER (TWO-STATE FLOW)
+  // State A (Setup) -> State B (Active) -> State C (Completed)
+  // =========================================================================
+  const journeyModeContainer = document.getElementById('journeyModeContainer');
+  const screenJourneySetup = document.getElementById('screenJourneySetup');
+  const screenJourneyActive = document.getElementById('screenJourneyActive');
+  const screenJourneyCompleted = document.getElementById('screenJourneyCompleted');
+
+  // Setup Elements
+  const btnCloseJourneySetup = document.getElementById('btnCloseJourneySetup');
+  const btnSelectDestination = document.getElementById('btnSelectDestination');
+  const btnSelectTrustedContact = document.getElementById('btnSelectTrustedContact');
+  const btnStartJourney = document.getElementById('btnStartJourney');
+  const journeyDestVal = document.getElementById('journeyDestVal');
+  const setupEstimatedDuration = document.getElementById('setupEstimatedDuration');
+  const setupTrustedContactName = document.getElementById('setupTrustedContactName');
+
+  // Active Elements
+  const activeEtaDuration = document.getElementById('activeEtaDuration');
+  const activeSharingWithName = document.getElementById('activeSharingWithName');
+  const activeDestinationName = document.getElementById('activeDestinationName');
+  const btnActiveShareJourney = document.getElementById('btnActiveShareJourney');
+  const btnActiveEndJourney = document.getElementById('btnActiveEndJourney');
+
+  // Completed & Dialogs
+  const modalEndJourneyConfirm = document.getElementById('modalEndJourneyConfirm');
+  const btnCancelEndJourney = document.getElementById('btnCancelEndJourney');
+  const btnConfirmEndJourney = document.getElementById('btnConfirmEndJourney');
+  const btnFinishJourney = document.getElementById('btnFinishJourney');
+  const completedDuration = document.getElementById('completedDuration');
+  const completedDestination = document.getElementById('completedDestination');
+  const completedContact = document.getElementById('completedContact');
+
+  // Selection Drawers
+  const sheetSelectDestination = document.getElementById('sheetSelectDestination');
+  const btnCloseDestSheet = document.getElementById('btnCloseDestSheet');
+  const sheetSelectContact = document.getElementById('sheetSelectContact');
+  const btnCloseContactSheet = document.getElementById('btnCloseContactSheet');
+
+  // Journey State
+  let currentDestination = "Sunrise apartments";
+  let currentEstimatedTime = "32 min";
+  let currentEtaTime = "18 min";
+  let currentTrustedContact = "Mother";
+
+  function updateJourneyUI() {
+    if (journeyDestVal) journeyDestVal.textContent = currentDestination;
+    if (setupEstimatedDuration) setupEstimatedDuration.textContent = currentEstimatedTime;
+    if (setupTrustedContactName) setupTrustedContactName.textContent = currentTrustedContact;
+    if (activeEtaDuration) activeEtaDuration.textContent = currentEtaTime;
+    if (activeSharingWithName) activeSharingWithName.textContent = currentTrustedContact;
+    if (activeDestinationName) activeDestinationName.textContent = currentDestination;
+    if (completedDuration) completedDuration.textContent = currentEstimatedTime;
+    if (completedDestination) completedDestination.textContent = currentDestination;
+    if (completedContact) completedContact.textContent = `${currentTrustedContact} (Notified)`;
+  }
+
+  function openJourneyFlow(targetScreen = 'setup') {
+    if (!journeyModeContainer) return;
+    journeyModeContainer.classList.add('active');
+    journeyModeContainer.setAttribute('aria-hidden', 'false');
+
+    [screenJourneySetup, screenJourneyActive, screenJourneyCompleted].forEach(s => s && s.classList.remove('active'));
+
+    if (targetScreen === 'setup') {
+      if (screenJourneySetup) screenJourneySetup.classList.add('active');
+    } else if (targetScreen === 'active') {
+      if (screenJourneyActive) screenJourneyActive.classList.add('active');
+    } else if (targetScreen === 'completed') {
+      if (screenJourneyCompleted) screenJourneyCompleted.classList.add('active');
+    }
+    updateJourneyUI();
+  }
+
+  function closeJourneyFlow() {
+    if (!journeyModeContainer) return;
+    if (modalEndJourneyConfirm) modalEndJourneyConfirm.classList.remove('active');
+    if (sheetSelectDestination) sheetSelectDestination.classList.remove('active');
+    if (sheetSelectContact) sheetSelectContact.classList.remove('active');
+
+    journeyModeContainer.classList.remove('active');
+    journeyModeContainer.setAttribute('aria-hidden', 'true');
+  }
+
+  // Setup screen close button
+  if (btnCloseJourneySetup) {
+    btnCloseJourneySetup.addEventListener('click', closeJourneyFlow);
+  }
+
+  // Destination Selector Drawer
+  if (btnSelectDestination) {
+    btnSelectDestination.addEventListener('click', () => {
+      if (sheetSelectDestination) sheetSelectDestination.classList.add('active');
+    });
+  }
+
+  if (btnCloseDestSheet) {
+    btnCloseDestSheet.addEventListener('click', () => {
+      if (sheetSelectDestination) sheetSelectDestination.classList.remove('active');
+    });
+  }
+
+  if (sheetSelectDestination) {
+    sheetSelectDestination.addEventListener('click', (e) => {
+      if (e.target === sheetSelectDestination) {
+        sheetSelectDestination.classList.remove('active');
+      }
+    });
+
+    sheetSelectDestination.querySelectorAll('.dest-option-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sheetSelectDestination.querySelectorAll('.dest-option-item').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentDestination = btn.getAttribute('data-dest');
+        currentEstimatedTime = btn.getAttribute('data-time') || "32 min";
+        currentEtaTime = btn.getAttribute('data-eta') || "18 min";
+        updateJourneyUI();
+        sheetSelectDestination.classList.remove('active');
+        showToast(`📍 Destination set to ${currentDestination}`);
+      });
+    });
+  }
+
+  // Trusted Contact Selector Drawer
+  if (btnSelectTrustedContact) {
+    btnSelectTrustedContact.addEventListener('click', () => {
+      if (sheetSelectContact) sheetSelectContact.classList.add('active');
+    });
+  }
+
+  if (btnCloseContactSheet) {
+    btnCloseContactSheet.addEventListener('click', () => {
+      if (sheetSelectContact) sheetSelectContact.classList.remove('active');
+    });
+  }
+
+  if (sheetSelectContact) {
+    sheetSelectContact.addEventListener('click', (e) => {
+      if (e.target === sheetSelectContact) {
+        sheetSelectContact.classList.remove('active');
+      }
+    });
+
+    sheetSelectContact.querySelectorAll('.contact-select-item').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sheetSelectContact.querySelectorAll('.contact-select-item').forEach(b => {
+          b.classList.remove('active');
+          const radio = b.querySelector('.contact-select-radio');
+          if (radio) radio.textContent = '○';
+        });
+        btn.classList.add('active');
+        const radio = btn.querySelector('.contact-select-radio');
+        if (radio) radio.textContent = '●';
+        currentTrustedContact = btn.getAttribute('data-name');
+        updateJourneyUI();
+        sheetSelectContact.classList.remove('active');
+        showToast(`🛡️ Journey sharing contact set to ${currentTrustedContact}`);
+      });
+    });
+  }
+
+  // Start Journey Button -> Transition to State B: Journey Active
+  if (btnStartJourney) {
+    btnStartJourney.addEventListener('click', () => {
+      if (screenJourneySetup) screenJourneySetup.classList.remove('active');
+      if (screenJourneyActive) screenJourneyActive.classList.add('active');
+      updateJourneyUI();
+      showToast(`🚀 Journey started to ${currentDestination} • Sharing with ${currentTrustedContact}`);
+    });
+  }
+
+  // Share Journey Button in State B
+  if (btnActiveShareJourney) {
+    btnActiveShareJourney.addEventListener('click', () => {
+      showToast(`🔗 Journey live tracking link shared with ${currentTrustedContact}`);
+    });
+  }
+
+  // End Journey Button in State B -> Confirmation Dialog
+  if (btnActiveEndJourney) {
+    btnActiveEndJourney.addEventListener('click', () => {
+      if (modalEndJourneyConfirm) modalEndJourneyConfirm.classList.add('active');
+    });
+  }
+
+  if (btnCancelEndJourney) {
+    btnCancelEndJourney.addEventListener('click', () => {
+      if (modalEndJourneyConfirm) modalEndJourneyConfirm.classList.remove('active');
+    });
+  }
+
+  if (btnConfirmEndJourney) {
+    btnConfirmEndJourney.addEventListener('click', () => {
+      if (modalEndJourneyConfirm) modalEndJourneyConfirm.classList.remove('active');
+      if (screenJourneyActive) screenJourneyActive.classList.remove('active');
+      if (screenJourneyCompleted) screenJourneyCompleted.classList.add('active');
+      updateJourneyUI();
+      showToast("Journey ended safely. Contact notified.");
+    });
+  }
+
+  // Finish Journey Button -> Return to Home
+  if (btnFinishJourney) {
+    btnFinishJourney.addEventListener('click', () => {
+      closeJourneyFlow();
+      showToast("Returned to Home. Protection active.");
+    });
+  }
+
+  // =========================================================================
   // 3. QUICK ACTIONS & TOP HEADER EVENTS
   // =========================================================================
   if (cardShareLocation) {
@@ -460,7 +670,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (cardJourneyMode) {
-    cardJourneyMode.addEventListener('click', () => openDrawer(drawerJourney));
+    cardJourneyMode.addEventListener('click', () => openJourneyFlow('setup'));
   }
 
   if (cardEmergencyContacts) {
@@ -508,7 +718,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (toolJourneyMode) {
-    toolJourneyMode.addEventListener('click', () => openDrawer(drawerJourney));
+    toolJourneyMode.addEventListener('click', () => openJourneyFlow('setup'));
   }
 
   if (toolVoiceSafety) {
@@ -593,13 +803,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  const btnStartJourney = document.getElementById('btnStartJourney');
-  if (btnStartJourney) {
-    btnStartJourney.addEventListener('click', () => {
-      showToast("🚗 Monitored Journey Active: ETA 27 mins to Home");
-      setTimeout(() => closeDrawer(drawerJourney), 800);
-    });
-  }
 
   // Timer Preset chips
   const presetChips = document.querySelectorAll('.preset-chip');
@@ -683,4 +886,6 @@ document.addEventListener('DOMContentLoaded', () => {
   // Global test hooks for prototype inspection
   window.openEmergencyFlow = openEmergencyFlow;
   window.closeEmergencyFlow = closeEmergencyFlow;
+  window.openJourneyFlow = openJourneyFlow;
+  window.closeJourneyFlow = closeJourneyFlow;
 });

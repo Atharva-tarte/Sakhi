@@ -1114,6 +1114,423 @@
 
       </div> <!-- End emergencyModeContainer -->
 
+      <!-- ==============================================
+           JOURNEY MODE SYSTEM (REFERENCE RECREATION)
+           Dedicated Journey Mode with State A (Setup) & State B (Active)
+           ============================================== -->
+      <div class="journey-mode-container" id="journeyModeContainer" aria-hidden="true">
+
+        <!-- ==========================================
+             SCREEN STATE A: JOURNEY SETUP
+             (Left side of reference image)
+             ========================================== -->
+        <div class="journey-screen-view active" id="screenJourneySetup">
+          <!-- Status Bar -->
+          <div class="journey-top-status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
+                <rect x="0" y="9" width="3" height="5" rx="0.7"/>
+                <rect x="5" y="6" width="3" height="8" rx="0.7"/>
+                <rect x="10" y="3" width="3" height="11" rx="0.7"/>
+                <rect x="15" y="0" width="3" height="14" rx="0.7"/>
+              </svg>
+              <svg class="status-icon battery-icon" viewBox="0 0 25 12" fill="currentColor">
+                <rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor"/>
+                <path d="M23 4.5v3c.6-.3 1-.8 1-1.5s-.4-1.2-1-1.5z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Setup Content Scroll Body -->
+          <div class="journey-content-body">
+            <!-- Header Section -->
+            <div class="journey-header-section">
+              <div class="journey-header-title-row">
+                <h1 class="journey-main-title">Journey mode</h1>
+                <button class="journey-close-btn" id="btnCloseJourneySetup" aria-label="Close Journey Mode">&times;</button>
+              </div>
+              <p class="journey-subtitle">Where are you going?</p>
+            </div>
+
+            <!-- From / To Card -->
+            <div class="journey-from-to-card">
+              <!-- FROM Field -->
+              <div class="location-point-row from-row">
+                <div class="point-icon-box origin-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="8"/>
+                    <circle cx="12" cy="12" r="3" fill="currentColor"/>
+                  </svg>
+                </div>
+                <div class="point-text-meta">
+                  <span class="point-label">From</span>
+                  <span class="point-value" id="journeyOriginVal">Current location</span>
+                </div>
+              </div>
+
+              <!-- Thin Divider -->
+              <div class="points-divider-line"></div>
+
+              <!-- TO Field (Interactive) -->
+              <div class="location-point-row to-row" id="btnSelectDestination" role="button" tabindex="0">
+                <div class="point-icon-box destination-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                    <circle cx="12" cy="9" r="2.5" fill="currentColor"/>
+                  </svg>
+                </div>
+                <div class="point-text-meta">
+                  <span class="point-label">To</span>
+                  <span class="point-value highlight" id="journeyDestVal">Sunrise apartments</span>
+                </div>
+                <div class="point-chevron">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Route Preview Map Card -->
+            <div class="journey-route-preview-card">
+              <div class="route-map-canvas">
+                <!-- Background Road Grid Lines -->
+                <svg class="route-roads-svg" viewBox="0 0 360 140" preserveAspectRatio="none">
+                  <line x1="-20" y1="50" x2="380" y2="70" stroke="#1A2537" stroke-width="6"/>
+                  <line x1="-20" y1="95" x2="380" y2="105" stroke="#1A2537" stroke-width="5"/>
+                  <line x1="80" y1="-10" x2="110" y2="150" stroke="#182232" stroke-width="5"/>
+                  <line x1="220" y1="-10" x2="200" y2="150" stroke="#182232" stroke-width="6"/>
+                </svg>
+
+                <!-- Stylized Navigation Route Path (Cyan) -->
+                <svg class="navigation-route-svg" viewBox="0 0 360 140" preserveAspectRatio="none">
+                  <defs>
+                    <filter id="cyanGlow" x="-20%" y="-20%" width="140%" height="140%">
+                      <feGaussianBlur stdDeviation="3" result="blur" />
+                      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                    </filter>
+                  </defs>
+                  <!-- Route: (48, 102) -> (175, 78) -> (175, 52) -> (310, 42) -->
+                  <path class="route-glow-path" d="M 48 102 L 175 78 L 175 52 L 310 42" fill="none" stroke="#22D3EE" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#cyanGlow)" />
+                  <path class="route-core-path" d="M 48 102 L 175 78 L 175 52 L 310 42" fill="none" stroke="#67E8F9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+                  
+                  <!-- Origin Marker at (48, 102) -->
+                  <circle cx="48" cy="102" r="10" fill="#0E1624" stroke="#22D3EE" stroke-width="2.5" />
+                  <circle cx="48" cy="102" r="4.5" fill="#FFFFFF" />
+
+                  <!-- Destination Marker at (310, 42) -->
+                  <circle cx="310" cy="42" r="10" fill="#0E1624" stroke="#2DD4BF" stroke-width="2.5" />
+                  <circle cx="310" cy="42" r="4.5" fill="#2DD4BF" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Two Side-by-Side Information Cards -->
+            <div class="journey-info-cards-row">
+              <!-- Estimated Journey Card -->
+              <div class="journey-info-card">
+                <span class="info-card-label">Estimated journey</span>
+                <span class="info-card-value-lg" id="setupEstimatedDuration">32 min</span>
+              </div>
+
+              <!-- Trusted Contact Card (Interactive) -->
+              <div class="journey-info-card interactive" id="btnSelectTrustedContact" role="button" tabindex="0">
+                <span class="info-card-label">Trusted contact</span>
+                <div class="trusted-contact-val-row">
+                  <span class="info-card-value-md" id="setupTrustedContactName">Mother</span>
+                  <div class="contact-check-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                      <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Start Journey Primary Button -->
+            <div class="journey-bottom-action-single">
+              <button class="btn-start-journey" id="btnStartJourney">
+                <span>Start journey</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             SCREEN STATE B: JOURNEY ACTIVE
+             (Right side of reference image)
+             ========================================== -->
+        <div class="journey-screen-view" id="screenJourneyActive">
+          <!-- Status Bar -->
+          <div class="journey-top-status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
+                <rect x="0" y="9" width="3" height="5" rx="0.7"/>
+                <rect x="5" y="6" width="3" height="8" rx="0.7"/>
+                <rect x="10" y="3" width="3" height="11" rx="0.7"/>
+                <rect x="15" y="0" width="3" height="14" rx="0.7"/>
+              </svg>
+              <svg class="status-icon battery-icon" viewBox="0 0 25 12" fill="currentColor">
+                <rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor"/>
+                <path d="M23 4.5v3c.6-.3 1-.8 1-1.5s-.4-1.2-1-1.5z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Active Content Scroll Body -->
+          <div class="journey-content-body active-flow">
+            <!-- Active Header: Title + "● On track" Pill -->
+            <div class="journey-active-header-row">
+              <h1 class="journey-main-title">Journey active</h1>
+              <div class="journey-status-pill on-track">
+                <span class="status-pill-dot"></span>
+                <span class="status-pill-text">On track</span>
+              </div>
+            </div>
+
+            <!-- Active Journey Map Card (Taller Navigation View) -->
+            <div class="journey-active-map-card">
+              <div class="active-map-canvas">
+                <!-- Geometric Roads -->
+                <svg class="active-roads-svg" viewBox="0 0 360 220" preserveAspectRatio="none">
+                  <line x1="-20" y1="65" x2="380" y2="90" stroke="#1A2537" stroke-width="6"/>
+                  <line x1="-20" y1="140" x2="380" y2="155" stroke="#1A2537" stroke-width="6"/>
+                  <line x1="90" y1="-10" x2="120" y2="230" stroke="#182232" stroke-width="5"/>
+                  <line x1="260" y1="-10" x2="235" y2="230" stroke="#182232" stroke-width="6"/>
+                  <line x1="180" y1="-10" x2="195" y2="230" stroke="#172130" stroke-width="4"/>
+                </svg>
+
+                <!-- Navigation Route with Progress -->
+                <svg class="active-route-svg" viewBox="0 0 360 220" preserveAspectRatio="none">
+                  <defs>
+                    <filter id="activeCyanGlow" x="-30%" y="-30%" width="160%" height="160%">
+                      <feGaussianBlur stdDeviation="3.5" result="blur" />
+                      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+                    </filter>
+                  </defs>
+
+                  <!-- Origin Marker (Dimmed start) at (45, 168) -->
+                  <circle cx="45" cy="168" r="6" fill="#64748B" />
+
+                  <!-- Traversed Path: (45, 168) -> (165, 126) -> (165, 88) -->
+                  <path class="active-route-traversed" d="M 45 168 L 165 126 L 165 88" fill="none" stroke="#22D3EE" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#activeCyanGlow)" />
+                  <path class="active-route-traversed-core" d="M 45 168 L 165 126 L 165 88" fill="none" stroke="#E0F2FE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+                  <!-- Remaining Path: (165, 88) -> (295, 48) -->
+                  <path class="active-route-remaining" d="M 165 88 L 295 48" fill="none" stroke="#334155" stroke-width="3.5" stroke-dasharray="4 4" stroke-linecap="round" />
+
+                  <!-- Current Location Pulsing Pin at (165, 88) -->
+                  <circle cx="165" cy="88" r="18" fill="rgba(34, 211, 238, 0.2)" class="current-pos-beacon" />
+                  <circle cx="165" cy="88" r="10" fill="#0E1624" stroke="#22D3EE" stroke-width="3" />
+                  <circle cx="165" cy="88" r="4.5" fill="#FFFFFF" />
+
+                  <!-- Destination Pin at (295, 48) -->
+                  <circle cx="295" cy="48" r="9" fill="#0E1624" stroke="#2DD4BF" stroke-width="2.5" />
+                  <circle cx="295" cy="48" r="4" fill="#2DD4BF" />
+                </svg>
+              </div>
+            </div>
+
+            <!-- Two Side-by-Side Information Cards -->
+            <div class="journey-info-cards-row">
+              <!-- ETA Card -->
+              <div class="journey-info-card">
+                <span class="info-card-label">ETA</span>
+                <span class="info-card-value-lg" id="activeEtaDuration">18 min</span>
+              </div>
+
+              <!-- Sharing With Card -->
+              <div class="journey-info-card">
+                <span class="info-card-label">Sharing with</span>
+                <span class="info-card-value-md" id="activeSharingWithName">Mother</span>
+              </div>
+            </div>
+
+            <!-- Destination Summary Line -->
+            <div class="journey-destination-summary-row">
+              <div class="summary-pin-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                  <circle cx="12" cy="9" r="2.5"/>
+                </svg>
+              </div>
+              <span class="summary-dest-text">To <strong id="activeDestinationName">Sunrise apartments</strong></span>
+            </div>
+
+            <!-- Two Bottom Action Buttons: Share Journey & End Journey -->
+            <div class="journey-active-bottom-actions">
+              <button class="btn-journey-action btn-share-journey" id="btnActiveShareJourney">
+                <span>Share journey</span>
+              </button>
+              <button class="btn-journey-action btn-end-journey" id="btnActiveEndJourney">
+                <span>End journey</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             SCREEN STATE C: JOURNEY COMPLETED
+             Calm Teal Success Screen
+             ========================================== -->
+        <div class="journey-screen-view" id="screenJourneyCompleted">
+          <div class="journey-completed-body">
+            <div class="journey-completed-icon">
+              <div class="completed-halo"></div>
+              <div class="completed-circle-emblem">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <polyline points="9 12 11 14 15 10"/>
+                </svg>
+              </div>
+            </div>
+
+            <h2 class="completed-title">Journey completed</h2>
+            <p class="completed-desc">Your journey has ended safely.</p>
+
+            <div class="completed-stats-card">
+              <div class="stats-row">
+                <span>Journey Duration</span>
+                <strong id="completedDuration">32 mins</strong>
+              </div>
+              <div class="stats-row">
+                <span>Destination</span>
+                <strong id="completedDestination">Sunrise apartments</strong>
+              </div>
+              <div class="stats-row">
+                <span>Trusted Contact</span>
+                <strong id="completedContact">Mother (Notified)</strong>
+              </div>
+              <div class="stats-row">
+                <span>Safety Status</span>
+                <strong class="text-teal">Safe Arrival Verified</strong>
+              </div>
+            </div>
+
+            <button class="btn-finish-journey" id="btnFinishJourney">
+              <span>Return to Home</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             DESTINATION SELECTION BOTTOM SHEET
+             ========================================== -->
+        <div class="journey-drawer-backdrop" id="sheetSelectDestination">
+          <div class="journey-drawer-sheet">
+            <div class="sheet-drag-handle"></div>
+            <div class="journey-drawer-header">
+              <h3>Select Destination</h3>
+              <button class="sheet-close-btn" id="btnCloseDestSheet">&times;</button>
+            </div>
+            <div class="destination-options-list">
+              <button class="dest-option-item active" data-dest="Sunrise apartments" data-time="32 min" data-eta="18 min">
+                <span class="dest-icon">🏢</span>
+                <div class="dest-meta">
+                  <strong>Sunrise apartments</strong>
+                  <span>Main Street, Sector 4 • 8.4 km</span>
+                </div>
+                <span class="dest-check">✓</span>
+              </button>
+              <button class="dest-option-item" data-dest="Green Valley Apt" data-time="24 min" data-eta="14 min">
+                <span class="dest-icon">🏠</span>
+                <div class="dest-meta">
+                  <strong>Home (Green Valley Apt)</strong>
+                  <span>Hill Road, Pune • 6.2 km</span>
+                </div>
+                <span class="dest-check">✓</span>
+              </button>
+              <button class="dest-option-item" data-dest="City Center Library" data-time="15 min" data-eta="9 min">
+                <span class="dest-icon">📚</span>
+                <div class="dest-meta">
+                  <strong>City Center Library</strong>
+                  <span>University Road • 3.5 km</span>
+                </div>
+                <span class="dest-check">✓</span>
+              </button>
+              <button class="dest-option-item" data-dest="Metro Station North" data-time="18 min" data-eta="11 min">
+                <span class="dest-icon">🚇</span>
+                <div class="dest-meta">
+                  <strong>Metro Station North</strong>
+                  <span>Transit Corridor • 4.1 km</span>
+                </div>
+                <span class="dest-check">✓</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             TRUSTED CONTACT SELECTION BOTTOM SHEET
+             (Core Product Requirement: User selects contact)
+             ========================================== -->
+        <div class="journey-drawer-backdrop" id="sheetSelectContact">
+          <div class="journey-drawer-sheet">
+            <div class="sheet-drag-handle"></div>
+            <div class="journey-drawer-header">
+              <div>
+                <h3>Choose Trusted Contact</h3>
+                <p>Who receives your live Journey Mode sharing?</p>
+              </div>
+              <button class="sheet-close-btn" id="btnCloseContactSheet">&times;</button>
+            </div>
+            <div class="contact-options-list">
+              <button class="contact-select-item active" data-name="Mother" data-phone="+91 98220 12345">
+                <div class="contact-select-avatar">M</div>
+                <div class="contact-select-meta">
+                  <strong>Mother (Primary Guardian)</strong>
+                  <span>+91 98220 12345 • SMS & App</span>
+                </div>
+                <span class="contact-select-radio">●</span>
+              </button>
+              <button class="contact-select-item" data-name="Father" data-phone="+91 98220 54321">
+                <div class="contact-select-avatar">F</div>
+                <div class="contact-select-meta">
+                  <strong>Father</strong>
+                  <span>+91 98220 54321 • SMS & App</span>
+                </div>
+                <span class="contact-select-radio">○</span>
+              </button>
+              <button class="contact-select-item" data-name="Friend (Priya)" data-phone="+91 98220 67890">
+                <div class="contact-select-avatar">P</div>
+                <div class="contact-select-meta">
+                  <strong>Friend (Priya)</strong>
+                  <span>+91 98220 67890 • Live Link</span>
+                </div>
+                <span class="contact-select-radio">○</span>
+              </button>
+              <button class="contact-select-item" data-name="Sister (Ananya)" data-phone="+91 98220 98765">
+                <div class="contact-select-avatar">A</div>
+                <div class="contact-select-meta">
+                  <strong>Sister (Ananya)</strong>
+                  <span>+91 98220 98765 • Live Link</span>
+                </div>
+                <span class="contact-select-radio">○</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             END JOURNEY CONFIRMATION MODAL
+             ========================================== -->
+        <div class="journey-dialog-backdrop" id="modalEndJourneyConfirm">
+          <div class="journey-dialog-box">
+            <h3 class="dialog-title">End journey?</h3>
+            <p class="dialog-message">Are you sure you want to end this journey?</p>
+            <div class="dialog-action-buttons">
+              <button class="btn-dialog-secondary" id="btnCancelEndJourney">Continue journey</button>
+              <button class="btn-dialog-danger" id="btnConfirmEndJourney">End journey</button>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- End journeyModeContainer -->
+
       <!-- Home Indicator Bar (iOS style bottom pill) -->
       <div class="home-indicator-pill"></div>
 
@@ -1241,7 +1658,7 @@
         </div>
       </div>
 
-      <button class="btn-action-primary teal" id="btnStartJourney">
+      <button class="btn-action-primary teal" id="btnStartLegacyJourney">
         <span>Start Monitored Journey</span>
       </button>
     </div>
