@@ -674,7 +674,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (cardEmergencyContacts) {
-    cardEmergencyContacts.addEventListener('click', () => openDrawer(drawerContacts));
+    cardEmergencyContacts.addEventListener('click', () => {
+      if (typeof openEmergencyContactsFlow === 'function') openEmergencyContactsFlow('list');
+      else openDrawer(drawerContacts);
+    });
   }
 
   if (btnSeeAll) {
@@ -1535,6 +1538,498 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // =========================================================================
+  // 20. EMERGENCY CONTACTS CONTROLLER (MASTER UI/UX PROTOCOL)
+  // Recreating Contacts List (Screen 1) & Edit Contact (Screen 2)
+  // Independent alert-channel controls (Call, SMS, App) & Drag/Reorder
+  // =========================================================================
+  const emergencyContactsContainer = document.getElementById('emergencyContactsContainer');
+  const screenContactsList = document.getElementById('screenContactsList');
+  const screenEditContact = document.getElementById('screenEditContact');
+  const btnBackFromContactsList = document.getElementById('btnBackFromContactsList');
+  const btnBackFromEditContact = document.getElementById('btnBackFromEditContact');
+  const contactsCardsList = document.getElementById('contactsCardsList');
+  const contactsEmptyState = document.getElementById('contactsEmptyState');
+  const btnEmptyAddContact = document.getElementById('btnEmptyAddContact');
+  const btnPreviewAlerts = document.getElementById('btnPreviewAlerts');
+  const btnAddContact = document.getElementById('btnAddContact');
+
+  // Edit Contact Screen Elements
+  const editSummaryAvatar = document.getElementById('editSummaryAvatar');
+  const editSummaryName = document.getElementById('editSummaryName');
+  const editSummaryPhone = document.getElementById('editSummaryPhone');
+  const editSummaryPriority = document.getElementById('editSummaryPriority');
+  const toggleEditCall = document.getElementById('toggleEditCall');
+  const toggleEditSms = document.getElementById('toggleEditSms');
+  const toggleEditApp = document.getElementById('toggleEditApp');
+  const btnSaveContact = document.getElementById('btnSaveContact');
+  const btnDeleteContact = document.getElementById('btnDeleteContact');
+
+  // Modals & Dialogs
+  const modalDeleteContactConfirm = document.getElementById('modalDeleteContactConfirm');
+  const deleteContactDialogMsg = document.getElementById('deleteContactDialogMsg');
+  const btnCancelDeleteContact = document.getElementById('btnCancelDeleteContact');
+  const btnConfirmDeleteContact = document.getElementById('btnConfirmDeleteContact');
+
+  const modalAddContact = document.getElementById('modalAddContact');
+  const btnCloseAddContact = document.getElementById('btnCloseAddContact');
+  const inputAddContactName = document.getElementById('inputAddContactName');
+  const selectAddContactRelation = document.getElementById('selectAddContactRelation');
+  const inputAddContactPhone = document.getElementById('inputAddContactPhone');
+  const toggleAddCall = document.getElementById('toggleAddCall');
+  const toggleAddSms = document.getElementById('toggleAddSms');
+  const toggleAddApp = document.getElementById('toggleAddApp');
+  const btnConfirmAddContact = document.getElementById('btnConfirmAddContact');
+
+  const modalPreviewAlerts = document.getElementById('modalPreviewAlerts');
+  const previewSequenceList = document.getElementById('previewSequenceList');
+  const btnClosePreviewAlerts = document.getElementById('btnClosePreviewAlerts');
+
+  // Default Mock Contacts matching reference image
+  let emergencyContactsList = [
+    {
+      id: 'contact-mother',
+      name: 'Mother',
+      relation: 'Primary contact',
+      phone: '+91 98220 12345',
+      avatarLetter: 'M',
+      avatarClass: 'avatar-purple',
+      badgeClass: 'badge-purple',
+      priority: 1,
+      call: true,
+      sms: true,
+      app: true
+    },
+    {
+      id: 'contact-father',
+      name: 'Father',
+      relation: 'Family',
+      phone: '+91 98220 54321',
+      avatarLetter: 'F',
+      avatarClass: 'avatar-blue',
+      badgeClass: 'badge-blue',
+      priority: 2,
+      call: true,
+      sms: false,
+      app: true
+    },
+    {
+      id: 'contact-bestfriend',
+      name: 'Best friend',
+      relation: 'Friend',
+      phone: '+91 98220 99887',
+      avatarLetter: 'B',
+      avatarClass: 'avatar-magenta',
+      badgeClass: 'badge-magenta',
+      priority: 3,
+      call: false,
+      sms: true,
+      app: false
+    }
+  ];
+
+  let currentEditingContactId = null;
+  let draggedContactIndex = null;
+
+  // Open & Close Main Emergency Contacts Container
+  function openEmergencyContactsFlow(initialScreen = 'list') {
+    if (!emergencyContactsContainer) return;
+    emergencyContactsContainer.classList.add('active');
+    emergencyContactsContainer.setAttribute('aria-hidden', 'false');
+
+    if (initialScreen === 'edit' && emergencyContactsList.length > 0) {
+      openEditContactScreen(emergencyContactsList[0].id);
+    } else {
+      showContactsListScreen();
+    }
+  }
+
+  function closeEmergencyContactsFlow() {
+    if (!emergencyContactsContainer) return;
+    emergencyContactsContainer.classList.remove('active');
+    emergencyContactsContainer.setAttribute('aria-hidden', 'true');
+    closeAllContactsModals();
+  }
+
+  function showContactsListScreen() {
+    if (screenContactsList) screenContactsList.classList.add('active');
+    if (screenEditContact) screenEditContact.classList.remove('active');
+    renderContactsCardsList();
+  }
+
+  function closeAllContactsModals() {
+    if (modalDeleteContactConfirm) modalDeleteContactConfirm.classList.remove('active');
+    if (modalAddContact) modalAddContact.classList.remove('active');
+    if (modalPreviewAlerts) modalPreviewAlerts.classList.remove('active');
+  }
+
+  // Render Contacts List
+  function renderContactsCardsList() {
+    if (!contactsCardsList) return;
+    contactsCardsList.innerHTML = '';
+
+    if (emergencyContactsList.length === 0) {
+      if (contactsEmptyState) contactsEmptyState.style.display = 'flex';
+      return;
+    } else {
+      if (contactsEmptyState) contactsEmptyState.style.display = 'none';
+    }
+
+    // Sort contacts by priority
+    emergencyContactsList.sort((a, b) => a.priority - b.priority);
+
+    emergencyContactsList.forEach((contact, index) => {
+      // Ensure priority matches array order
+      contact.priority = index + 1;
+
+      const card = document.createElement('div');
+      card.className = 'contact-card-item';
+      card.draggable = true;
+      card.dataset.id = contact.id;
+      card.dataset.index = index;
+
+      card.innerHTML = `
+        <div class="contact-card-top-row">
+          <div class="contact-drag-handle" title="Drag to reorder">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="8" cy="6" r="1.8"/>
+              <circle cx="16" cy="6" r="1.8"/>
+              <circle cx="8" cy="12" r="1.8"/>
+              <circle cx="16" cy="12" r="1.8"/>
+              <circle cx="8" cy="18" r="1.8"/>
+              <circle cx="16" cy="18" r="1.8"/>
+            </svg>
+          </div>
+          <div class="contact-avatar-circle ${contact.avatarClass}">
+            ${contact.avatarLetter}
+          </div>
+          <div class="contact-card-meta">
+            <span class="contact-card-name">${escapeHtml(contact.name)}</span>
+            <span class="contact-card-relation">${escapeHtml(contact.relation)}</span>
+          </div>
+          <span class="contact-card-priority">#${contact.priority}</span>
+        </div>
+
+        <div class="contact-card-chips-row">
+          <div class="alert-chip ${contact.call ? 'active' : 'inactive'}" data-channel="call" role="button" tabindex="0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+            <span>${contact.call ? 'Call' : 'Call off'}</span>
+          </div>
+
+          <div class="alert-chip ${contact.sms ? 'active' : 'inactive'}" data-channel="sms" role="button" tabindex="0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>${contact.sms ? 'SMS' : 'SMS off'}</span>
+          </div>
+
+          <div class="alert-chip ${contact.app ? 'active' : 'inactive'}" data-channel="app" role="button" tabindex="0">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            <span>${contact.app ? 'App' : 'App off'}</span>
+          </div>
+        </div>
+      `;
+
+      // Card click opens edit screen (except when clicking chips or drag handle)
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.alert-chip') || e.target.closest('.contact-drag-handle')) {
+          return;
+        }
+        openEditContactScreen(contact.id);
+      });
+
+      // Individual Chip Click to toggle channel ON/OFF directly
+      const chipCall = card.querySelector('.alert-chip[data-channel="call"]');
+      const chipSms = card.querySelector('.alert-chip[data-channel="sms"]');
+      const chipApp = card.querySelector('.alert-chip[data-channel="app"]');
+
+      if (chipCall) {
+        chipCall.addEventListener('click', (e) => {
+          e.stopPropagation();
+          contact.call = !contact.call;
+          renderContactsCardsList();
+          showToast(`Emergency Call for ${contact.name}: ${contact.call ? 'ENABLED' : 'DISABLED'}`);
+        });
+      }
+
+      if (chipSms) {
+        chipSms.addEventListener('click', (e) => {
+          e.stopPropagation();
+          contact.sms = !contact.sms;
+          renderContactsCardsList();
+          showToast(`Emergency SMS for ${contact.name}: ${contact.sms ? 'ENABLED' : 'DISABLED'}`);
+        });
+      }
+
+      if (chipApp) {
+        chipApp.addEventListener('click', (e) => {
+          e.stopPropagation();
+          contact.app = !contact.app;
+          renderContactsCardsList();
+          showToast(`App Alert for ${contact.name}: ${contact.app ? 'ENABLED' : 'DISABLED'}`);
+        });
+      }
+
+      // Drag and Drop reordering
+      card.addEventListener('dragstart', (e) => {
+        draggedContactIndex = index;
+        card.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+      });
+
+      card.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        e.dataTransfer.dropEffect = 'move';
+      });
+
+      card.addEventListener('dragend', () => {
+        card.classList.remove('dragging');
+      });
+
+      card.addEventListener('drop', (e) => {
+        e.preventDefault();
+        const targetIndex = index;
+        if (draggedContactIndex !== null && draggedContactIndex !== targetIndex) {
+          const movedContact = emergencyContactsList.splice(draggedContactIndex, 1)[0];
+          emergencyContactsList.splice(targetIndex, 0, movedContact);
+          // Recalculate priorities
+          emergencyContactsList.forEach((c, i) => c.priority = i + 1);
+          renderContactsCardsList();
+          showToast(`Priority updated: ${movedContact.name} is now #${movedContact.priority}`);
+        }
+      });
+
+      contactsCardsList.appendChild(card);
+    });
+  }
+
+  // Open Edit Contact Screen
+  function openEditContactScreen(contactId) {
+    const contact = emergencyContactsList.find(c => c.id === contactId);
+    if (!contact) return;
+    currentEditingContactId = contactId;
+
+    if (screenContactsList) screenContactsList.classList.remove('active');
+    if (screenEditContact) screenEditContact.classList.add('active');
+
+    // Populate Contact Summary Card
+    if (editSummaryAvatar) {
+      editSummaryAvatar.textContent = contact.avatarLetter;
+      editSummaryAvatar.className = `edit-summary-avatar ${contact.avatarClass}`;
+    }
+    if (editSummaryName) editSummaryName.textContent = contact.name;
+    if (editSummaryPhone) editSummaryPhone.textContent = contact.phone || '+91 XXXXX XXXXX';
+    if (editSummaryPriority) editSummaryPriority.textContent = `Priority #${contact.priority}`;
+
+    // Set Toggles according to contact preferences
+    updateToggleVisual(toggleEditCall, contact.call);
+    updateToggleVisual(toggleEditSms, contact.sms);
+    updateToggleVisual(toggleEditApp, contact.app);
+  }
+
+  function updateToggleVisual(toggleEl, isActive) {
+    if (!toggleEl) return;
+    if (isActive) {
+      toggleEl.classList.add('active');
+      toggleEl.setAttribute('aria-checked', 'true');
+    } else {
+      toggleEl.classList.remove('active');
+      toggleEl.setAttribute('aria-checked', 'false');
+    }
+  }
+
+  // Edit Contact Screen Toggles (Strictly Independent)
+  if (toggleEditCall) {
+    toggleEditCall.addEventListener('click', () => {
+      const isNowActive = toggleEditCall.classList.toggle('active');
+      toggleEditCall.setAttribute('aria-checked', isNowActive ? 'true' : 'false');
+    });
+  }
+
+  if (toggleEditSms) {
+    toggleEditSms.addEventListener('click', () => {
+      const isNowActive = toggleEditSms.classList.toggle('active');
+      toggleEditSms.setAttribute('aria-checked', isNowActive ? 'true' : 'false');
+    });
+  }
+
+  if (toggleEditApp) {
+    toggleEditApp.addEventListener('click', () => {
+      const isNowActive = toggleEditApp.classList.toggle('active');
+      toggleEditApp.setAttribute('aria-checked', isNowActive ? 'true' : 'false');
+    });
+  }
+
+  // Save Contact Changes
+  if (btnSaveContact) {
+    btnSaveContact.addEventListener('click', () => {
+      const contact = emergencyContactsList.find(c => c.id === currentEditingContactId);
+      if (contact) {
+        contact.call = toggleEditCall.classList.contains('active');
+        contact.sms = toggleEditSms.classList.contains('active');
+        contact.app = toggleEditApp.classList.contains('active');
+        showToast(`Settings saved for ${contact.name}`);
+      }
+      showContactsListScreen();
+    });
+  }
+
+  // Back Button from Edit Contact to List
+  if (btnBackFromEditContact) {
+    btnBackFromEditContact.addEventListener('click', () => {
+      showContactsListScreen();
+    });
+  }
+
+  // Delete Contact Action
+  if (btnDeleteContact) {
+    btnDeleteContact.addEventListener('click', () => {
+      const contact = emergencyContactsList.find(c => c.id === currentEditingContactId);
+      if (deleteContactDialogMsg && contact) {
+        deleteContactDialogMsg.textContent = `Are you sure you want to remove ${contact.name} from your emergency contacts? They will no longer receive alerts.`;
+      }
+      if (modalDeleteContactConfirm) modalDeleteContactConfirm.classList.add('active');
+    });
+  }
+
+  if (btnCancelDeleteContact) {
+    btnCancelDeleteContact.addEventListener('click', () => {
+      if (modalDeleteContactConfirm) modalDeleteContactConfirm.classList.remove('active');
+    });
+  }
+
+  if (btnConfirmDeleteContact) {
+    btnConfirmDeleteContact.addEventListener('click', () => {
+      if (modalDeleteContactConfirm) modalDeleteContactConfirm.classList.remove('active');
+      emergencyContactsList = emergencyContactsList.filter(c => c.id !== currentEditingContactId);
+      // Recalculate priorities
+      emergencyContactsList.forEach((c, i) => c.priority = i + 1);
+      showContactsListScreen();
+      showToast("🗑️ Contact removed from emergency alerts.");
+    });
+  }
+
+  // Back Button from List screen: close emergency contacts container
+  if (btnBackFromContactsList) {
+    btnBackFromContactsList.addEventListener('click', () => {
+      closeEmergencyContactsFlow();
+    });
+  }
+
+  // Add Contact Drawer Triggers
+  const openAddContactHandler = () => {
+    if (modalAddContact) modalAddContact.classList.add('active');
+    if (inputAddContactName) {
+      inputAddContactName.value = '';
+      setTimeout(() => inputAddContactName.focus(), 250);
+    }
+    if (inputAddContactPhone) inputAddContactPhone.value = '';
+    // Default all toggles ON for new contact
+    updateToggleVisual(toggleAddCall, true);
+    updateToggleVisual(toggleAddSms, true);
+    updateToggleVisual(toggleAddApp, true);
+  };
+
+  if (btnAddContact) btnAddContact.addEventListener('click', openAddContactHandler);
+  if (btnEmptyAddContact) btnEmptyAddContact.addEventListener('click', openAddContactHandler);
+
+  if (btnCloseAddContact) {
+    btnCloseAddContact.addEventListener('click', () => {
+      if (modalAddContact) modalAddContact.classList.remove('active');
+    });
+  }
+
+  // Add Contact Toggles
+  if (toggleAddCall) {
+    toggleAddCall.addEventListener('click', () => {
+      toggleAddCall.classList.toggle('active');
+    });
+  }
+  if (toggleAddSms) {
+    toggleAddSms.addEventListener('click', () => {
+      toggleAddSms.classList.toggle('active');
+    });
+  }
+  if (toggleAddApp) {
+    toggleAddApp.addEventListener('click', () => {
+      toggleAddApp.classList.toggle('active');
+    });
+  }
+
+  // Confirm Add Contact
+  if (btnConfirmAddContact) {
+    btnConfirmAddContact.addEventListener('click', () => {
+      const name = inputAddContactName ? (inputAddContactName.value.trim() || 'Trusted Contact') : 'Trusted Contact';
+      const relation = selectAddContactRelation ? selectAddContactRelation.value : 'Family';
+      const phone = inputAddContactPhone ? (inputAddContactPhone.value.trim() || '+91 98220 00000') : '+91 98220 00000';
+      const avatarLetter = name.charAt(0).toUpperCase();
+
+      const newContact = {
+        id: 'contact-' + Date.now(),
+        name: name,
+        relation: relation,
+        phone: phone,
+        avatarLetter: avatarLetter,
+        avatarClass: 'avatar-teal',
+        badgeClass: 'badge-teal',
+        priority: emergencyContactsList.length + 1,
+        call: toggleAddCall ? toggleAddCall.classList.contains('active') : true,
+        sms: toggleAddSms ? toggleAddSms.classList.contains('active') : true,
+        app: toggleAddApp ? toggleAddApp.classList.contains('active') : true
+      };
+
+      emergencyContactsList.push(newContact);
+      if (modalAddContact) modalAddContact.classList.remove('active');
+      renderContactsCardsList();
+      showToast(`✅ Added ${name} to Emergency Contacts (Priority #${newContact.priority})`);
+    });
+  }
+
+  // Preview Alerts Sequence Modal
+  if (btnPreviewAlerts) {
+    btnPreviewAlerts.addEventListener('click', () => {
+      if (!modalPreviewAlerts || !previewSequenceList) return;
+      previewSequenceList.innerHTML = '';
+
+      if (emergencyContactsList.length === 0) {
+        previewSequenceList.innerHTML = '<p style="color:#94A3B8;font-size:13px;text-align:center;padding:12px;">No contacts configured yet.</p>';
+      } else {
+        emergencyContactsList.sort((a, b) => a.priority - b.priority).forEach(c => {
+          const step = document.createElement('div');
+          step.className = 'preview-step-card';
+          step.innerHTML = `
+            <div class="preview-step-meta">
+              <span class="preview-step-priority">Step ${c.priority} • #${c.priority}</span>
+              <span class="preview-step-name">${escapeHtml(c.name)} (${escapeHtml(c.relation)})</span>
+            </div>
+            <div class="preview-step-channels">
+              <span class="preview-channel-badge ${c.call ? '' : 'muted'}">Call ${c.call ? '✓' : '✗'}</span>
+              <span class="preview-channel-badge ${c.sms ? '' : 'muted'}">SMS ${c.sms ? '✓' : '✗'}</span>
+              <span class="preview-channel-badge ${c.app ? '' : 'muted'}">App ${c.app ? '✓' : '✗'}</span>
+            </div>
+          `;
+          previewSequenceList.appendChild(step);
+        });
+      }
+
+      modalPreviewAlerts.classList.add('active');
+    });
+  }
+
+  if (btnClosePreviewAlerts) {
+    btnClosePreviewAlerts.addEventListener('click', () => {
+      if (modalPreviewAlerts) modalPreviewAlerts.classList.remove('active');
+    });
+  }
+
+  // Initial render of contacts list
+  renderContactsCardsList();
+
   // Global test hooks for prototype inspection
   window.openEmergencyFlow = openEmergencyFlow;
   window.closeEmergencyFlow = closeEmergencyFlow;
@@ -1546,4 +2041,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.closePrivacyScreen = closePrivacyScreen;
   window.openAiAssistantFlow = openAiAssistantFlow;
   window.closeAiAssistantFlow = closeAiAssistantFlow;
+  window.openEmergencyContactsFlow = openEmergencyContactsFlow;
+  window.closeEmergencyContactsFlow = closeEmergencyContactsFlow;
+  window.openEditContactScreen = openEditContactScreen;
 });

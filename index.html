@@ -2338,6 +2338,204 @@
 
       </div> <!-- End aiAssistantContainer -->
 
+      <!-- ==============================================
+           20. EMERGENCY CONTACTS FULL EXPERIENCE
+           (REFERENCE EXACT MATCH: LIST & EDIT STATES)
+           ============================================== -->
+      <div class="emergency-contacts-container" id="emergencyContactsContainer" aria-hidden="true">
+
+        <!-- ==========================================
+             SCREEN 1: EMERGENCY CONTACTS LIST
+             (Left side of reference image)
+             ========================================== -->
+        <div class="contacts-screen-view active" id="screenContactsList">
+          <!-- Top Status Bar -->
+          <div class="contacts-top-status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
+                <rect x="0" y="9" width="3" height="5" rx="0.7"/>
+                <rect x="5" y="6" width="3" height="8" rx="0.7"/>
+                <rect x="10" y="3" width="3" height="11" rx="0.7"/>
+                <rect x="15" y="0" width="3" height="14" rx="0.7"/>
+              </svg>
+              <svg class="status-icon battery-icon" viewBox="0 0 25 12" fill="currentColor">
+                <rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor"/>
+                <path d="M23 4.5v3c.6-.3 1-.8 1-1.5s-.4-1.2-1-1.5z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- List Content Body -->
+          <div class="contacts-content-body">
+            <!-- Header Section -->
+            <div class="contacts-header-section">
+              <button class="contacts-nav-back-btn" id="btnBackFromContactsList" aria-label="Go Back">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <h1 class="contacts-main-title">Emergency contacts</h1>
+              <p class="contacts-subtitle">
+                You choose who gets each alert. Drag to set the order.
+              </p>
+            </div>
+
+            <!-- Contacts Cards Draggable List -->
+            <div class="contacts-cards-list" id="contactsCardsList">
+              <!-- Rendered dynamically by JavaScript to support live drag/reorder, state toggles, and edit -->
+            </div>
+
+            <!-- Empty State (hidden by default) -->
+            <div class="contacts-empty-state" id="contactsEmptyState" style="display: none;">
+              <div class="empty-state-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </div>
+              <h3>No emergency contacts</h3>
+              <p>Add trusted contacts to receive emergency calls, texts, and location alerts.</p>
+              <button class="btn-empty-add" id="btnEmptyAddContact">Add First Contact</button>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div class="contacts-bottom-actions">
+              <button class="btn-contacts-secondary" id="btnPreviewAlerts">Preview alerts</button>
+              <button class="btn-contacts-primary" id="btnAddContact">Add contact</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             SCREEN 2: EDIT CONTACT
+             (Right side of reference image)
+             ========================================== -->
+        <div class="contacts-screen-view" id="screenEditContact">
+          <!-- Top Status Bar -->
+          <div class="contacts-top-status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
+                <rect x="0" y="9" width="3" height="5" rx="0.7"/>
+                <rect x="5" y="6" width="3" height="8" rx="0.7"/>
+                <rect x="10" y="3" width="3" height="11" rx="0.7"/>
+                <rect x="15" y="0" width="3" height="14" rx="0.7"/>
+              </svg>
+              <svg class="status-icon battery-icon" viewBox="0 0 25 12" fill="currentColor">
+                <rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor"/>
+                <path d="M23 4.5v3c.6-.3 1-.8 1-1.5s-.4-1.2-1-1.5z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Edit Content Body -->
+          <div class="contacts-content-body edit-body">
+            <!-- Header Row -->
+            <div class="edit-header-row">
+              <button class="contacts-nav-back-btn" id="btnBackFromEditContact" aria-label="Back to Contacts">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <h1 class="edit-main-title">Edit contact</h1>
+              <div class="edit-header-options-placeholder"></div>
+            </div>
+
+            <!-- Contact Summary Card -->
+            <div class="edit-contact-summary-card">
+              <div class="edit-summary-avatar" id="editSummaryAvatar">M</div>
+              <div class="edit-summary-info">
+                <h3 class="edit-summary-name" id="editSummaryName">Mother</h3>
+                <span class="edit-summary-phone" id="editSummaryPhone">+91 XXXXX XXXXX</span>
+              </div>
+              <div class="edit-summary-priority-badge" id="editSummaryPriority">Priority #1</div>
+            </div>
+
+            <!-- Section Heading: When you activate SOS -->
+            <div class="edit-section-heading">When you activate SOS</div>
+
+            <!-- Alerts Settings Card -->
+            <div class="edit-alerts-settings-card">
+              <!-- Row 1: Emergency Call -->
+              <div class="edit-alert-row" id="rowEditCall">
+                <div class="edit-alert-icon-box cyan-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                  </svg>
+                </div>
+                <div class="edit-alert-meta">
+                  <h4 class="edit-alert-title">Emergency call</h4>
+                  <p class="edit-alert-desc">Phone rings right away</p>
+                </div>
+                <div class="custom-toggle active" id="toggleEditCall" role="switch" aria-checked="true" tabindex="0">
+                  <div class="toggle-track">
+                    <div class="toggle-thumb"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="edit-card-divider"></div>
+
+              <!-- Row 2: Emergency SMS -->
+              <div class="edit-alert-row" id="rowEditSms">
+                <div class="edit-alert-icon-box blue-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                  </svg>
+                </div>
+                <div class="edit-alert-meta">
+                  <h4 class="edit-alert-title">Emergency SMS</h4>
+                  <p class="edit-alert-desc">Text with your location</p>
+                </div>
+                <div class="custom-toggle active" id="toggleEditSms" role="switch" aria-checked="true" tabindex="0">
+                  <div class="toggle-track">
+                    <div class="toggle-thumb"></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="edit-card-divider"></div>
+
+              <!-- Row 3: App Notification -->
+              <div class="edit-alert-row" id="rowEditApp">
+                <div class="edit-alert-icon-box amber-icon">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                  </svg>
+                </div>
+                <div class="edit-alert-meta">
+                  <h4 class="edit-alert-title">App notification</h4>
+                  <p class="edit-alert-desc">Push alert in the app</p>
+                </div>
+                <div class="custom-toggle active" id="toggleEditApp" role="switch" aria-checked="true" tabindex="0">
+                  <div class="toggle-track">
+                    <div class="toggle-thumb"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Explanatory text below -->
+            <p class="edit-explanatory-note">
+              Each alert type is set separately for every contact.
+            </p>
+
+            <!-- Bottom Actions -->
+            <div class="edit-bottom-actions">
+              <button class="btn-save-contact" id="btnSaveContact">Save contact</button>
+              <button class="btn-delete-contact" id="btnDeleteContact">Delete contact</button>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- End emergencyContactsContainer -->
+
       <!-- Home Indicator Bar (iOS style bottom pill) -->
       <div class="home-indicator-pill"></div>
 
@@ -2658,6 +2856,136 @@
       <button class="btn-action-primary magenta" id="btnSavePreferences">
         <span>Save Preferences</span>
       </button>
+    </div>
+  </div>
+
+  <!-- 9. Delete Contact Confirmation Dialog -->
+  <div class="contacts-dialog-backdrop" id="modalDeleteContactConfirm" role="dialog" aria-modal="true">
+    <div class="contacts-dialog-box">
+      <div class="dialog-icon-box red-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          <line x1="10" y1="11" x2="10" y2="17"></line>
+          <line x1="14" y1="11" x2="14" y2="17"></line>
+        </svg>
+      </div>
+      <h3 class="dialog-title">Delete contact?</h3>
+      <p class="dialog-message" id="deleteContactDialogMsg">
+        Are you sure you want to remove Mother from your emergency contacts? They will no longer receive calls, SMS, or notifications.
+      </p>
+      <div class="dialog-buttons-row">
+        <button class="btn-dialog-cancel" id="btnCancelDeleteContact">Cancel</button>
+        <button class="btn-dialog-confirm red" id="btnConfirmDeleteContact">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 10. Add Emergency Contact Drawer/Modal -->
+  <div class="bottom-sheet-backdrop" id="modalAddContact">
+    <div class="bottom-sheet-container contacts-add-sheet">
+      <div class="sheet-drag-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <div class="action-icon-circle cyan-icon-circle small">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+              <circle cx="8.5" cy="7" r="4"></circle>
+              <line x1="20" y1="8" x2="20" y2="14"></line>
+              <line x1="23" y1="11" x2="17" y2="11"></line>
+            </svg>
+          </div>
+          <div>
+            <h3>Add Emergency Contact</h3>
+            <p>New guardian for SOS alert triggers</p>
+          </div>
+        </div>
+        <button class="sheet-close-btn" id="btnCloseAddContact">&times;</button>
+      </div>
+
+      <div class="add-contact-form-body">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-input" id="inputAddContactName" placeholder="e.g. Sister, Doctor, Roommate" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Relationship / Category</label>
+          <select class="form-select" id="selectAddContactRelation">
+            <option value="Family">Family</option>
+            <option value="Primary contact">Primary contact</option>
+            <option value="Friend">Friend</option>
+            <option value="Doctor">Doctor</option>
+            <option value="Colleague">Colleague</option>
+            <option value="Guardian">Guardian</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone Number</label>
+          <input type="tel" class="form-input" id="inputAddContactPhone" placeholder="+91 98765 43210" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">When you activate SOS</label>
+          <div class="add-toggles-box">
+            <div class="add-toggle-row">
+              <div class="toggle-meta">
+                <strong>Emergency Call</strong>
+                <span>Phone rings immediately</span>
+              </div>
+              <div class="custom-toggle active" id="toggleAddCall" role="switch" aria-checked="true" tabindex="0">
+                <div class="toggle-track"><div class="toggle-thumb"></div></div>
+              </div>
+            </div>
+            <div class="add-divider"></div>
+            <div class="add-toggle-row">
+              <div class="toggle-meta">
+                <strong>Emergency SMS</strong>
+                <span>Text with your GPS coordinates</span>
+              </div>
+              <div class="custom-toggle active" id="toggleAddSms" role="switch" aria-checked="true" tabindex="0">
+                <div class="toggle-track"><div class="toggle-thumb"></div></div>
+              </div>
+            </div>
+            <div class="add-divider"></div>
+            <div class="add-toggle-row">
+              <div class="toggle-meta">
+                <strong>App Notification</strong>
+                <span>Instant push notification</span>
+              </div>
+              <div class="custom-toggle active" id="toggleAddApp" role="switch" aria-checked="true" tabindex="0">
+                <div class="toggle-track"><div class="toggle-thumb"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-action-primary teal" id="btnConfirmAddContact">
+          <span>Save Contact</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 11. Preview Alerts Sequence Dialog -->
+  <div class="contacts-dialog-backdrop" id="modalPreviewAlerts" role="dialog" aria-modal="true">
+    <div class="contacts-dialog-box preview-alerts-box">
+      <div class="dialog-icon-box cyan-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+      </div>
+      <h3 class="dialog-title">Emergency Alert Sequence</h3>
+      <p class="dialog-message">
+        When you activate SOS, alerts are triggered in priority order:
+      </p>
+      <div class="preview-sequence-list" id="previewSequenceList">
+        <!-- Rendered dynamically according to configured priority order and channels -->
+      </div>
+      <div class="dialog-buttons-row single">
+        <button class="btn-dialog-confirm teal" id="btnClosePreviewAlerts">Got It</button>
+      </div>
     </div>
   </div>
 
