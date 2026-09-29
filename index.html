@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Women Safety & Security Alert System</title>
+  
+  <!-- Fonts: Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Favicon (SVG Data URI) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232DD4BF'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/></svg>">
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- App Wrapper / Responsive Mobile Container -->
+  <div class="device-viewport-wrapper">
+    
+    <!-- Phone Mockup Container (Portrait standard: 412x892 proportional) -->
+    <div class="mobile-frame" id="mobileApp">
+      
+      <!-- Ambient Background Landscape Silhouette (Exact recreation of reference background) -->
+      <div class="ambient-backdrop">
+        <div class="ambient-glow-orb"></div>
+        <svg class="mountain-silhouette-svg" viewBox="0 0 400 220" preserveAspectRatio="none" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <!-- Background ridge -->
+          <path d="M0 160 L60 120 L130 145 L200 90 L270 135 L330 100 L400 150 L400 220 L0 220 Z" fill="#131628" opacity="0.6"/>
+          <!-- Middle ridge -->
+          <path d="M0 180 L80 135 L160 170 L240 120 L310 155 L400 130 L400 220 L0 220 Z" fill="#161B33" opacity="0.85"/>
+          <!-- Foreground ridge with mist -->
+          <path d="M0 205 L110 165 L190 195 L280 150 L370 185 L400 175 L400 220 L0 220 Z" fill="#0C101C"/>
+          <defs>
+            <linearGradient id="mistFade" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#1E1B4B" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#080B12" stop-opacity="1"/>
+            </linearGradient>
+          </defs>
+          <rect y="170" width="400" height="50" fill="url(#mistFade)" />
+        </svg>
+      </div>
+
+      <!-- Native-Style Status Bar (9:41, Cellular, WiFi, Battery) -->
+      <header class="mobile-status-bar">
+        <div class="status-time">9:41</div>
+        <div class="status-notch-indicator"></div>
+        <div class="status-icons">
+          <!-- Signal Icon -->
+          <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
+            <rect x="0" y="9" width="3" height="5" rx="0.7"/>
+            <rect x="5" y="6" width="3" height="8" rx="0.7"/>
+            <rect x="10" y="3" width="3" height="11" rx="0.7"/>
+            <rect x="15" y="0" width="3" height="14" rx="0.7"/>
+          </svg>
+          <!-- WiFi Icon -->
+          <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
+            <path d="M9 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM3.5 8a7.8 7.8 0 0111 0 .9.9 0 001.3-1.3 9.6 9.6 0 00-13.6 0A.9.9 0 003.5 8zm-2.7-3.7a11.6 11.6 0 0116.4 0 .9.9 0 101.3-1.3 13.4 13.4 0 00-19 0 .9.9 0 101.3 1.3z"/>
+          </svg>
+          <!-- Battery Icon -->
+          <svg class="status-icon battery-icon" viewBox="0 0 25 12" fill="currentColor">
+            <rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+            <rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor"/>
+            <path d="M23 4.5v3c.6-.3 1-.8 1-1.5s-.4-1.2-1-1.5z" fill="currentColor"/>
+          </svg>
+        </div>
+      </header>
+
+      <!-- Scrollable Main Content Container -->
+      <main class="app-scroll-body" id="appScrollBody">
+        
+        <!-- ==============================================
+             PAGE VIEW 1: HOME (PRIMARY RECREATED SCREEN)
+             ============================================== -->
+        <section class="page-view active" id="viewHome">
+          
+          <!-- A. TOP HEADER -->
+          <div class="header-section">
+            <div class="header-left">
+              <span class="greeting-subtitle">Good evening,</span>
+              <h1 class="user-greeting">Atharva <span class="wave-emoji">👋</span></h1>
+              <p class="protection-tagline">You're currently protected<br>and in a safe zone.</p>
+            </div>
+            
+            <div class="header-right-actions">
+              <!-- Notification Bell Button -->
+              <button class="icon-round-btn notification-btn" id="btnNotifications" aria-label="Notifications">
+                <svg class="action-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                </svg>
+                <!-- Red Notification Dot -->
+                <span class="notification-badge-dot"></span>
+              </button>
+              
+              <!-- Circular Avatar/Profile Button -->
+              <button class="icon-round-btn profile-avatar-btn" id="btnHeaderProfile" aria-label="Profile">
+                <svg class="action-svg profile-avatar-icon" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8V21.6h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- B. SAFETY STATUS CARD -->
+          <div class="safety-status-card" id="btnSafetyCard" role="button" tabindex="0">
+            <div class="safety-badge-container">
+              <div class="safety-shield-glow"></div>
+              <div class="safety-shield-circle">
+                <!-- Shield Icon with Inner Emblem -->
+                <svg class="shield-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="m9 12 2 2 4-4" stroke-width="2.5"/>
+                </svg>
+              </div>
+            </div>
+            
+            <div class="safety-status-info">
+              <span class="status-label-eyebrow">SAFETY STATUS</span>
+              <h2 class="status-title-headline">SAFE</h2>
+              <span class="status-description">Protection is active</span>
+            </div>
+            
+            <div class="card-chevron-right">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </div>
+          </div>
+
+          <!-- C. LARGE SOS CONTROL -->
+          <div class="sos-master-container">
+            <!-- Concentric Glow Rings -->
+            <div class="sos-glow-ambient"></div>
+            <div class="sos-ring-outer"></div>
+            <div class="sos-ring-middle"></div>
+            
+            <!-- Hold Progress Ring (SVG Circle Animation) -->
+            <svg class="sos-progress-svg" viewBox="0 0 160 160">
+              <circle class="sos-progress-bg" cx="80" cy="80" r="72" />
+              <circle class="sos-progress-bar" id="sosProgressBar" cx="80" cy="80" r="72" />
+            </svg>
+
+            <!-- Main Interactive SOS Circular Button -->
+            <div class="sos-button-core" id="sosButton" role="button" aria-label="Hold for SOS Emergency Alert" tabindex="0">
+              <div class="sos-inner-lighting"></div>
+              
+              <!-- Emergency Siren / Flashing Beacon Icon -->
+              <div class="sos-icon-wrapper">
+                <svg class="siren-svg" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Flashing ray dashes left -->
+                  <line x1="5" y1="12" x2="10" y2="15" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+                  <line x1="2" y1="20" x2="8" y2="20" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+                  <line x1="5" y1="28" x2="10" y2="25" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+                  
+                  <!-- Siren Dome -->
+                  <path d="M14 26 C14 18, 26 18, 26 26 Z" fill="white"/>
+                  <!-- Siren Base -->
+                  <rect x="12" y="27" width="16" height="3" rx="1.5" fill="white"/>
+                  
+                  <!-- Flashing ray dashes right -->
+                  <line x1="30" y1="15" x2="35" y2="12" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+                  <line x1="32" y1="20" x2="38" y2="20" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+                  <line x1="30" y1="25" x2="35" y2="28" stroke="white" stroke-width="2.5" stroke-linecap="round" opacity="0.9"/>
+                  <!-- Beacon bulb top dot -->
+                  <circle cx="20" cy="14" r="1.5" fill="white"/>
+                </svg>
+              </div>
+              
+              <!-- Large SOS Text -->
+              <span class="sos-text-label">SOS</span>
+            </div>
+
+            <!-- "HOLD TO ALERT" Pill Button -->
+            <div class="sos-hold-pill" id="sosHoldPill">
+              <span>HOLD TO ALERT</span>
+            </div>
+          </div>
+
+          <!-- D. QUICK ACTIONS -->
+          <div class="quick-actions-section">
+            <div class="section-header-row">
+              <h3 class="section-heading">Quick Actions</h3>
+              <button class="see-all-link" id="btnSeeAll">See all <span class="arrow-glyph">&gt;</span></button>
+            </div>
+            
+            <!-- 2 x 2 Rounded Card Grid -->
+            <div class="actions-grid-2x2">
+              
+              <!-- CARD 1: Share Location -->
+              <div class="action-card card-share-location" id="cardShareLocation" role="button" tabindex="0">
+                <div class="card-top-row">
+                  <div class="action-icon-circle blue-icon-circle">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/>
+                    </svg>
+                  </div>
+                  <div class="card-chevron">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </div>
+                </div>
+                <div class="card-text-content">
+                  <h4 class="card-title">Share Location</h4>
+                  <p class="card-subtitle">Let your trusted contacts know where you are</p>
+                </div>
+              </div>
+
+              <!-- CARD 2: Safety Timer -->
+              <div class="action-card card-safety-timer" id="cardSafetyTimer" role="button" tabindex="0">
+                <div class="card-top-row">
+                  <div class="action-icon-circle purple-icon-circle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="13" r="8"></circle>
+                      <path d="M12 9v4l2 2"></path>
+                      <path d="M5 3L2 6"></path>
+                      <path d="M22 6l-3-3"></path>
+                      <path d="M10 2h4"></path>
+                    </svg>
+                  </div>
+                  <div class="card-chevron">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </div>
+                </div>
+                <div class="card-text-content">
+                  <h4 class="card-title">Safety Timer</h4>
+                  <p class="card-subtitle">Stay accountable during your journey</p>
+                </div>
+              </div>
+
+              <!-- CARD 3: Journey Mode -->
+              <div class="action-card card-journey-mode" id="cardJourneyMode" role="button" tabindex="0">
+                <div class="card-top-row">
+                  <div class="action-icon-circle teal-icon-circle">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.04 3H5.81l1.04-3zM7.5 15c-.83 0-1.5-.67-1.5-1.5S6.67 12 7.5 12s1.5.67 1.5 1.5S8.33 15 7.5 15zm9 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                    </svg>
+                  </div>
+                  <div class="card-chevron">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </div>
+                </div>
+                <div class="card-text-content">
+                  <h4 class="card-title">Journey Mode</h4>
+                  <p class="card-subtitle">Let contacts know where you're going</p>
+                </div>
+              </div>
+
+              <!-- CARD 4: Emergency Contacts -->
+              <div class="action-card card-emergency-contacts" id="cardEmergencyContacts" role="button" tabindex="0">
+                <div class="card-top-row">
+                  <div class="action-icon-circle magenta-icon-circle">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+                    </svg>
+                  </div>
+                  <div class="card-chevron">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </div>
+                </div>
+                <div class="card-text-content">
+                  <h4 class="card-title">Emergency Contacts</h4>
+                  <p class="card-subtitle">Your support network is ready</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- E. AI SAFETY ASSISTANT -->
+          <div class="ai-assistant-card" id="cardAiAssistant" role="button" tabindex="0">
+            <div class="ai-left-group">
+              <div class="ai-icon-circle">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
+                  <path d="M5 3v4M3 5h4M19 17v4M17 19h4"/>
+                </svg>
+              </div>
+              <div class="ai-text-details">
+                <h4 class="ai-card-title">AI Safety Assistant</h4>
+                <p class="ai-card-subtitle">Get instant help, safety tips and guidance.</p>
+              </div>
+            </div>
+            
+            <button class="ai-chat-btn" id="btnChatNow">
+              <span>Chat Now</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Extra bottom scroll spacer so content never gets obscured by bottom nav -->
+          <div class="bottom-scroll-spacer"></div>
+
+        </section>
+
+        <!-- ==============================================
+             PAGE VIEW 2: SAFETY CENTER (PLACEHOLDER)
+             ============================================== -->
+        <section class="page-view" id="viewSafety">
+          <div class="secondary-page-header">
+            <h2>Safety Center</h2>
+            <p>Real-time protection status & security controls</p>
+          </div>
+          
+          <div class="safety-detail-card-group">
+            <div class="status-metric-card">
+              <div class="metric-icon-box green">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </div>
+              <div class="metric-info">
+                <h4>Guardian Shield</h4>
+                <p class="text-emerald">Fully Active & Armed</p>
+              </div>
+              <span class="badge-status-on">ON</span>
+            </div>
+
+            <div class="status-metric-card">
+              <div class="metric-icon-box blue">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m4.93 4.93 4.24 4.24"/><path d="m14.83 9.17 4.24-4.24"/><path d="m14.83 14.83 4.24 4.24"/><path d="m9.17 14.83-4.24 4.24"/></svg>
+              </div>
+              <div class="metric-info">
+                <h4>Smart Geofence</h4>
+                <p>Safe Campus & Home Zone (Radius 2.5 km)</p>
+              </div>
+              <span class="badge-status-on">ACTIVE</span>
+            </div>
+
+            <div class="status-metric-card">
+              <div class="metric-icon-box purple">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </div>
+              <div class="metric-info">
+                <h4>Hotline Fast-Dial</h4>
+                <p>Police (112), Women Helpline (1091)</p>
+              </div>
+              <span class="badge-status-ready">READY</span>
+            </div>
+          </div>
+          <div class="bottom-scroll-spacer"></div>
+        </section>
+
+        <!-- ==============================================
+             PAGE VIEW 3: HISTORY LOG (PLACEHOLDER)
+             ============================================== -->
+        <section class="page-view" id="viewHistory">
+          <div class="secondary-page-header">
+            <h2>Activity History</h2>
+            <p>Chronological security events and automated check-ins</p>
+          </div>
+          
+          <div class="history-timeline">
+            <div class="history-item">
+              <div class="history-bullet blue"></div>
+              <div class="history-content">
+                <div class="history-time-row">
+                  <span class="history-time">Today, 07:30 PM</span>
+                  <span class="history-tag">Journey</span>
+                </div>
+                <h5>Arrived at Safe Haven</h5>
+                <p>Completed 15-minute commute with live contact check-in.</p>
+              </div>
+            </div>
+
+            <div class="history-item">
+              <div class="history-bullet green"></div>
+              <div class="history-content">
+                <div class="history-time-row">
+                  <span class="history-time">Today, 04:15 PM</span>
+                  <span class="history-tag">System</span>
+                </div>
+                <h5>Automated Safety Test Passed</h5>
+                <p>Battery level 85%, GPS precision high, contacts reachable.</p>
+              </div>
+            </div>
+
+            <div class="history-item">
+              <div class="history-bullet purple"></div>
+              <div class="history-content">
+                <div class="history-time-row">
+                  <span class="history-time">Yesterday, 09:40 PM</span>
+                  <span class="history-tag">Timer</span>
+                </div>
+                <h5>Safety Timer Cancelled Safely</h5>
+                <p>User verified safe PIN check-in on time.</p>
+              </div>
+            </div>
+          </div>
+          <div class="bottom-scroll-spacer"></div>
+        </section>
+
+        <!-- ==============================================
+             PAGE VIEW 4: PROFILE (PLACEHOLDER)
+             ============================================== -->
+        <section class="page-view" id="viewProfile">
+          <div class="secondary-page-header profile-page-header">
+            <div class="big-profile-avatar">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8V21.6h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+            </div>
+            <h2>Atharva</h2>
+            <p class="profile-email">atharva.safety@secured.app</p>
+            <span class="profile-shield-badge">Guardian Member • Tier 1</span>
+          </div>
+
+          <div class="profile-settings-group">
+            <div class="settings-item">
+              <span>Emergency Medical Info</span>
+              <span class="settings-value">Blood Group O+ &gt;</span>
+            </div>
+            <div class="settings-item">
+              <span>Trusted Guardians</span>
+              <span class="settings-value">4 Registered &gt;</span>
+            </div>
+            <div class="settings-item">
+              <span>SOS Sensitivity</span>
+              <span class="settings-value">Hold 2.0s &gt;</span>
+            </div>
+            <div class="settings-item">
+              <span>Auto Audio Recording</span>
+              <span class="settings-value text-emerald">Enabled</span>
+            </div>
+          </div>
+          <div class="bottom-scroll-spacer"></div>
+        </section>
+
+      </main>
+
+      <!-- F. BOTTOM NAVIGATION BAR -->
+      <nav class="bottom-nav-bar" id="bottomNav">
+        <!-- Tab 1: Home (Active) -->
+        <button class="nav-tab-item active" data-view="viewHome" aria-label="Home">
+          <div class="nav-icon-container">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+          </div>
+          <span class="nav-label">Home</span>
+          <!-- Active Indicator Underline (Matches reference screenshot) -->
+          <span class="nav-active-pill"></span>
+        </button>
+
+        <!-- Tab 2: Safety -->
+        <button class="nav-tab-item" data-view="viewSafety" aria-label="Safety">
+          <div class="nav-icon-container">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <span class="nav-label">Safety</span>
+          <span class="nav-active-pill"></span>
+        </button>
+
+        <!-- Tab 3: History -->
+        <button class="nav-tab-item" data-view="viewHistory" aria-label="History">
+          <div class="nav-icon-container">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </div>
+          <span class="nav-label">History</span>
+          <span class="nav-active-pill"></span>
+        </button>
+
+        <!-- Tab 4: Profile -->
+        <button class="nav-tab-item" data-view="viewProfile" aria-label="Profile">
+          <div class="nav-icon-container">
+            <svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </div>
+          <span class="nav-label">Profile</span>
+          <span class="nav-active-pill"></span>
+        </button>
+      </nav>
+
+      <!-- Home Indicator Bar (iOS style bottom pill) -->
+      <div class="home-indicator-pill"></div>
+
+    </div> <!-- End mobile-frame -->
+
+  </div> <!-- End device-viewport-wrapper -->
+
+
+  <!-- ==============================================
+       INTERACTIVE PROTOTYPE MODALS & DRAWERS
+       ============================================== -->
+
+  <!-- 1. SOS Emergency Triggered Overlay (Simulated Alert) -->
+  <div class="modal-backdrop" id="modalSosAlert">
+    <div class="sos-alert-modal-content">
+      <div class="emergency-siren-animation">
+        <div class="pulsing-beacon">
+          <svg viewBox="0 0 24 24" fill="white" width="40" height="40">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+          </svg>
+        </div>
+      </div>
+      <h3 class="alert-title">EMERGENCY SOS ACTIVATED</h3>
+      <p class="alert-subtitle">Dispatching live coordinates to emergency contacts & authorities in:</p>
+      
+      <div class="countdown-circle">
+        <span class="countdown-number" id="sosCountdown">5</span>
+      </div>
+
+      <div class="alert-action-buttons">
+        <button class="btn-cancel-alert" id="btnCancelSos">I'M SAFE — CANCEL ALERT</button>
+        <button class="btn-confirm-emergency" id="btnConfirmSos">DISPATCH NOW (SIMULATED)</button>
+      </div>
+      <p class="safe-disclaimer">UI Simulation only • No real phone call or 911/112 connection made</p>
+    </div>
+  </div>
+
+  <!-- 2. Share Location Slide Drawer -->
+  <div class="bottom-sheet-backdrop" id="drawerLocation">
+    <div class="bottom-sheet-container">
+      <div class="sheet-drag-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <div class="action-icon-circle blue-icon-circle small">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 010-5 2.5 2.5 0 010 5z"/></svg>
+          </div>
+          <div>
+            <h3>Share Real-Time Location</h3>
+            <p>End-to-end encrypted GPS link</p>
+          </div>
+        </div>
+        <button class="sheet-close-btn" data-close="drawerLocation">&times;</button>
+      </div>
+
+      <div class="location-map-preview">
+        <div class="mock-map-bg">
+          <div class="mock-radar-ping"></div>
+          <div class="mock-map-marker">
+            <div class="pin-dot"></div>
+          </div>
+          <div class="mock-location-chip">📍 18.5204° N, 73.8567° E (Shivajinagar, Pune)</div>
+        </div>
+      </div>
+
+      <div class="sheet-info-pill-row">
+        <div class="info-pill">
+          <span class="label">GPS Accuracy</span>
+          <span class="val text-emerald">± 3 Meters</span>
+        </div>
+        <div class="info-pill">
+          <span class="label">Guardians Live</span>
+          <span class="val text-cyan">4 Active</span>
+        </div>
+      </div>
+
+      <button class="btn-action-primary blue" id="btnShareLocationCopy">
+        <span>Copy Secure Tracking Link</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 3. Safety Timer Drawer -->
+  <div class="bottom-sheet-backdrop" id="drawerTimer">
+    <div class="bottom-sheet-container">
+      <div class="sheet-drag-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <div class="action-icon-circle purple-icon-circle small">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 2"></path></svg>
+          </div>
+          <div>
+            <h3>Safety Timer</h3>
+            <p>Alert triggers automatically if not checked in</p>
+          </div>
+        </div>
+        <button class="sheet-close-btn" data-close="drawerTimer">&times;</button>
+      </div>
+
+      <div class="timer-display-box">
+        <span class="timer-digits" id="timerDisplay">20:00</span>
+        <span class="timer-unit">MINUTES REMAINING</span>
+      </div>
+
+      <div class="timer-preset-chips">
+        <button class="preset-chip" data-min="10">10 Min</button>
+        <button class="preset-chip active" data-min="20">20 Min</button>
+        <button class="preset-chip" data-min="30">30 Min</button>
+        <button class="preset-chip" data-min="45">45 Min</button>
+      </div>
+
+      <button class="btn-action-primary purple" id="btnStartTimer">
+        <span>Start Safety Countdown</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. Journey Mode Drawer -->
+  <div class="bottom-sheet-backdrop" id="drawerJourney">
+    <div class="bottom-sheet-container">
+      <div class="sheet-drag-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <div class="action-icon-circle teal-icon-circle small">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.04 3H5.81l1.04-3z"/></svg>
+          </div>
+          <div>
+            <h3>Journey Mode</h3>
+            <p>Live route surveillance & ETA monitor</p>
+          </div>
+        </div>
+        <button class="sheet-close-btn" data-close="drawerJourney">&times;</button>
+      </div>
+
+      <div class="journey-route-card">
+        <div class="route-step">
+          <span class="step-dot green"></span>
+          <div>
+            <strong>Current: City Center Library</strong>
+            <p>Departure: 08:45 PM</p>
+          </div>
+        </div>
+        <div class="route-line"></div>
+        <div class="route-step">
+          <span class="step-dot red"></span>
+          <div>
+            <strong>Destination: Home (Green Valley Apt)</strong>
+            <p>Estimated Arrival: 09:12 PM (27 mins)</p>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-action-primary teal" id="btnStartJourney">
+        <span>Start Monitored Journey</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 5. Emergency Contacts Drawer -->
+  <div class="bottom-sheet-backdrop" id="drawerContacts">
+    <div class="bottom-sheet-container">
+      <div class="sheet-drag-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <div class="action-icon-circle magenta-icon-circle small">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3z"/></svg>
+          </div>
+          <div>
+            <h3>Emergency Network</h3>
+            <p>Instant notify contacts on alert</p>
+          </div>
+        </div>
+        <button class="sheet-close-btn" data-close="drawerContacts">&times;</button>
+      </div>
+
+      <div class="contact-list-modal">
+        <div class="contact-item">
+          <div class="contact-avatar">M</div>
+          <div class="contact-info">
+            <strong>Mom (Primary)</strong>
+            <span>+91 98220 12345 • SMS & Call</span>
+          </div>
+          <button class="contact-call-btn" title="Simulated Quick Call">📞</button>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-avatar">D</div>
+          <div class="contact-info">
+            <strong>Dad</strong>
+            <span>+91 98220 54321 • SMS & Call</span>
+          </div>
+          <button class="contact-call-btn" title="Simulated Quick Call">📞</button>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-avatar red">🚨</div>
+          <div class="contact-info">
+            <strong>Women Helpline (India)</strong>
+            <span>1091 / 181 • 24x7 Emergency</span>
+          </div>
+          <button class="contact-call-btn red" title="Simulated Hotline">📞</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. AI Safety Assistant Chat Drawer -->
+  <div class="bottom-sheet-backdrop" id="drawerAi">
+    <div class="bottom-sheet-container chat-container">
+      <div class="sheet-drag-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <div class="ai-icon-circle small">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          </div>
+          <div>
+            <h3>AI Safety Assistant</h3>
+            <p>Smart Guidance & Protection Tips</p>
+          </div>
+        </div>
+        <button class="sheet-close-btn" data-close="drawerAi">&times;</button>
+      </div>
+
+      <!-- Chat Stream -->
+      <div class="ai-chat-thread" id="aiChatThread">
+        <div class="chat-bubble ai">
+          Hello Atharva! I'm your AI Safety Guardian. You are currently in a designated Safe Zone. How can I assist you tonight?
+        </div>
+      </div>
+
+      <!-- Quick Prompt Suggestion Pills -->
+      <div class="prompt-pills-row">
+        <button class="prompt-pill" data-ask="Someone is following me, what should I do?">🚶‍♂️ Following Me?</button>
+        <button class="prompt-pill" data-ask="Give me immediate taxi safety tips.">🚖 Taxi Safety</button>
+        <button class="prompt-pill" data-ask="How do I trigger silent SOS?">🔇 Silent SOS</button>
+      </div>
+
+      <!-- Chat Input Mockup -->
+      <div class="chat-input-bar">
+        <input type="text" id="aiChatInput" placeholder="Ask for safety advice or guidance..." />
+        <button class="chat-send-btn" id="btnAiSend">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notification Toast Container -->
+  <div class="toast-notification" id="toastNotification">
+    <span class="toast-message" id="toastMessage">Notification</span>
+  </div>
+
+  <!-- Application Logic -->
+  <script src="js/app.js"></script>
+</body>
+</html>
