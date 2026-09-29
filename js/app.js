@@ -247,6 +247,74 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // =========================================================================
+  // 3B. SAFETY CENTER (SCREEN 2) TOOL TRIGGERS
+  // =========================================================================
+  const toolSafetyTimer = document.getElementById('toolSafetyTimer');
+  const toolLocationSharing = document.getElementById('toolLocationSharing');
+  const toolJourneyMode = document.getElementById('toolJourneyMode');
+  const toolVoiceSafety = document.getElementById('toolVoiceSafety');
+  const toolSafetyPreferences = document.getElementById('toolSafetyPreferences');
+  const btnSafetyCenterCard = document.getElementById('btnSafetyCenterCard');
+  const cardSafetyCenterAi = document.getElementById('cardSafetyCenterAi');
+  const btnSafetyCenterChatNow = document.getElementById('btnSafetyCenterChatNow');
+  
+  const drawerVoice = document.getElementById('drawerVoice');
+  const drawerPreferences = document.getElementById('drawerPreferences');
+  const btnTestVoiceTrigger = document.getElementById('btnTestVoiceTrigger');
+  const btnSavePreferences = document.getElementById('btnSavePreferences');
+
+  if (toolSafetyTimer) {
+    toolSafetyTimer.addEventListener('click', () => openDrawer(drawerTimer));
+  }
+
+  if (toolLocationSharing) {
+    toolLocationSharing.addEventListener('click', () => openDrawer(drawerLocation));
+  }
+
+  if (toolJourneyMode) {
+    toolJourneyMode.addEventListener('click', () => openDrawer(drawerJourney));
+  }
+
+  if (toolVoiceSafety) {
+    toolVoiceSafety.addEventListener('click', () => openDrawer(drawerVoice));
+  }
+
+  if (toolSafetyPreferences) {
+    toolSafetyPreferences.addEventListener('click', () => openDrawer(drawerPreferences));
+  }
+
+  if (btnSafetyCenterCard) {
+    btnSafetyCenterCard.addEventListener('click', () => {
+      showToast("🛡️ Guardian Shield: Safe Zone Active • No threats detected");
+    });
+  }
+
+  if (cardSafetyCenterAi) {
+    cardSafetyCenterAi.addEventListener('click', () => openDrawer(drawerAi));
+  }
+
+  if (btnSafetyCenterChatNow) {
+    btnSafetyCenterChatNow.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openDrawer(drawerAi);
+    });
+  }
+
+  if (btnTestVoiceTrigger) {
+    btnTestVoiceTrigger.addEventListener('click', () => {
+      showToast("🎙️ Phrase 'Help Me Guardian' detected! Simulated test passed.");
+      setTimeout(() => closeDrawer(drawerVoice), 1000);
+    });
+  }
+
+  if (btnSavePreferences) {
+    btnSavePreferences.addEventListener('click', () => {
+      showToast("⚙️ Safety preferences saved securely to local vault.");
+      setTimeout(() => closeDrawer(drawerPreferences), 700);
+    });
+  }
+
   if (btnNotifications) {
     btnNotifications.addEventListener('click', () => {
       showToast("🔔 No alerts: Safe Zone Geofence active.");

@@ -956,8 +956,426 @@ html, body {
 }
 
 /* --------------------------------------------------------------------------
-   12. SECONDARY PLACEHOLDER PAGE VIEWS
+   12. SAFETY CENTER VIEW (SCREEN 2) STYLES
+   Exact recreation of Safety Center Reference Image
    -------------------------------------------------------------------------- */
+.safety-center-waves-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 180px;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.safety-waves-svg {
+  width: 100%;
+  height: 100%;
+  opacity: 0.75;
+}
+
+.safety-center-header {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding-top: 8px;
+  padding-bottom: 12px;
+}
+
+.screen-main-title {
+  font-size: 25px;
+  font-weight: 800;
+  color: #FFFFFF;
+  line-height: 1.2;
+  letter-spacing: -0.4px;
+}
+
+.screen-main-subtitle {
+  font-size: 13px;
+  font-weight: 400;
+  color: #94A3B8;
+  margin-top: 3px;
+}
+
+/* Header Right Shield Emblem */
+.header-right-emblem {
+  position: relative;
+  margin-top: 2px;
+}
+
+.safety-header-emblem-glow {
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.45) 0%, transparent 70%);
+  filter: blur(6px);
+}
+
+.safety-header-emblem-circle {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0E3E47 0%, #0A2830 100%);
+  border: 1.5px solid rgba(34, 211, 238, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  box-shadow: 0 0 16px rgba(34, 211, 238, 0.35);
+  color: #22D3EE;
+}
+
+.safety-header-emblem-circle svg {
+  width: 22px;
+  height: 22px;
+}
+
+.safety-center-status-card {
+  margin-top: 2px;
+  margin-bottom: 14px;
+}
+
+.titlecase {
+  text-transform: none !important;
+}
+
+/* Safety Tools Section */
+.safety-tools-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.safety-tools-header {
+  margin-bottom: 7px;
+  padding: 0 2px;
+}
+
+.tools-heading {
+  font-size: 17px;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -0.2px;
+}
+
+.tools-subheading {
+  font-size: 12px;
+  color: #94A3B8;
+  font-weight: 400;
+  margin-top: 1px;
+}
+
+/* 5 Horizontal Cards List */
+.safety-tools-card-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tool-horizontal-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 9px 12px;
+  border-radius: 14px;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.tool-horizontal-card:hover {
+  transform: translateY(-1.5px);
+}
+
+.tool-icon-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-right: 12px;
+  flex-shrink: 0;
+}
+
+.tool-icon-circle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.tool-text-content {
+  flex: 1;
+}
+
+.tool-title {
+  font-size: 13.8px;
+  font-weight: 700;
+  color: #FFFFFF;
+  letter-spacing: -0.15px;
+  margin-bottom: 1.5px;
+}
+
+.tool-desc {
+  font-size: 10.8px;
+  color: #94A3B8;
+  line-height: 1.32;
+  font-weight: 400;
+}
+
+.tool-chevron {
+  width: 15px;
+  height: 15px;
+  color: #64748B;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+}
+
+.tool-chevron svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Card 1: Safety Timer (Purple) */
+.tool-timer {
+  background: linear-gradient(135deg, #1A1636 0%, #121028 100%);
+  border: 1px solid rgba(139, 92, 246, 0.32);
+  box-shadow: 0 4px 16px rgba(139, 92, 246, 0.1);
+}
+.tool-timer:hover {
+  border-color: rgba(167, 139, 250, 0.6);
+  box-shadow: 0 6px 20px rgba(139, 92, 246, 0.2);
+}
+.purple-tool-glow {
+  background: #251B4E;
+  color: #A78BFA;
+  box-shadow: 0 0 14px rgba(139, 92, 246, 0.3);
+}
+
+/* Card 2: Location Sharing (Blue) */
+.tool-location {
+  background: linear-gradient(135deg, #0F1C33 0%, #0B1527 100%);
+  border: 1px solid rgba(59, 130, 246, 0.32);
+  box-shadow: 0 4px 16px rgba(59, 130, 246, 0.1);
+}
+.tool-location:hover {
+  border-color: rgba(56, 189, 248, 0.6);
+  box-shadow: 0 6px 20px rgba(59, 130, 246, 0.2);
+}
+.blue-tool-glow {
+  background: #142749;
+  color: #38BDF8;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
+}
+
+/* Card 3: Journey Mode (Teal) */
+.tool-journey {
+  background: linear-gradient(135deg, #0D262B 0%, #091C20 100%);
+  border: 1px solid rgba(45, 212, 191, 0.32);
+  box-shadow: 0 4px 16px rgba(45, 212, 191, 0.1);
+}
+.tool-journey:hover {
+  border-color: rgba(45, 212, 191, 0.6);
+  box-shadow: 0 6px 20px rgba(45, 212, 191, 0.2);
+}
+.teal-tool-glow {
+  background: #10383C;
+  color: #2DD4BF;
+  box-shadow: 0 0 14px rgba(45, 212, 191, 0.3);
+}
+
+/* Card 4: Voice Safety (Amber) */
+.tool-voice {
+  background: linear-gradient(135deg, #2A1F13 0%, #1E160D 100%);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  box-shadow: 0 4px 16px rgba(245, 158, 11, 0.1);
+}
+.tool-voice:hover {
+  border-color: rgba(251, 191, 36, 0.6);
+  box-shadow: 0 6px 20px rgba(245, 158, 11, 0.2);
+}
+.amber-tool-glow {
+  background: #3B2A15;
+  color: #F59E0B;
+  box-shadow: 0 0 14px rgba(245, 158, 11, 0.3);
+}
+
+/* Card 5: Safety Preferences (Magenta) */
+.tool-preferences {
+  background: linear-gradient(135deg, #271429 0%, #1A0D1C 100%);
+  border: 1px solid rgba(236, 72, 153, 0.32);
+  box-shadow: 0 4px 16px rgba(236, 72, 153, 0.1);
+}
+.tool-preferences:hover {
+  border-color: rgba(244, 114, 182, 0.6);
+  box-shadow: 0 6px 20px rgba(236, 72, 153, 0.2);
+}
+.magenta-tool-glow {
+  background: #3B163B;
+  color: #EC4899;
+  box-shadow: 0 0 14px rgba(236, 72, 153, 0.3);
+}
+
+/* AI Robot Avatar in Safety Center */
+.ai-robot-icon-circle {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #172554 0%, #1E1B4B 100%);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  box-shadow: 0 0 16px rgba(59, 130, 246, 0.35);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.ai-robot-icon-circle svg {
+  width: 26px;
+  height: 26px;
+}
+
+.safety-center-ai-card {
+  margin-top: 12px;
+}
+
+/* Voice Drawer Styles */
+.voice-status-box {
+  text-align: center;
+  padding: 20px 0 16px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.voice-mic-indicator {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #B45309, #78350F);
+  border: 2px solid #F59E0B;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 14px;
+  box-shadow: 0 0 24px rgba(245, 158, 11, 0.45);
+}
+
+.mic-wave-pulse {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid rgba(245, 158, 11, 0.5);
+  animation: radarPulse 1.8s infinite ease-out;
+}
+
+.mic-icon-glyph {
+  font-size: 28px;
+}
+
+.voice-state-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #FFFFFF;
+  margin-bottom: 4px;
+}
+
+.voice-state-sub {
+  font-size: 11.5px;
+  color: #94A3B8;
+  max-width: 260px;
+}
+
+.text-amber { color: #F59E0B; }
+
+.btn-action-primary.amber {
+  background: linear-gradient(135deg, #D97706, #B45309);
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.35);
+}
+
+.btn-action-primary.magenta {
+  background: linear-gradient(135deg, #DB2777, #BE185D);
+  box-shadow: 0 4px 14px rgba(219, 39, 119, 0.35);
+}
+
+/* Preferences Toggle List */
+.preferences-toggles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.pref-toggle-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  background: var(--bg-card-slate);
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.pref-toggle-row strong {
+  font-size: 13.5px;
+  color: #FFF;
+  display: block;
+  margin-bottom: 2px;
+}
+
+.pref-toggle-row p {
+  font-size: 11px;
+  color: #94A3B8;
+}
+
+/* Switch */
+.toggle-switch {
+  position: relative;
+  display: inline-block;
+  width: 44px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.toggle-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.toggle-slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #334155;
+  transition: .3s;
+  border-radius: 24px;
+}
+
+.toggle-slider:before {
+  position: absolute;
+  content: "";
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  bottom: 3px;
+  background-color: white;
+  transition: .3s;
+  border-radius: 50%;
+}
+
+input:checked + .toggle-slider {
+  background-color: var(--teal-primary);
+}
+
+input:checked + .toggle-slider:before {
+  transform: translateX(20px);
+}
+
 .secondary-page-header {
   padding: 20px 4px 14px 4px;
 }
