@@ -2099,6 +2099,245 @@
 
       </div> <!-- End privacyScreenContainer -->
 
+      <!-- ==============================================
+           19. AI SAFETY ASSISTANT FULL EXPERIENCE
+           (REFERENCE MATCH: WELCOME & CHAT STATES)
+           ============================================== -->
+      <div class="ai-assistant-container" id="aiAssistantContainer" aria-hidden="true">
+
+        <!-- ==========================================
+             SCREEN STATE A: WELCOME / EMPTY STATE
+             (Left side of reference image)
+             ========================================== -->
+        <div class="ai-screen-view active" id="screenAiWelcome">
+          <!-- Top Status Bar -->
+          <div class="ai-top-status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
+                <rect x="0" y="9" width="3" height="5" rx="0.7"/>
+                <rect x="5" y="6" width="3" height="8" rx="0.7"/>
+                <rect x="10" y="3" width="3" height="11" rx="0.7"/>
+                <rect x="15" y="0" width="3" height="14" rx="0.7"/>
+              </svg>
+              <svg class="status-icon battery-icon" viewBox="0 0 25 12" fill="currentColor">
+                <rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor"/>
+                <path d="M23 4.5v3c.6-.3 1-.8 1-1.5s-.4-1.2-1-1.5z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Welcome Content Body -->
+          <div class="ai-content-body welcome-body">
+            <!-- Header Row -->
+            <div class="ai-header-row">
+              <button class="ai-nav-back-btn" id="btnBackFromAiWelcome" aria-label="Go Back">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <h1 class="ai-main-title">AI safety assistant</h1>
+              <div class="ai-header-options-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Assistant Avatar / Visual -->
+            <div class="ai-avatar-hero-container">
+              <div class="ai-hero-circle-emblem">
+                <div class="ai-emblem-pulse-halo"></div>
+                <div class="ai-emblem-inner-disc">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+                  </svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Introduction Texts -->
+            <div class="ai-intro-text-section">
+              <h2 class="ai-intro-heading">How can I help you stay safe?</h2>
+              <p class="ai-intro-description">
+                Describe your situation and get tips and next steps. You stay in control.
+              </p>
+            </div>
+
+            <!-- Suggested Prompts Cards -->
+            <div class="ai-prompts-list">
+              <!-- Prompt 1: I think someone is following me -->
+              <div class="ai-prompt-card prompt-amber" id="promptFollowed" role="button" tabindex="0">
+                <div class="ai-prompt-icon icon-amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="7" r="4"></circle>
+                    <path d="M5.5 21v-2a6.5 6.5 0 0 1 13 0v2"></path>
+                  </svg>
+                </div>
+                <span class="ai-prompt-text">I think someone is following me</span>
+              </div>
+
+              <!-- Prompt 2: I'm walking home alone tonight -->
+              <div class="ai-prompt-card prompt-cyan" id="promptWalkingAlone" role="button" tabindex="0">
+                <div class="ai-prompt-icon icon-cyan">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                  </svg>
+                </div>
+                <span class="ai-prompt-text">I'm walking home alone tonight</span>
+              </div>
+
+              <!-- Prompt 3: Give me safety tips for travelling -->
+              <div class="ai-prompt-card prompt-purple" id="promptTravelTips" role="button" tabindex="0">
+                <div class="ai-prompt-icon icon-purple">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                  </svg>
+                </div>
+                <span class="ai-prompt-text">Give me safety tips for travelling</span>
+              </div>
+            </div>
+
+            <!-- Bottom Input Bar (Welcome State) -->
+            <div class="ai-bottom-input-bar">
+              <div class="ai-input-pill-wrapper">
+                <input type="text" class="ai-chat-input-field" id="inputAiWelcome" placeholder="Describe what's happening" autocomplete="off" />
+              </div>
+              <button class="ai-mic-btn" id="btnAiVoice" aria-label="Voice Input">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <line x1="12" y1="19" x2="12" y2="23"></line>
+                  <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================
+             SCREEN STATE B: CHAT / CONVERSATION STATE
+             (Right side of reference image)
+             ========================================== -->
+        <div class="ai-screen-view" id="screenAiChat">
+          <!-- Top Status Bar -->
+          <div class="ai-top-status-bar">
+            <span class="status-time">9:41</span>
+            <div class="status-icons">
+              <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
+                <rect x="0" y="9" width="3" height="5" rx="0.7"/>
+                <rect x="5" y="6" width="3" height="8" rx="0.7"/>
+                <rect x="10" y="3" width="3" height="11" rx="0.7"/>
+                <rect x="15" y="0" width="3" height="14" rx="0.7"/>
+              </svg>
+              <svg class="status-icon battery-icon" viewBox="0 0 25 12" fill="currentColor">
+                <rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+                <rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor"/>
+                <path d="M23 4.5v3c.6-.3 1-.8 1-1.5s-.4-1.2-1-1.5z" fill="currentColor"/>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Chat Content Body -->
+          <div class="ai-content-body chat-body">
+            <!-- Header Row -->
+            <div class="ai-header-row">
+              <button class="ai-nav-back-btn" id="btnBackFromAiChat" aria-label="Back to Welcome">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <h1 class="ai-main-title">AI safety assistant</h1>
+              <div class="ai-header-options-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Chat Scroll Thread Area -->
+            <div class="ai-chat-thread-container" id="aiChatThreadContainer">
+              <!-- User Message Bubble (Right-aligned, teal/emerald background) -->
+              <div class="ai-user-bubble-row">
+                <div class="ai-user-msg-bubble">
+                  <span id="chatUserMsgText">I think someone is following me.</span>
+                </div>
+              </div>
+
+              <!-- AI Assistant Response Card (Left-aligned, dark navy background) -->
+              <div class="ai-response-card">
+                <p class="ai-response-text" id="chatAiResponseText">
+                  That sounds stressful. Trust your instincts. Here are some steps that may help right now:
+                </p>
+              </div>
+
+              <!-- Safety Recommendations Cards List -->
+              <div class="ai-recommendations-list" id="aiRecommendationsList">
+                <!-- Rec 1: Move to a public, well-lit place -->
+                <div class="ai-recommendation-card" id="chatRecPublic" role="button" tabindex="0">
+                  <div class="rec-icon-box icon-cyan">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                      <line x1="3" y1="9" x2="21" y2="9"></line>
+                      <line x1="9" y1="21" x2="9" y2="9"></line>
+                    </svg>
+                  </div>
+                  <span class="rec-card-text">Move to a public, well-lit place</span>
+                </div>
+
+                <!-- Rec 2: Call or message someone you trust -->
+                <div class="ai-recommendation-card" id="chatRecContact" role="button" tabindex="0">
+                  <div class="rec-icon-box icon-blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                    </svg>
+                  </div>
+                  <span class="rec-card-text">Call or message someone you trust</span>
+                </div>
+
+                <!-- Rec 3: Consider activating SOS (Red Border/Destructive Accent) -->
+                <div class="ai-recommendation-card rec-sos-card" id="chatRecSos" role="button" tabindex="0">
+                  <div class="rec-icon-box icon-red">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                      <line x1="12" y1="9" x2="12" y2="13"></line>
+                      <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                  </div>
+                  <span class="rec-card-text">Consider activating SOS</span>
+                  <div class="rec-card-chevron">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                      <polyline points="9 18 15 12 9 6"></polyline>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Disclaimer: These are suggestions only. You decide when to act. -->
+              <p class="ai-disclaimer-text">
+                These are suggestions only. You decide when to act.
+              </p>
+            </div>
+
+            <!-- Bottom Input Bar (Chat State) -->
+            <div class="ai-bottom-input-bar">
+              <div class="ai-input-pill-wrapper">
+                <input type="text" class="ai-chat-input-field" id="inputAiChat" placeholder="Type a message" autocomplete="off" />
+              </div>
+              <button class="ai-send-btn" id="btnAiChatSend" aria-label="Send Message">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="22" y1="2" x2="11" y2="13"></line>
+                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- End aiAssistantContainer -->
+
       <!-- Home Indicator Bar (iOS style bottom pill) -->
       <div class="home-indicator-pill"></div>
 

@@ -735,16 +735,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  if (cardSafetyCenterAi) {
-    cardSafetyCenterAi.addEventListener('click', () => openDrawer(drawerAi));
-  }
-
-  if (btnSafetyCenterChatNow) {
-    btnSafetyCenterChatNow.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openDrawer(drawerAi);
-    });
-  }
+  // AI Assistant triggers handled in Section 19
 
   if (btnTestVoiceTrigger) {
     btnTestVoiceTrigger.addEventListener('click', () => {
@@ -773,18 +764,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // AI Assistant Drawer Trigger
-  if (cardAiAssistant) {
-    cardAiAssistant.addEventListener('click', (e) => {
-      openDrawer(drawerAi);
-    });
-  }
-  if (btnChatNow) {
-    btnChatNow.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openDrawer(drawerAi);
-    });
-  }
+  // AI Assistant triggers handled in Section 19
 
   // Drawer Action Buttons
   const btnShareLocationCopy = document.getElementById('btnShareLocationCopy');
@@ -1195,6 +1175,366 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // =========================================================================
+  // 19. AI SAFETY ASSISTANT CONTROLLER (MASTER UI/UX PROTOCOL)
+  // Recreating Welcome / Empty State (A) & Chat / Conversation State (B)
+  // Strict Guardrail: AI only advises, never triggers emergency automatically
+  // =========================================================================
+  const aiAssistantContainer = document.getElementById('aiAssistantContainer');
+  const screenAiWelcome = document.getElementById('screenAiWelcome');
+  const screenAiChat = document.getElementById('screenAiChat');
+
+  // Trigger elements on Home & Safety Center (declared in scope)
+
+  // Navigation Back Buttons
+  const btnBackFromAiWelcome = document.getElementById('btnBackFromAiWelcome');
+  const btnBackFromAiChat = document.getElementById('btnBackFromAiChat');
+
+  // Welcome State Elements
+  const promptFollowed = document.getElementById('promptFollowed');
+  const promptWalkingAlone = document.getElementById('promptWalkingAlone');
+  const promptTravelTips = document.getElementById('promptTravelTips');
+  const inputAiWelcome = document.getElementById('inputAiWelcome');
+  const btnAiVoice = document.getElementById('btnAiVoice');
+
+  // Chat State Elements
+  const aiChatThreadContainer = document.getElementById('aiChatThreadContainer');
+  const chatUserMsgText = document.getElementById('chatUserMsgText');
+  const chatAiResponseText = document.getElementById('chatAiResponseText');
+  const aiRecommendationsList = document.getElementById('aiRecommendationsList');
+  const chatRecPublic = document.getElementById('chatRecPublic');
+  const chatRecContact = document.getElementById('chatRecContact');
+  const chatRecSos = document.getElementById('chatRecSos');
+  const inputAiChat = document.getElementById('inputAiChat');
+  const btnAiChatSend = document.getElementById('btnAiChatSend');
+
+  // Prompt scenario definitions
+  const aiScenarios = {
+    followed: {
+      user: "I think someone is following me.",
+      response: "That sounds stressful. Trust your instincts. Here are some steps that may help right now:",
+      recommendations: [
+        {
+          id: "chatRecPublic",
+          type: "public",
+          text: "Move to a public, well-lit place",
+          iconClass: "icon-cyan",
+          svg: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line>',
+          isSos: false
+        },
+        {
+          id: "chatRecContact",
+          type: "contact",
+          text: "Call or message someone you trust",
+          iconClass: "icon-blue",
+          svg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>',
+          isSos: false
+        },
+        {
+          id: "chatRecSos",
+          type: "sos",
+          text: "Consider activating SOS",
+          iconClass: "icon-red",
+          svg: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',
+          isSos: true
+        }
+      ]
+    },
+    walkingAlone: {
+      user: "I'm walking home alone tonight",
+      response: "Stay alert and aware of your surroundings. Here are steps to keep you safe on your journey:",
+      recommendations: [
+        {
+          id: "chatRecShareLoc",
+          type: "share_loc",
+          text: "Share your live location with trusted contacts",
+          iconClass: "icon-cyan",
+          svg: '<path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path><circle cx="12" cy="10" r="3"></circle>',
+          isSos: false
+        },
+        {
+          id: "chatRecHeadphones",
+          type: "alert",
+          text: "Keep one ear free and stay on well-lit main roads",
+          iconClass: "icon-blue",
+          svg: '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>',
+          isSos: false
+        },
+        {
+          id: "chatRecSos",
+          type: "sos",
+          text: "Keep SOS button within quick thumb reach",
+          iconClass: "icon-red",
+          svg: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',
+          isSos: true
+        }
+      ]
+    },
+    travelTips: {
+      user: "Give me safety tips for travelling",
+      response: "Here are key safety precautions before and during your travel:",
+      recommendations: [
+        {
+          id: "chatRecCheckRide",
+          type: "ride",
+          text: "Check driver photo and license plate before boarding",
+          iconClass: "icon-cyan",
+          svg: '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>',
+          isSos: false
+        },
+        {
+          id: "chatRecUpdateContact",
+          type: "contact",
+          text: "Inform family of your estimated arrival time",
+          iconClass: "icon-blue",
+          svg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>',
+          isSos: false
+        },
+        {
+          id: "chatRecEmergencyNumbers",
+          type: "numbers",
+          text: "Save local emergency helplines: 112 & 1091",
+          iconClass: "icon-amber",
+          svg: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>',
+          isSos: false
+        }
+      ]
+    }
+  };
+
+  function openAiAssistantFlow(initialState = 'welcome') {
+    if (!aiAssistantContainer) return;
+    aiAssistantContainer.classList.add('active');
+    aiAssistantContainer.setAttribute('aria-hidden', 'false');
+
+    if (initialState === 'chat') {
+      showAiStateB('followed');
+    } else {
+      showAiStateA();
+    }
+  }
+
+  function closeAiAssistantFlow() {
+    if (!aiAssistantContainer) return;
+    aiAssistantContainer.classList.remove('active');
+    aiAssistantContainer.setAttribute('aria-hidden', 'true');
+    // Reset listening animation if any
+    if (btnAiVoice) btnAiVoice.classList.remove('listening');
+  }
+
+  function showAiStateA() {
+    if (screenAiWelcome) screenAiWelcome.classList.add('active');
+    if (screenAiChat) screenAiChat.classList.remove('active');
+    if (inputAiWelcome) inputAiWelcome.value = '';
+  }
+
+  function showAiStateB(scenarioKey = 'followed') {
+    if (screenAiWelcome) screenAiWelcome.classList.remove('active');
+    if (screenAiChat) screenAiChat.classList.add('active');
+
+    const scenario = aiScenarios[scenarioKey] || aiScenarios.followed;
+    renderChatScenario(scenario);
+
+    if (inputAiChat) {
+      inputAiChat.value = '';
+      setTimeout(() => inputAiChat.focus(), 250);
+    }
+  }
+
+  function renderChatScenario(scenario) {
+    if (chatUserMsgText) chatUserMsgText.textContent = scenario.user;
+    if (chatAiResponseText) chatAiResponseText.textContent = scenario.response;
+
+    if (aiRecommendationsList) {
+      aiRecommendationsList.innerHTML = '';
+      scenario.recommendations.forEach(rec => {
+        const card = document.createElement('div');
+        card.className = `ai-recommendation-card ${rec.isSos ? 'rec-sos-card' : ''}`;
+        card.id = rec.id;
+        card.setAttribute('role', 'button');
+        card.setAttribute('tabindex', '0');
+
+        card.innerHTML = `
+          <div class="rec-icon-box ${rec.iconClass}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              ${rec.svg}
+            </svg>
+          </div>
+          <span class="rec-card-text">${rec.text}</span>
+          ${rec.isSos ? `
+          <div class="rec-card-chevron">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </div>` : ''}
+        `;
+
+        card.addEventListener('click', () => {
+          handleRecClick(rec);
+        });
+
+        aiRecommendationsList.appendChild(card);
+      });
+    }
+
+    // Scroll to top of chat thread
+    if (aiChatThreadContainer) {
+      aiChatThreadContainer.scrollTop = 0;
+    }
+  }
+
+  function handleRecClick(rec) {
+    if (rec.isSos) {
+      // Directs to existing SOS emergency countdown flow safely
+      // Never activates autonomously! The user sees the 2.8s cancelable countdown screen.
+      closeAiAssistantFlow();
+      openEmergencyFlow('activation');
+      showToast("⚠️ Opening Emergency SOS mode. Hold to activate or tap to cancel.");
+    } else if (rec.type === 'share_loc') {
+      closeAiAssistantFlow();
+      openLocationSharingFlow();
+      showToast("📍 Choose trusted contacts to share your live location.");
+    } else if (rec.type === 'public') {
+      showToast("🏬 Nearby well-lit safe havens: City Mall (150m), Central Metro (250m)");
+    } else if (rec.type === 'contact') {
+      showToast("📞 Quick contact alert: Dad (+91 98765 43210), Mom (+91 98765 43211)");
+    } else {
+      showToast(`ℹ️ Safety guidance: ${rec.text}`);
+    }
+  }
+
+  // Bind Home Screen card triggers
+  if (cardAiAssistant) {
+    cardAiAssistant.addEventListener('click', () => openAiAssistantFlow('welcome'));
+  }
+  if (btnChatNow) {
+    btnChatNow.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openAiAssistantFlow('welcome');
+    });
+  }
+
+  // Bind Safety Center card triggers
+  if (cardSafetyCenterAi) {
+    cardSafetyCenterAi.addEventListener('click', () => openAiAssistantFlow('welcome'));
+  }
+  if (btnSafetyCenterChatNow) {
+    btnSafetyCenterChatNow.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openAiAssistantFlow('welcome');
+    });
+  }
+
+  // Back button from Welcome: close AI container
+  if (btnBackFromAiWelcome) {
+    btnBackFromAiWelcome.addEventListener('click', () => closeAiAssistantFlow());
+  }
+
+  // Back button from Chat: return to Welcome State
+  if (btnBackFromAiChat) {
+    btnBackFromAiChat.addEventListener('click', () => showAiStateA());
+  }
+
+  // Prompt Cards Click in Welcome State
+  if (promptFollowed) {
+    promptFollowed.addEventListener('click', () => showAiStateB('followed'));
+  }
+  if (promptWalkingAlone) {
+    promptWalkingAlone.addEventListener('click', () => showAiStateB('walkingAlone'));
+  }
+  if (promptTravelTips) {
+    promptTravelTips.addEventListener('click', () => showAiStateB('travelTips'));
+  }
+
+  // Welcome Input: pressing Enter transitions to chat state
+  if (inputAiWelcome) {
+    inputAiWelcome.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && inputAiWelcome.value.trim()) {
+        const text = inputAiWelcome.value.trim();
+        customAiQuery(text);
+      }
+    });
+  }
+
+  // Voice Mic Button: simulate voice listening animation
+  if (btnAiVoice) {
+    let isListening = false;
+    btnAiVoice.addEventListener('click', () => {
+      if (!isListening) {
+        isListening = true;
+        btnAiVoice.classList.add('listening');
+        showToast("🎤 Listening... Speak your safety situation");
+        setTimeout(() => {
+          if (btnAiVoice) btnAiVoice.classList.remove('listening');
+          isListening = false;
+          // Set transcribed mock text and navigate to chat state
+          customAiQuery("I feel uncomfortable and need guidance.");
+        }, 2200);
+      } else {
+        isListening = false;
+        btnAiVoice.classList.remove('listening');
+        showToast("Mic stopped");
+      }
+    });
+  }
+
+  // Custom AI Query transition
+  function customAiQuery(queryText) {
+    showAiStateB('followed');
+    if (chatUserMsgText) chatUserMsgText.textContent = queryText;
+    if (chatAiResponseText) {
+      chatAiResponseText.textContent = "I hear you. Remember you are in control. Here are recommended safety measures:";
+    }
+  }
+
+  // Chat State Input & Send Button
+  function sendChatMsg() {
+    if (!inputAiChat) return;
+    const text = inputAiChat.value.trim();
+    if (!text) return;
+
+    // Append new bubble row
+    const userRow = document.createElement('div');
+    userRow.className = 'ai-user-bubble-row';
+    userRow.innerHTML = `
+      <div class="ai-user-msg-bubble">
+        <span>${escapeHtml(text)}</span>
+      </div>
+    `;
+
+    const aiCard = document.createElement('div');
+    aiCard.className = 'ai-response-card';
+    aiCard.innerHTML = `
+      <p class="ai-response-text">
+        Understood. Please stay in a well-lit location, keep your phone unlocked, and reach out to someone you trust if you feel uneasy.
+      </p>
+    `;
+
+    if (aiChatThreadContainer) {
+      aiChatThreadContainer.appendChild(userRow);
+      aiChatThreadContainer.appendChild(aiCard);
+      aiChatThreadContainer.scrollTop = aiChatThreadContainer.scrollHeight;
+    }
+
+    inputAiChat.value = '';
+    showToast("Safety guidance updated.");
+  }
+
+  function escapeHtml(string) {
+    const div = document.createElement('div');
+    div.innerText = string;
+    return div.innerHTML;
+  }
+
+  if (btnAiChatSend) {
+    btnAiChatSend.addEventListener('click', sendChatMsg);
+  }
+  if (inputAiChat) {
+    inputAiChat.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendChatMsg();
+    });
+  }
+
   // Global test hooks for prototype inspection
   window.openEmergencyFlow = openEmergencyFlow;
   window.closeEmergencyFlow = closeEmergencyFlow;
@@ -1204,4 +1544,6 @@ document.addEventListener('DOMContentLoaded', () => {
   window.closeLocationSharingFlow = closeLocationSharingFlow;
   window.openPrivacyScreen = openPrivacyScreen;
   window.closePrivacyScreen = closePrivacyScreen;
+  window.openAiAssistantFlow = openAiAssistantFlow;
+  window.closeAiAssistantFlow = closeAiAssistantFlow;
 });
