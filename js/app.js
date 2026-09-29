@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let holdProgress = 0;
   let countdownInterval = null;
   const HOLD_DURATION_MS = 1800; // 1.8 seconds hold to trigger
-  const circumference = 452; // 2 * Math.PI * 72
+  const circumference = 515; // 2 * Math.PI * 82
 
   function updateProgress(percent) {
     if (!sosProgressBar) return;

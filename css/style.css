@@ -443,20 +443,22 @@ html, body {
 
 /* --------------------------------------------------------------------------
    8. LARGE SOS CONTROL (C)
-   Emergency Beacon Animated Radial Pulse & Ripple Effect (Constrained)
+   Dedicated Balanced SOS Region (Height ≈ 265px)
    -------------------------------------------------------------------------- */
 .sos-master-container {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  margin-top: 14px;
-  margin-bottom: 6px;
-  padding: 12px 0 8px 0;
+  justify-content: flex-start;
+  min-height: 265px;
+  height: 265px;
+  margin-top: 6px;
+  margin-bottom: 8px;
+  padding-top: 50px; /* Positions 150px button center at exactly Y = 125px */
 }
 
-/* Dedicated SOS Pulse Bounds Area: Strictly isolates and contains the pulse */
+/* Dedicated SOS Pulse Bounds Area: Isolates the animation zone */
 .sos-pulse-bounds {
   position: absolute;
   top: 0;
@@ -468,17 +470,17 @@ html, body {
   z-index: 2;
 }
 
-/* Atmospheric Soft Ambient Halo (Contained within SOS space) */
+/* Atmospheric Soft Ambient Halo (Centered at button center Y = 125px) */
 .sos-glow-ambient {
   position: absolute;
-  top: 76px;
+  top: 125px;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 150px;
-  height: 150px;
+  width: 175px;
+  height: 175px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(239, 51, 64, 0.16) 0%, rgba(220, 38, 38, 0.04) 60%, transparent 75%);
-  filter: blur(10px);
+  background: radial-gradient(circle, rgba(239, 51, 64, 0.16) 0%, rgba(220, 38, 38, 0.04) 55%, transparent 75%);
+  filter: blur(12px);
   pointer-events: none;
   animation: ambientPulse 4s infinite ease-in-out;
 }
@@ -488,84 +490,80 @@ html, body {
   50% { transform: translate(-50%, -50%) scale(1.05); opacity: 1; }
 }
 
-/* Animated Ripple Waves Container (Centered directly behind the SOS button) */
+/* Animated Ripple Waves Container (Concentric with 150px button at Y = 125px) */
 .sos-ripple-container {
   position: absolute;
-  top: 76px;
+  top: 125px;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 124px;
-  height: 124px;
+  width: 150px;
+  height: 150px;
   pointer-events: none;
   z-index: 2;
 }
 
-/* Individual Expanding & Fading Emergency Beacon Rings */
+/* Individual Expanding & Fading Emergency Beacon Rings (Thin, elegant strokes) */
 .sos-ripple-wave {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  border: 1.6px solid rgba(255, 69, 84, 0.85);
-  background: radial-gradient(circle, rgba(239, 51, 64, 0.18) 0%, rgba(220, 38, 38, 0.04) 65%, transparent 100%);
-  box-shadow: 0 0 12px rgba(239, 51, 64, 0.3);
+  border: 1.4px solid rgba(255, 69, 84, 0.8);
+  background: radial-gradient(circle, rgba(239, 51, 64, 0.16) 0%, rgba(220, 38, 38, 0.03) 65%, transparent 100%);
+  box-shadow: 0 0 10px rgba(239, 51, 64, 0.25);
   pointer-events: none;
   opacity: 0;
-  transform: scale(0.96);
-  animation: sosBeaconPulse 3.0s cubic-bezier(0.12, 0.45, 0.32, 1) infinite;
+  transform: scale(0.98);
+  animation: sosBeaconPulse 2.2s cubic-bezier(0.12, 0.45, 0.32, 1) infinite;
   will-change: transform, opacity;
 }
 
-/* 4 Staggered Waves Overlapping Continuously */
+/* 3 Staggered Waves Overlapping Continuously */
 .sos-ripple-wave.wave-1 {
   animation-delay: 0s;
 }
 
 .sos-ripple-wave.wave-2 {
-  animation-delay: 0.75s;
+  animation-delay: 0.73s;
 }
 
 .sos-ripple-wave.wave-3 {
-  animation-delay: 1.5s;
+  animation-delay: 1.46s;
 }
 
-.sos-ripple-wave.wave-4 {
-  animation-delay: 2.25s;
-}
-
-/* Smooth Outward Radial Expansion & Fade Animation (Strictly constrained radius) */
+/* Smooth Outward Radial Expansion & Fade Animation (Target diameter: ≈ 225px) */
 @keyframes sosBeaconPulse {
   0% {
-    transform: scale(0.96);
-    opacity: 0.85;
+    transform: scale(0.98);
+    opacity: 0.8;
     border-color: rgba(255, 75, 90, 0.85);
-    box-shadow: 0 0 10px rgba(239, 51, 64, 0.4);
+    box-shadow: 0 0 10px rgba(239, 51, 64, 0.35);
   }
-  35% {
-    opacity: 0.55;
-    border-color: rgba(239, 51, 64, 0.55);
-    box-shadow: 0 0 12px rgba(239, 51, 64, 0.25);
+  40% {
+    opacity: 0.45;
+    border-color: rgba(239, 51, 64, 0.5);
+    box-shadow: 0 0 12px rgba(239, 51, 64, 0.2);
   }
-  70% {
-    opacity: 0.18;
+  75% {
+    opacity: 0.15;
     border-color: rgba(220, 38, 38, 0.25);
-    box-shadow: 0 0 6px rgba(220, 38, 38, 0.1);
+    box-shadow: none;
   }
   100% {
-    transform: scale(1.42);
+    transform: scale(1.50);
     opacity: 0;
     border-color: rgba(185, 28, 28, 0);
     box-shadow: none;
   }
 }
 
-/* Hold Progress Ring */
+/* Hold Progress Ring (Centered at Y = 125px) */
 .sos-progress-svg {
   position: absolute;
-  top: 76px;
+  top: 125px;
   left: 50%;
   transform: translate(-50%, -50%) rotate(-90deg);
-  width: 160px;
-  height: 160px;
+  width: 180px;
+  height: 180px;
   pointer-events: none;
   z-index: 3;
 }
@@ -581,25 +579,25 @@ html, body {
   stroke: #FFFFFF;
   stroke-width: 3.5;
   stroke-linecap: round;
-  stroke-dasharray: 452; /* 2 * PI * 72 */
-  stroke-dashoffset: 452;
+  stroke-dasharray: 515; /* 2 * PI * 82 */
+  stroke-dashoffset: 515;
   filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));
   transition: stroke-dashoffset 0.05s linear;
 }
 
-/* Core SOS Button */
+/* Core SOS Button (Prominent 150px diameter, centered at Y = 125px) */
 .sos-button-core {
   position: relative;
   z-index: 4;
-  width: 124px;
-  height: 124px;
+  width: 150px;
+  height: 150px;
   border-radius: 50%;
   background: linear-gradient(180deg, #FF4B5A 0%, #EE2F40 45%, #B81523 100%);
   box-shadow: 
-    0 12px 34px rgba(239, 51, 64, 0.6),
-    0 4px 14px rgba(0, 0, 0, 0.45),
-    inset 0 2px 4px rgba(255, 255, 255, 0.4),
-    inset 0 -4px 8px rgba(0, 0, 0, 0.45);
+    0 14px 38px rgba(239, 51, 64, 0.62),
+    0 4px 16px rgba(0, 0, 0, 0.45),
+    inset 0 2.5px 5px rgba(255, 255, 255, 0.4),
+    inset 0 -5px 10px rgba(0, 0, 0, 0.45);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -607,14 +605,13 @@ html, body {
   cursor: pointer;
   user-select: none;
   transition: transform 0.15s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s ease;
-  margin-top: 6px;
-  margin-bottom: 10px;
+  margin: 0;
 }
 
 .sos-button-core:active, .sos-button-core.holding {
   transform: scale(0.96);
   box-shadow: 
-    0 6px 20px rgba(239, 51, 64, 0.8),
+    0 6px 22px rgba(239, 51, 64, 0.8),
     inset 0 4px 8px rgba(0, 0, 0, 0.5);
 }
 
@@ -629,30 +626,31 @@ html, body {
 }
 
 .sos-icon-wrapper {
-  margin-bottom: 1px;
+  margin-bottom: 2px;
 }
 
 .siren-svg {
-  width: 32px;
-  height: 32px;
+  width: 36px;
+  height: 36px;
   display: block;
 }
 
 .sos-text-label {
-  font-size: 22px;
+  font-size: 24px;
   font-weight: 800;
   color: #FFFFFF;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.8px;
   line-height: 1;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
 }
 
-/* "HOLD TO ALERT" Pill */
+/* "HOLD TO ALERT" Pill (Directly beneath 150px button) */
 .sos-hold-pill {
   position: relative;
   z-index: 4;
-  padding: 5px 16px;
-  background: rgba(30, 16, 22, 0.9);
+  margin-top: 14px;
+  padding: 6px 18px;
+  background: rgba(28, 14, 20, 0.95);
   border: 1px solid rgba(239, 51, 64, 0.45);
   border-radius: var(--radius-full);
   box-shadow: 0 4px 12px rgba(239, 51, 64, 0.15);
@@ -660,12 +658,13 @@ html, body {
 }
 
 .sos-hold-pill span {
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 700;
-  letter-spacing: 1.2px;
+  letter-spacing: 1.4px;
   color: var(--red-pill-text);
   text-transform: uppercase;
 }
+
 
 /* --------------------------------------------------------------------------
    9. QUICK ACTIONS (D)
