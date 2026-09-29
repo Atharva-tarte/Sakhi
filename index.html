@@ -568,36 +568,153 @@
         </section>
 
         <!-- ==============================================
-             PAGE VIEW 4: PROFILE (PLACEHOLDER)
+             PAGE VIEW 4: PROFILE (REFERENCE RECREATION)
              ============================================== -->
         <section class="page-view" id="viewProfile">
-          <div class="secondary-page-header profile-page-header">
-            <div class="big-profile-avatar">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8V21.6h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
-            </div>
-            <h2>Atharva</h2>
-            <p class="profile-email">atharva.safety@secured.app</p>
-            <span class="profile-shield-badge">Guardian Member • Tier 1</span>
+          <!-- Profile Screen Top Header -->
+          <div class="profile-top-header">
+            <h1 class="profile-title">Profile</h1>
           </div>
 
-          <div class="profile-settings-group">
-            <div class="settings-item">
-              <span>Emergency Medical Info</span>
-              <span class="settings-value">Blood Group O+ &gt;</span>
+          <!-- User Profile Card -->
+          <div class="profile-user-card" id="cardUserProfile" role="button" tabindex="0">
+            <div class="profile-avatar-circle">
+              <span>A</span>
             </div>
-            <div class="settings-item">
-              <span>Trusted Guardians</span>
-              <span class="settings-value">4 Registered &gt;</span>
+            <div class="profile-user-details">
+              <h2 class="profile-user-name">Atharva</h2>
+              <span class="profile-user-email">atharva@example.com</span>
+              <span class="profile-user-phone">+91 XXXXX XXXXX</span>
             </div>
-            <div class="settings-item">
-              <span>SOS Sensitivity</span>
-              <span class="settings-value">Hold 2.0s &gt;</span>
-            </div>
-            <div class="settings-item">
-              <span>Auto Audio Recording</span>
-              <span class="settings-value text-emerald">Enabled</span>
+            <div class="profile-card-chevron">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
             </div>
           </div>
+
+          <!-- Section 1: Safety -->
+          <div class="settings-group-section">
+            <h3 class="settings-group-title">Safety</h3>
+            <div class="settings-group-card">
+              <!-- SOS settings -->
+              <div class="settings-row-item" id="rowSosSettings" role="button" tabindex="0">
+                <div class="settings-row-left">
+                  <div class="settings-row-icon icon-cyan">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    </svg>
+                  </div>
+                  <span class="settings-row-label">SOS settings</span>
+                </div>
+                <div class="settings-row-chevron">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Emergency alert preferences -->
+              <div class="settings-row-item" id="rowAlertPreferences" role="button" tabindex="0">
+                <div class="settings-row-left">
+                  <div class="settings-row-icon icon-purple">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                  </div>
+                  <span class="settings-row-label">Emergency alert preferences</span>
+                </div>
+                <div class="settings-row-chevron">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Voice safety -->
+              <div class="settings-row-item" id="rowVoiceSafety" role="button" tabindex="0">
+                <div class="settings-row-left">
+                  <div class="settings-row-icon icon-amber">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                      <line x1="12" y1="19" x2="12" y2="23"></line>
+                      <line x1="8" y1="23" x2="16" y2="23"></line>
+                    </svg>
+                  </div>
+                  <span class="settings-row-label">Voice safety</span>
+                </div>
+                <div class="settings-row-chevron">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section 2: Account and app -->
+          <div class="settings-group-section">
+            <h3 class="settings-group-title">Account and app</h3>
+            <div class="settings-group-card">
+              <!-- Notifications -->
+              <div class="settings-row-item" id="rowNotifications" role="button" tabindex="0">
+                <div class="settings-row-left">
+                  <div class="settings-row-icon icon-cyan">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+                    </svg>
+                  </div>
+                  <span class="settings-row-label">Notifications</span>
+                </div>
+                <div class="settings-row-chevron">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Privacy (Highlighted / Selected Row per reference image) -->
+              <div class="settings-row-item row-highlighted" id="rowPrivacy" role="button" tabindex="0">
+                <div class="settings-row-left">
+                  <div class="settings-row-icon icon-blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                      <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                    </svg>
+                  </div>
+                  <span class="settings-row-label">Privacy</span>
+                </div>
+                <div class="settings-row-chevron">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Help and support -->
+              <div class="settings-row-item" id="rowHelpSupport" role="button" tabindex="0">
+                <div class="settings-row-left">
+                  <div class="settings-row-icon icon-pink">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+                      <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                  </div>
+                  <span class="settings-row-label">Help and support</span>
+                </div>
+                <div class="settings-row-chevron">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="bottom-scroll-spacer"></div>
         </section>
 
@@ -1815,6 +1932,172 @@
         </div>
 
       </div> <!-- End locationSharingContainer -->
+
+      <!-- ==============================================
+           18. PRIVACY FULL SCREEN VIEW (REFERENCE RIGHT)
+           ============================================== -->
+      <div class="privacy-screen-container" id="privacyScreenContainer" aria-hidden="true">
+        <!-- Top Status Bar -->
+        <div class="privacy-top-status-bar">
+          <span class="status-time">9:41</span>
+          <div class="status-icons">
+            <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
+              <rect x="0" y="9" width="3" height="5" rx="0.7"/>
+              <rect x="5" y="6" width="3" height="8" rx="0.7"/>
+              <rect x="10" y="3" width="3" height="11" rx="0.7"/>
+              <rect x="15" y="0" width="3" height="14" rx="0.7"/>
+            </svg>
+            <svg class="status-icon battery-icon" viewBox="0 0 25 12" fill="currentColor">
+              <rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
+              <rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor"/>
+              <path d="M23 4.5v3c.6-.3 1-.8 1-1.5s-.4-1.2-1-1.5z" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Scrollable Privacy Body -->
+        <div class="privacy-content-body">
+          <!-- Header with Back Button -->
+          <div class="privacy-header-section">
+            <div class="privacy-header-title-row">
+              <button class="privacy-back-btn" id="btnBackFromPrivacy" aria-label="Back to Profile">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6"></polyline>
+                </svg>
+              </button>
+              <h1 class="privacy-main-title">Privacy</h1>
+            </div>
+            <p class="privacy-subtitle">You decide when your location and data<br>are used.</p>
+          </div>
+
+          <!-- Setting Cards List -->
+          <div class="privacy-cards-list">
+
+            <!-- Card 1: Location privacy (ON by default) -->
+            <div class="privacy-setting-card">
+              <div class="privacy-card-left">
+                <div class="privacy-card-icon icon-cyan">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/>
+                    <circle cx="12" cy="9" r="2.5"/>
+                  </svg>
+                </div>
+                <div class="privacy-card-texts">
+                  <h4 class="privacy-card-title">Location privacy</h4>
+                  <p class="privacy-card-desc">Only during safety and<br>emergency modes</p>
+                </div>
+              </div>
+              <div class="privacy-toggle active" id="toggleLocationPrivacy" role="switch" aria-checked="true" tabindex="0">
+                <div class="toggle-knob"></div>
+              </div>
+            </div>
+
+            <!-- Card 2: Location history (OFF by default) -->
+            <div class="privacy-setting-card">
+              <div class="privacy-card-left">
+                <div class="privacy-card-icon icon-purple">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 14 14"></polyline>
+                  </svg>
+                </div>
+                <div class="privacy-card-texts">
+                  <h4 class="privacy-card-title">Location history</h4>
+                  <p class="privacy-card-desc">Save routes from past<br>sessions</p>
+                </div>
+              </div>
+              <div class="privacy-toggle" id="toggleLocationHistory" role="switch" aria-checked="false" tabindex="0">
+                <div class="toggle-knob"></div>
+              </div>
+            </div>
+
+            <!-- Card 3: Permissions -->
+            <div class="privacy-setting-card interactive" id="cardPermissions" role="button" tabindex="0">
+              <div class="privacy-card-left">
+                <div class="privacy-card-icon icon-amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                  </svg>
+                </div>
+                <div class="privacy-card-texts">
+                  <h4 class="privacy-card-title">Permissions</h4>
+                  <p class="privacy-card-desc">Location, contacts, microphone</p>
+                </div>
+              </div>
+              <div class="privacy-card-chevron">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Card 4: Data retention -->
+            <div class="privacy-setting-card interactive" id="cardDataRetention" role="button" tabindex="0">
+              <div class="privacy-card-left">
+                <div class="privacy-card-icon icon-pink">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                </div>
+                <div class="privacy-card-texts">
+                  <h4 class="privacy-card-title">Data retention</h4>
+                  <p class="privacy-card-desc">Delete incident data after</p>
+                </div>
+              </div>
+              <div class="privacy-card-badge">
+                <span>30 days</span>
+              </div>
+            </div>
+
+            <!-- Card 5: Data controls -->
+            <div class="privacy-setting-card interactive" id="cardDataControls" role="button" tabindex="0">
+              <div class="privacy-card-left">
+                <div class="privacy-card-icon icon-cyan">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                  </svg>
+                </div>
+                <div class="privacy-card-texts">
+                  <h4 class="privacy-card-title">Data controls</h4>
+                  <p class="privacy-card-desc">Export or delete your data</p>
+                </div>
+              </div>
+              <div class="privacy-card-chevron">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Action: Delete all my data -->
+          <div class="privacy-bottom-action">
+            <button class="btn-delete-all-data" id="btnDeleteAllData">
+              <span>Delete all my data</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Delete Data Confirmation Dialog -->
+        <div class="privacy-dialog-backdrop" id="modalDeleteDataConfirm">
+          <div class="privacy-dialog-box">
+            <h3 class="dialog-title">Delete all my data?</h3>
+            <p class="dialog-message">This action will permanently remove your stored app data.</p>
+            <div class="dialog-action-buttons">
+              <button class="btn-dialog-secondary" id="btnCancelDeleteData">Cancel</button>
+              <button class="btn-dialog-danger" id="btnConfirmDeleteData">Delete data</button>
+            </div>
+          </div>
+        </div>
+
+      </div> <!-- End privacyScreenContainer -->
 
       <!-- Home Indicator Bar (iOS style bottom pill) -->
       <div class="home-indicator-pill"></div>

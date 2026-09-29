@@ -1068,6 +1068,133 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // =========================================================================
+  // 18. PROFILE & PRIVACY CONTROLLER (MASTER UI/UX PROTOCOL)
+  // =========================================================================
+  const rowPrivacy = document.getElementById('rowPrivacy');
+  const privacyScreenContainer = document.getElementById('privacyScreenContainer');
+  const btnBackFromPrivacy = document.getElementById('btnBackFromPrivacy');
+  const toggleLocationPrivacy = document.getElementById('toggleLocationPrivacy');
+  const toggleLocationHistory = document.getElementById('toggleLocationHistory');
+  const btnDeleteAllData = document.getElementById('btnDeleteAllData');
+  const modalDeleteDataConfirm = document.getElementById('modalDeleteDataConfirm');
+  const btnCancelDeleteData = document.getElementById('btnCancelDeleteData');
+  const btnConfirmDeleteData = document.getElementById('btnConfirmDeleteData');
+
+  // Interactive cards in Privacy
+  const cardPermissions = document.getElementById('cardPermissions');
+  const cardDataRetention = document.getElementById('cardDataRetention');
+  const cardDataControls = document.getElementById('cardDataControls');
+
+  // Interactive rows in Profile
+  const cardUserProfile = document.getElementById('cardUserProfile');
+  const rowSosSettings = document.getElementById('rowSosSettings');
+  const rowAlertPreferences = document.getElementById('rowAlertPreferences');
+  const rowVoiceSafety = document.getElementById('rowVoiceSafety');
+  const rowNotifications = document.getElementById('rowNotifications');
+  const rowHelpSupport = document.getElementById('rowHelpSupport');
+
+  function openPrivacyScreen() {
+    if (!privacyScreenContainer) return;
+    privacyScreenContainer.classList.add('open');
+    privacyScreenContainer.setAttribute('aria-hidden', 'false');
+  }
+
+  function closePrivacyScreen() {
+    if (!privacyScreenContainer) return;
+    privacyScreenContainer.classList.remove('open');
+    privacyScreenContainer.setAttribute('aria-hidden', 'true');
+    if (modalDeleteDataConfirm) modalDeleteDataConfirm.classList.remove('active');
+  }
+
+  // Open Privacy Screen from Profile row
+  if (rowPrivacy) {
+    rowPrivacy.addEventListener('click', () => {
+      openPrivacyScreen();
+    });
+  }
+
+  // Back from Privacy to Profile
+  if (btnBackFromPrivacy) {
+    btnBackFromPrivacy.addEventListener('click', () => {
+      closePrivacyScreen();
+    });
+  }
+
+  // Toggle: Location Privacy (Initial ON)
+  if (toggleLocationPrivacy) {
+    toggleLocationPrivacy.addEventListener('click', () => {
+      const isNowActive = toggleLocationPrivacy.classList.toggle('active');
+      toggleLocationPrivacy.setAttribute('aria-checked', isNowActive ? 'true' : 'false');
+      showToast(isNowActive 
+        ? "🛡️ Location privacy enabled: Only during safety/emergency modes" 
+        : "⚠️ Location privacy disabled: Standard continuous location tracking");
+    });
+  }
+
+  // Toggle: Location History (Initial OFF)
+  if (toggleLocationHistory) {
+    toggleLocationHistory.addEventListener('click', () => {
+      const isNowActive = toggleLocationHistory.classList.toggle('active');
+      toggleLocationHistory.setAttribute('aria-checked', isNowActive ? 'true' : 'false');
+      showToast(isNowActive 
+        ? "🗺️ Route history recording enabled" 
+        : "🔒 Route history cleared & disabled");
+    });
+  }
+
+  // Interactive Profile Rows
+  if (cardUserProfile) {
+    cardUserProfile.addEventListener('click', () => showToast("Account: Atharva (Verified Guardian User)"));
+  }
+  if (rowSosSettings) {
+    rowSosSettings.addEventListener('click', () => showToast("SOS Settings: 2.0s hold, auto audio record"));
+  }
+  if (rowAlertPreferences) {
+    rowAlertPreferences.addEventListener('click', () => showToast("Alert preferences: SMS, Siren, and Live GPS push"));
+  }
+  if (rowVoiceSafety) {
+    rowVoiceSafety.addEventListener('click', () => showToast("Voice safety: Keyword 'Help me' recognition active"));
+  }
+  if (rowNotifications) {
+    rowNotifications.addEventListener('click', () => showToast("Notifications: Safety check-ins & critical alerts active"));
+  }
+  if (rowHelpSupport) {
+    rowHelpSupport.addEventListener('click', () => showToast("Help & Support: 24/7 Women Helpline 1091 / Emergency 112"));
+  }
+
+  // Interactive Privacy Cards
+  if (cardPermissions) {
+    cardPermissions.addEventListener('click', () => showToast("App permissions: Location (Precise), Contacts, Mic (Granted)"));
+  }
+  if (cardDataRetention) {
+    cardDataRetention.addEventListener('click', () => showToast("Data retention: Auto-purging incident logs after 30 days"));
+  }
+  if (cardDataControls) {
+    cardDataControls.addEventListener('click', () => showToast("Data controls: Export personal telemetry package"));
+  }
+
+  // Delete All My Data -> Confirmation Dialog
+  if (btnDeleteAllData) {
+    btnDeleteAllData.addEventListener('click', () => {
+      if (modalDeleteDataConfirm) modalDeleteDataConfirm.classList.add('active');
+    });
+  }
+
+  if (btnCancelDeleteData) {
+    btnCancelDeleteData.addEventListener('click', () => {
+      if (modalDeleteDataConfirm) modalDeleteDataConfirm.classList.remove('active');
+    });
+  }
+
+  if (btnConfirmDeleteData) {
+    btnConfirmDeleteData.addEventListener('click', () => {
+      if (modalDeleteDataConfirm) modalDeleteDataConfirm.classList.remove('active');
+      closePrivacyScreen();
+      showToast("🗑️ All local cache and telemetry records purged successfully.");
+    });
+  }
+
   // Global test hooks for prototype inspection
   window.openEmergencyFlow = openEmergencyFlow;
   window.closeEmergencyFlow = closeEmergencyFlow;
@@ -1075,4 +1202,6 @@ document.addEventListener('DOMContentLoaded', () => {
   window.closeJourneyFlow = closeJourneyFlow;
   window.openLocationSharingFlow = openLocationSharingFlow;
   window.closeLocationSharingFlow = closeLocationSharingFlow;
+  window.openPrivacyScreen = openPrivacyScreen;
+  window.closePrivacyScreen = closePrivacyScreen;
 });
