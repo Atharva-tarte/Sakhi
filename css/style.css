@@ -202,6 +202,9 @@ html, body {
   flex: 1;
   overflow-y: auto;
   overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scroll-behavior: smooth;
+  overscroll-behavior-y: contain;
   padding: 0 16px;
   scrollbar-width: none;
 }
@@ -225,8 +228,9 @@ html, body {
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* Generous bottom scroll spacer so no cards or buttons are ever hidden by bottom nav */
 .bottom-scroll-spacer {
-  height: 82px;
+  height: 130px;
   flex-shrink: 0;
 }
 
@@ -439,7 +443,7 @@ html, body {
 
 /* --------------------------------------------------------------------------
    8. LARGE SOS CONTROL (C)
-   Proportioned to fit on screen without vertical overflow
+   Emergency Beacon Animated Radial Pulse & Ripple Effect
    -------------------------------------------------------------------------- */
 .sos-master-container {
   position: relative;
@@ -447,52 +451,101 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 16px 0 10px 0;
+  padding: 18px 0 12px 0;
 }
 
+/* Atmospheric Soft Ambient Halo */
 .sos-glow-ambient {
   position: absolute;
-  top: 4px;
+  top: 6px;
   width: 220px;
   height: 220px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(239, 51, 64, 0.18) 0%, rgba(220, 38, 38, 0.05) 55%, transparent 75%);
-  filter: blur(12px);
+  background: radial-gradient(circle, rgba(239, 51, 64, 0.16) 0%, rgba(220, 38, 38, 0.05) 55%, transparent 75%);
+  filter: blur(14px);
   pointer-events: none;
   animation: ambientPulse 4s infinite ease-in-out;
 }
 
 @keyframes ambientPulse {
-  0%, 100% { transform: scale(1); opacity: 0.8; }
+  0%, 100% { transform: scale(1); opacity: 0.75; }
   50% { transform: scale(1.06); opacity: 1; }
 }
 
-.sos-ring-outer {
+/* Animated Ripple Waves Container (Centered right behind the SOS button) */
+.sos-ripple-container {
   position: absolute;
-  top: 12px;
-  width: 202px;
-  height: 202px;
-  border-radius: 50%;
-  border: 1px solid rgba(239, 51, 64, 0.14);
+  top: 86px;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 128px;
+  height: 128px;
   pointer-events: none;
+  z-index: 2;
 }
 
-.sos-ring-middle {
+/* Individual Expanding & Fading Emergency Beacon Rings */
+.sos-ripple-wave {
   position: absolute;
-  top: 29px;
-  width: 168px;
-  height: 168px;
+  inset: 0;
   border-radius: 50%;
-  background: rgba(185, 28, 28, 0.14);
-  border: 1px solid rgba(239, 51, 64, 0.3);
-  box-shadow: 0 0 24px rgba(239, 51, 64, 0.2);
+  border: 1.8px solid rgba(255, 69, 84, 0.85);
+  background: radial-gradient(circle, rgba(239, 51, 64, 0.22) 0%, rgba(220, 38, 38, 0.06) 65%, transparent 100%);
+  box-shadow: 0 0 18px rgba(239, 51, 64, 0.35);
   pointer-events: none;
+  opacity: 0;
+  transform: scale(0.92);
+  animation: sosBeaconPulse 3.2s cubic-bezier(0.12, 0.45, 0.32, 1) infinite;
+  will-change: transform, opacity;
+}
+
+/* 4 Staggered Waves Overlapping Continuously */
+.sos-ripple-wave.wave-1 {
+  animation-delay: 0s;
+}
+
+.sos-ripple-wave.wave-2 {
+  animation-delay: 0.8s;
+}
+
+.sos-ripple-wave.wave-3 {
+  animation-delay: 1.6s;
+}
+
+.sos-ripple-wave.wave-4 {
+  animation-delay: 2.4s;
+}
+
+/* Smooth Outward Radial Expansion & Fade Animation */
+@keyframes sosBeaconPulse {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.9;
+    border-color: rgba(255, 75, 90, 0.9);
+    box-shadow: 0 0 16px rgba(239, 51, 64, 0.5);
+  }
+  30% {
+    opacity: 0.7;
+    border-color: rgba(239, 51, 64, 0.65);
+    box-shadow: 0 0 22px rgba(239, 51, 64, 0.35);
+  }
+  65% {
+    opacity: 0.32;
+    border-color: rgba(220, 38, 38, 0.35);
+    box-shadow: 0 0 14px rgba(220, 38, 38, 0.18);
+  }
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+    border-color: rgba(185, 28, 28, 0);
+    box-shadow: none;
+  }
 }
 
 /* Hold Progress Ring */
 .sos-progress-svg {
   position: absolute;
-  top: 21px;
+  top: 22px;
   width: 184px;
   height: 184px;
   transform: rotate(-90deg);
@@ -645,7 +698,7 @@ html, body {
 .actions-grid-2x2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 11px;
 }
 
 .action-card {
@@ -653,9 +706,9 @@ html, body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 13px 12px 12px 12px;
-  border-radius: var(--radius-lg);
-  min-height: 120px;
+  padding: 14px 13px 13px 13px;
+  border-radius: 16px;
+  min-height: 128px;
   cursor: pointer;
   user-select: none;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
