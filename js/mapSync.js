@@ -15,6 +15,7 @@
   class SafetyLiveSyncController {
     constructor() {
       this.sosMap = null;
+      this.locShareSetupMap = null;
       this.locShareMap = null;
       this.journeyMap = null;
 
@@ -23,6 +24,7 @@
       this.currentJourneySession = null;
 
       this.unsubLocationSos = null;
+      this.unsubLocationSetup = null;
       this.unsubLocationShare = null;
       this.unsubLocationJourney = null;
 
@@ -186,9 +188,125 @@
     }
 
     /* =========================================================================
-       2. LOCATION SHARING INTEGRATION
+       2. LOCATION SHARING INTEGRATION (SETUP & ACTIVE)
        ========================================================================= */
+    async initLocShareSetupMap() {
+      console.log('[SafetyLiveSync] Initializing Location Sharing Setup Map...');
+      const container = document.getElementById('locShareSetupInteractiveCanvas');
+      const badge = document.getElementById('locShareSetupStatusBadge');
+      const badgeText = document.getElementById('locShareSetupStatusText');
+
+      if (!container) return;
+
+      if (badge && badgeText) {
+        badge.className = 'locshare-map-status-badge state-loading';
+        badgeText.textContent = 'Finding your location...';
+      }
+
+      if (this.locShareSetupMap) {
+        this.locShareSetupMap.destroy();
+        this.locShareSetupMap = null;
+      }
+
+      try {
+        this.locShareSetupMap = new window.SafetyMapController({
+          container: container,
+          mode: 'locshare',
+          interactive: true,
+          initialZoom: 15
+        });
+
+        setTimeout(() => { if (this.locShareSetupMap) this.locShareSetupMap.resize(); }, 120);
+        setTimeout(() => { if (this.locShareSetupMap) this.locShareSetupMap.resize(); }, 350);
+
+        let userManuallyPanned = false;
+        if (this.locShareSetupMap.map) {
+          this.locShareSetupMap.map.on('dragstart', () => { userManuallyPanned = true; });
+          this.locShareSetupMap.map.on('touchmove', () => { userManuallyPanned = true; });
+        }
+
+        // Start GPS tracking
+        window.locationService.startWatching();
+
+        const updatePositionUI = (pos) => {
+          if (!this.locShareSetupMap || !pos) return;
+          this.locShareSetupMap.updateUserPosition(pos, !userManuallyPanned);
+          if (badge && badgeText) {
+            badge.className = 'locshare-map-status-badge state-active';
+            badgeText.textContent = 'Current location';
+          }
+        };
+
+        // If location already cached, apply immediately
+        if (window.locationService.lastPosition) {
+          updatePositionUI(window.locationService.lastPosition);
+        }
+
+        // Request fresh current position
+        window.locationService.getCurrentPosition().then(pos => {
+          updatePositionUI(pos);
+        }).catch(err => {
+          console.warn('[SafetyLiveSync] Setup GPS error:', err);
+          if (window.locationService.lastPosition) {
+            updatePositionUI(window.locationService.lastPosition);
+            return;
+          }
+          if (badge && badgeText) {
+            if (window.locationService.permissionState === 'denied') {
+              badge.className = 'locshare-map-status-badge state-denied';
+              badgeText.textContent = 'Location permission denied';
+            } else if (window.locationService.permissionState === 'prompt') {
+              badge.className = 'locshare-map-status-badge state-loading';
+              badgeText.textContent = 'Location permission required';
+            } else {
+              badge.className = 'locshare-map-status-badge state-unavailable';
+              badgeText.textContent = 'Location unavailable';
+            }
+          }
+        });
+
+        // Continuous stream
+        if (this.unsubLocationSetup) this.unsubLocationSetup();
+        this.unsubLocationSetup = window.locationService.onLocation((pos) => {
+          updatePositionUI(pos);
+        });
+
+        // Permissions/State changes
+        window.locationService.onStateChange((state) => {
+          if (!badge || !badgeText) return;
+          if (state.permissionState === 'denied') {
+            badge.className = 'locshare-map-status-badge state-denied';
+            badgeText.textContent = 'Location permission denied';
+          } else if (state.gpsState === 'unavailable' && !window.locationService.lastPosition) {
+            badge.className = 'locshare-map-status-badge state-unavailable';
+            badgeText.textContent = 'Location unavailable';
+          } else if (window.locationService.lastPosition) {
+            badge.className = 'locshare-map-status-badge state-active';
+            badgeText.textContent = 'Current location';
+          }
+        });
+      } catch (err) {
+        console.error('[SafetyLiveSync] Setup map error:', err);
+        if (badge && badgeText) {
+          badge.className = 'locshare-map-status-badge state-unavailable';
+          badgeText.textContent = 'Location unavailable';
+        }
+      }
+    }
+
+    stopLocShareSetupMap() {
+      if (this.unsubLocationSetup) {
+        this.unsubLocationSetup();
+        this.unsubLocationSetup = null;
+      }
+      if (this.locShareSetupMap) {
+        this.locShareSetupMap.destroy();
+        this.locShareSetupMap = null;
+      }
+    }
+
     async startLocationSharing(selectedContacts = ['Mother']) {
+      this.stopLocShareSetupMap();
       console.log('[SafetyLiveSync] Starting Location Sharing with:', selectedContacts);
 
       const container = document.getElementById('locShareMapInteractiveCanvas');
@@ -294,7 +412,7 @@
         this.locShareMap = null;
       }
 
-      window.locationService.stopWatching();
+      this.initLocShareSetupMap();
     }
 
     /* =========================================================================

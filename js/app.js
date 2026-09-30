@@ -929,6 +929,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (screenLocShareActive) screenLocShareActive.classList.remove('active');
       if (screenLocShareSetup) screenLocShareSetup.classList.add('active');
       renderSetupContactCards();
+
+      // Initialize real MapLibre map inside setup map box
+      if (window.safetyLiveSync) {
+        window.safetyLiveSync.initLocShareSetupMap();
+      }
     }
   }
 
@@ -937,6 +942,11 @@ document.addEventListener('DOMContentLoaded', () => {
     locationSharingContainer.classList.remove('open');
     locationSharingContainer.setAttribute('aria-hidden', 'true');
     if (modalStopSharingConfirm) modalStopSharingConfirm.classList.remove('active');
+
+    // Clean up setup map
+    if (window.safetyLiveSync) {
+      window.safetyLiveSync.stopLocShareSetupMap();
+    }
   }
 
   function renderSetupContactCards() {

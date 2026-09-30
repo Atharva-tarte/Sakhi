@@ -140,8 +140,9 @@
           }
         });
 
-        const isEmergency = (this.mode === 'sos');
-        const haloColor = isEmergency ? '#EF4444' : '#06B6D4';
+        let haloColor = '#06B6D4';
+        if (this.mode === 'sos') haloColor = '#EF4444';
+        else if (this.mode === 'locshare') haloColor = '#2563EB';
 
         this.map.addLayer({
           id: this.accuracyCircleLayerId,

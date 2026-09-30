@@ -1639,28 +1639,13 @@
             </div>
 
             <!-- Current Location Map Card -->
-            <div class="locshare-map-card setup-map-card">
-              <div class="locshare-map-canvas">
-                <!-- Road / Grid SVG Lines -->
-                <svg class="locshare-roads-svg" viewBox="0 0 360 170" preserveAspectRatio="none">
-                  <line x1="-20" y1="55" x2="380" y2="75" stroke="#162234" stroke-width="6"/>
-                  <line x1="-20" y1="110" x2="380" y2="120" stroke="#18263A" stroke-width="5"/>
-                  <line x1="65" y1="-10" x2="85" y2="180" stroke="#152132" stroke-width="5"/>
-                  <line x1="195" y1="-10" x2="180" y2="180" stroke="#172437" stroke-width="6"/>
-                  <line x1="290" y1="-10" x2="310" y2="180" stroke="#141E2F" stroke-width="4"/>
-                </svg>
-
-                <!-- Center Location Beacon -->
-                <div class="locshare-beacon-wrapper setup-center">
-                  <div class="locshare-beacon-halo"></div>
-                  <div class="locshare-beacon-disc">
-                    <div class="locshare-beacon-ring"></div>
-                  </div>
-                </div>
-
-                <!-- Bottom Label: Current location -->
-                <div class="locshare-map-footer-label">
-                  <span>Current location</span>
+            <div class="locshare-map-card setup-map-card" id="locShareSetupMapCard">
+              <div class="locshare-map-canvas" id="locShareSetupMapContainer">
+                <div id="locShareSetupInteractiveCanvas" class="safety-map-wrapper"></div>
+                <!-- Elegant Bottom-Left Location Status Badge -->
+                <div class="locshare-map-status-badge" id="locShareSetupStatusBadge">
+                  <span class="status-badge-dot">●</span>
+                  <span class="status-badge-text" id="locShareSetupStatusText">Current location</span>
                 </div>
               </div>
             </div>
