@@ -1,0 +1,156 @@
+<?php
+/**
+ * Emergency Call Escalation Service (State Machine)
+ * AI-Based Women Safety & Security Alert System
+ * 
+ * CRITICAL SAFETY RULES:
+ * 1. ONLY ONE CONTACT MAY BE CALLED AT A TIME.
+ * 2. Calls strictly follow priority order (1, 2, 3...).
+ * 3. Never call all contacts simultaneously.
+ * 4. Each contact receives a MAXIMUM OF ONE call attempt per emergency session.
+ * 5. As soon as a contact answers, STOP call escalation immediately.
+ * 6. Every attempt and result is recorded.
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/../repositories/EmergencyContactRepository.php';
+require_once __DIR__ . '/../repositories/CallAttemptRepository.php';
+require_once __DIR__ . '/../repositories/EmergencySessionRepository.php';
+require_once __DIR__ . '/TelephonyProviderInterface.php';
+require_once __DIR__ . '/MockTelephonyProvider.php';
+
+class EmergencyCallService
+{
+    private EmergencyContactRepository $contactRepo;
+    private CallAttemptRepository $attemptRepo;
+    private EmergencySessionRepository $sessionRepo;
+    private TelephonyProviderInterface $telephony;
+
+    public function __construct(
+        ?EmergencyContactRepository $contactRepo = null,
+        ?CallAttemptRepository $attemptRepo = null,
+        ?EmergencySessionRepository $sessionRepo = null,
+        ?TelephonyProviderInterface $telephony = null
+    ) {
+        $this->contactRepo = $contactRepo ?? new EmergencyContactRepository();
+        $this->attemptRepo = $attemptRepo ?? new CallAttemptRepository();
+        $this->sessionRepo = $sessionRepo ?? new EmergencySessionRepository();
+        $this->telephony = $telephony ?? new MockTelephonyProvider();
+    }
+
+    /**
+     * Executes the next logical step in the call escalation state machine.
+     * @return array [ 'action' => 'dialed'|'stopped_answered'|'stopped_in_progress'|'exhausted'|'no_call_contacts', 'details' => ... ]
+     */
+    public function advanceEscalation(string $sessionId, string $userId, string $callerName = 'Emergency Alert User'): array
+    {
+        // 1. Session must be active
+        $session = $this->sessionRepo->getById($sessionId);
+        if (!$session || $session['status'] !== 'ACTIVE') {
+            return [
+                'action' => 'stopped_session_ended',
+                'message' => 'Emergency session is not active.'
+            ];
+        }
+
+        // 2. If any contact has ALREADY answered, STOP immediately!
+        if ($this->attemptRepo->hasAnyCallAnswered($sessionId)) {
+            return [
+                'action' => 'stopped_answered',
+                'message' => 'A contact has already answered. Call escalation is stopped.'
+            ];
+        }
+
+        // 3. If a call is currently IN PROGRESS (dialing or ringing), do NOT call another simultaneously!
+        $activeCall = $this->attemptRepo->getActiveCallAttempt($sessionId);
+        if ($activeCall) {
+            return [
+                'action' => 'stopped_in_progress',
+                'message' => 'A call is already actively in progress for contact ' . $activeCall['contact_id'],
+                'current_call' => $activeCall
+            ];
+        }
+
+        // 4. Fetch all contacts enabled for CALL, ordered strictly by priority (1, 2, 3...)
+        $contacts = $this->contactRepo->getByUserId($userId);
+        $callContacts = array_values(array_filter($contacts, fn($c) => !empty($c['call_enabled'])));
+
+        if (empty($callContacts)) {
+            return [
+                'action' => 'no_call_contacts',
+                'message' => 'No emergency contacts have voice calling enabled.'
+            ];
+        }
+
+        // 5. Find the highest priority contact that has NOT YET BEEN CALLED in this session
+        $nextContact = null;
+        foreach ($callContacts as $candidate) {
+            if (!$this->attemptRepo->hasContactBeenCalled($sessionId, $candidate['id'])) {
+                $nextContact = $candidate;
+                break;
+            }
+        }
+
+        if (!$nextContact) {
+            return [
+                'action' => 'exhausted',
+                'message' => 'All call-enabled emergency contacts have been called (maximum 1 attempt per contact reached). Escalation complete.'
+            ];
+        }
+
+        // 6. Initiate call to this single contact
+        $previousAttempts = $this->attemptRepo->getAttemptsForSession($sessionId);
+        $attemptNum = count($previousAttempts) + 1;
+
+        $telephonyResult = $this->telephony->initiateCall(
+            $nextContact['phone_number'],
+            $callerName,
+            Environment::get('APP_URL') . "/api/emergencies/$sessionId/calls/callback"
+        );
+
+        $attemptId = $this->attemptRepo->recordAttempt(
+            $sessionId,
+            $nextContact['id'],
+            $attemptNum,
+            'dialing',
+            $telephonyResult['provider_call_id'] ?? null
+        );
+
+        return [
+            'action' => 'dialed',
+            'attempt_id' => $attemptId,
+            'attempt_number' => $attemptNum,
+            'contact' => [
+                'id' => $nextContact['id'],
+                'name' => $nextContact['name'],
+                'phone' => $nextContact['phone_number'],
+                'priority' => $nextContact['priority']
+            ],
+            'status' => 'dialing',
+            'message' => "Dialing priority #{$nextContact['priority']} contact: {$nextContact['name']}"
+        ];
+    }
+
+    /**
+     * Updates call attempt result (e.g. from provider webhook or simulation).
+     * If status is answered -> stops escalation.
+     * If status is no_answer/rejected/failed -> marks attempt and prepares for next contact.
+     */
+    public function updateCallResult(int $attemptId, string $status, ?string $failureReason = null): array
+    {
+        $validStatuses = ['answered', 'rejected', 'no_answer', 'unreachable', 'failed', 'completed'];
+        if (!in_array($status, $validStatuses, true)) {
+            throw new InvalidArgumentException("Invalid call status: $status");
+        }
+
+        $this->attemptRepo->updateAttemptStatus($attemptId, $status, $failureReason);
+
+        return [
+            'success' => true,
+            'attempt_id' => $attemptId,
+            'status' => $status,
+            'escalation_stopped' => ($status === 'answered')
+        ];
+    }
+}

@@ -1,0 +1,337 @@
+<?php
+/**
+ * Master REST API Router & Front Controller
+ * AI-Based Women Safety & Security Alert System
+ */
+
+declare(strict_types=1);
+
+require_once __DIR__ . '/config/security.php';
+require_once __DIR__ . '/middleware/AuthMiddleware.php';
+require_once __DIR__ . '/middleware/RateLimitMiddleware.php';
+require_once __DIR__ . '/utils/Response.php';
+
+// Controllers
+require_once __DIR__ . '/controllers/AuthController.php';
+require_once __DIR__ . '/controllers/UserController.php';
+require_once __DIR__ . '/controllers/EmergencyContactController.php';
+require_once __DIR__ . '/controllers/EmergencyController.php';
+require_once __DIR__ . '/controllers/LocationSharingController.php';
+require_once __DIR__ . '/controllers/JourneyController.php';
+require_once __DIR__ . '/controllers/SafetyController.php';
+require_once __DIR__ . '/controllers/PrivacyController.php';
+require_once __DIR__ . '/controllers/AssistantController.php';
+require_once __DIR__ . '/controllers/NotificationController.php';
+require_once __DIR__ . '/controllers/HistoryController.php';
+
+// 1. Security Headers & CORS Preflight
+SecurityConfig::applyHeaders();
+
+if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+    http_response_code(200);
+    exit;
+}
+
+// 2. Rate Limiting Check
+RateLimitMiddleware::check();
+
+// 3. Request Method & URI Parsing
+$method = $_SERVER['REQUEST_METHOD'];
+if ($method === 'POST' && isset($_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE'])) {
+    $method = strtoupper($_SERVER['HTTP_X_HTTP_METHOD_OVERRIDE']);
+}
+
+$requestUri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/';
+
+// Normalize path relative to /api or ?route= fallback
+if (!empty($_GET['route'])) {
+    $path = $_GET['route'];
+} elseif (!empty($_GET['path'])) {
+    $path = $_GET['path'];
+} else {
+    $pos = strpos($requestUri, '/api');
+    if ($pos !== false) {
+        $path = substr($requestUri, $pos + 4); // strip '/api'
+    } else {
+        $path = $requestUri;
+    }
+}
+
+// Strip /index.php if present
+if (str_starts_with($path, '/index.php')) {
+    $path = substr($path, 10);
+}
+$path = '/' . trim($path, '/');
+
+// Parse Query Parameters & Body
+$queryParams = $_GET;
+$rawInput = file_get_contents('php://input');
+$body = [];
+if (!empty($rawInput)) {
+    $decoded = json_decode($rawInput, true);
+    if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
+        $body = $decoded;
+    } else {
+        parse_str($rawInput, $body);
+    }
+}
+if (!empty($_POST)) {
+    $body = array_merge($body, $_POST);
+}
+
+// 4. Helper for Route Matching with Placeholders (e.g. /contacts/{id})
+function matchRoute(string $pattern, string $path, array &$params): bool
+{
+    $patternRegex = preg_replace('/\{([a-zA-Z0-9_]+)\}/', '(?P<$1>[^/]+)', $pattern);
+    $patternRegex = "#^" . $patternRegex . "$#";
+    if (preg_match($patternRegex, $path, $matches)) {
+        $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
+        return true;
+    }
+    return false;
+}
+
+try {
+    // -------------------------------------------------------------
+    // PUBLIC ROUTES (No Token Required)
+    // -------------------------------------------------------------
+    if ($method === 'GET' && ($path === '' || $path === '/' || $path === '/health')) {
+        Response::success([
+            'status' => 'ONLINE',
+            'system' => 'AI-Based Women Safety & Security Alert System API',
+            'version' => '2.0.0',
+            'map_engine' => 'MapLibre GL JS + OpenStreetMap (No Google Maps)',
+            'timestamp' => gmdate('Y-m-d H:i:s')
+        ], 'Safety API operational');
+        exit;
+    }
+
+    if ($method === 'POST' && $path === '/auth/register') {
+        (new AuthController())->register($body);
+        exit;
+    }
+
+    if ($method === 'POST' && $path === '/auth/login') {
+        (new AuthController())->login($body);
+        exit;
+    }
+
+    if ($method === 'POST' && $path === '/auth/refresh') {
+        (new AuthController())->refresh($body);
+        exit;
+    }
+
+    // Public Live Map Query for Emergency Contacts (Token-authorized)
+    if ($method === 'GET' && $path === '/location/live') {
+        (new LocationSharingController())->getLiveByToken($queryParams);
+        exit;
+    }
+
+    // -------------------------------------------------------------
+    // PROTECTED ROUTES (Bearer or X-Session-Token Required)
+    // -------------------------------------------------------------
+    $user = AuthMiddleware::authenticate();
+
+    $routeParams = [];
+
+    // User Profile
+    if ($method === 'GET' && $path === '/user/profile') {
+        (new UserController())->getProfile($user);
+        exit;
+    }
+    if ($method === 'PUT' && $path === '/user/profile') {
+        (new UserController())->updateProfile($user, $body);
+        exit;
+    }
+    if ($method === 'POST' && $path === '/auth/logout') {
+        (new AuthController())->logout();
+        exit;
+    }
+
+    // Emergency Contacts
+    if ($method === 'GET' && $path === '/contacts') {
+        (new EmergencyContactController())->list($user);
+        exit;
+    }
+    if ($method === 'POST' && $path === '/contacts') {
+        (new EmergencyContactController())->create($user, $body);
+        exit;
+    }
+    if ($method === 'PUT' && $path === '/contacts/reorder') {
+        (new EmergencyContactController())->reorder($user, $body);
+        exit;
+    }
+    if (matchRoute('/contacts/{id}', $path, $routeParams)) {
+        if ($method === 'PUT') {
+            (new EmergencyContactController())->update($user, $routeParams['id'], $body);
+            exit;
+        }
+        if ($method === 'DELETE') {
+            (new EmergencyContactController())->delete($user, $routeParams['id']);
+            exit;
+        }
+    }
+
+    // Emergencies & SOS
+    if ($method === 'GET' && $path === '/emergencies/active') {
+        (new EmergencyController())->getActive($user);
+        exit;
+    }
+    if ($method === 'POST' && $path === '/emergencies') {
+        (new EmergencyController())->start($user, $body);
+        exit;
+    }
+    if (matchRoute('/emergencies/{id}/end', $path, $routeParams)) {
+        if ($method === 'POST') {
+            (new EmergencyController())->end($user, $routeParams['id'], $body);
+            exit;
+        }
+    }
+    if (matchRoute('/emergencies/{id}/escalate', $path, $routeParams)) {
+        if ($method === 'POST') {
+            (new EmergencyController())->escalate($user, $routeParams['id']);
+            exit;
+        }
+    }
+
+    // Live Location Ingestion & Sharing
+    if ($method === 'POST' && $path === '/location/update') {
+        (new LocationSharingController())->ingestLocation($user, $body);
+        exit;
+    }
+    if ($method === 'POST' && $path === '/location/share/token') {
+        (new LocationSharingController())->generateToken($user, $body);
+        exit;
+    }
+    if ($method === 'POST' && $path === '/location/share/revoke') {
+        (new LocationSharingController())->revokeToken($user, $body);
+        exit;
+    }
+    if ($method === 'GET' && $path === '/location/active-shares') {
+        (new LocationSharingController())->getActiveShares($user);
+        exit;
+    }
+
+    // Journeys
+    if ($method === 'GET' && $path === '/journeys/active') {
+        (new JourneyController())->getActive($user);
+        exit;
+    }
+    if ($method === 'POST' && $path === '/journeys') {
+        (new JourneyController())->start($user, $body);
+        exit;
+    }
+    if (matchRoute('/journeys/{id}/end', $path, $routeParams)) {
+        if ($method === 'POST') {
+            (new JourneyController())->end($user, $routeParams['id'], $body);
+            exit;
+        }
+    }
+    if (matchRoute('/journeys/{id}/deviation', $path, $routeParams)) {
+        if ($method === 'POST') {
+            (new JourneyController())->reportDeviation($user, $routeParams['id'], $body);
+            exit;
+        }
+    }
+
+    // Safety Timers & Preferences
+    if ($method === 'GET' && $path === '/safety/timers/active') {
+        (new SafetyController())->getActiveTimer($user);
+        exit;
+    }
+    if ($method === 'POST' && $path === '/safety/timers') {
+        (new SafetyController())->startTimer($user, $body);
+        exit;
+    }
+    if (matchRoute('/safety/timers/{id}/cancel', $path, $routeParams)) {
+        if ($method === 'POST') {
+            (new SafetyController())->cancelTimer($user, $routeParams['id']);
+            exit;
+        }
+    }
+    if (matchRoute('/safety/timers/{id}/checkin', $path, $routeParams)) {
+        if ($method === 'POST') {
+            (new SafetyController())->checkin($user, $routeParams['id']);
+            exit;
+        }
+    }
+    if ($method === 'GET' && $path === '/safety/preferences') {
+        (new SafetyController())->getPreferences($user);
+        exit;
+    }
+    if ($method === 'PUT' && $path === '/safety/preferences') {
+        (new SafetyController())->updatePreferences($user, $body);
+        exit;
+    }
+
+    // Privacy & Data Retention / Deletion
+    if ($method === 'GET' && $path === '/privacy') {
+        (new PrivacyController())->getSettings($user);
+        exit;
+    }
+    if ($method === 'PUT' && $path === '/privacy') {
+        (new PrivacyController())->updateSettings($user, $body);
+        exit;
+    }
+    if ($method === 'POST' && $path === '/privacy/delete-all') {
+        (new PrivacyController())->deleteAllData($user, $body);
+        exit;
+    }
+    if ($method === 'POST' && $path === '/privacy/prune-locations') {
+        (new PrivacyController())->pruneExpiredLocations($user);
+        exit;
+    }
+
+    // AI Safety Assistant
+    if ($method === 'POST' && $path === '/assistant/message') {
+        (new AssistantController())->sendMessage($user, $body);
+        exit;
+    }
+    if ($method === 'GET' && $path === '/assistant/history') {
+        (new AssistantController())->getHistory($user, $queryParams);
+        exit;
+    }
+    if ($method === 'DELETE' && $path === '/assistant/history') {
+        (new AssistantController())->clearHistory($user);
+        exit;
+    }
+
+    // Notifications
+    if ($method === 'GET' && $path === '/notifications') {
+        (new NotificationController())->list($user, $queryParams);
+        exit;
+    }
+    if (matchRoute('/notifications/{id}/read', $path, $routeParams)) {
+        if ($method === 'POST') {
+            (new NotificationController())->markRead($user, $routeParams['id']);
+            exit;
+        }
+    }
+
+    // History
+    if ($method === 'GET' && $path === '/history/emergencies') {
+        (new HistoryController())->getEmergencies($user, $queryParams);
+        exit;
+    }
+    if (matchRoute('/history/emergencies/{id}', $path, $routeParams)) {
+        if ($method === 'GET') {
+            (new HistoryController())->getEmergencyDetails($user, $routeParams['id']);
+            exit;
+        }
+    }
+    if ($method === 'GET' && $path === '/history/locations') {
+        (new HistoryController())->getLocations($user, $queryParams);
+        exit;
+    }
+
+    // No Route Matched
+    Response::notFound("Endpoint not found: {$method} {$path}");
+
+} catch (Throwable $e) {
+    Logger::log('api_exception', [
+        'error' => $e->getMessage(),
+        'file' => $e->getFile(),
+        'line' => $e->getLine()
+    ]);
+    Response::serverError($e->getMessage());
+}

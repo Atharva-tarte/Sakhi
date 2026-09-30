@@ -1,0 +1,153 @@
+/**
+ * Safety API Client
+ * AI-Based Women Safety & Security Alert System
+ * 
+ * Modular REST client connecting frontend views directly to the secure PHP/SQLite backend.
+ */
+
+window.SafetyApi = (function () {
+  // Determine base API url dynamically
+  const isDirectApi = window.location.pathname.includes('/api');
+  const basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
+  const BASE_URL = '/api';
+
+  const DEFAULT_TOKEN = 'token_atharva_safety_session_2026';
+
+  function getToken() {
+    return localStorage.getItem('safety_auth_token') || DEFAULT_TOKEN;
+  }
+
+  function setToken(token) {
+    if (token) {
+      localStorage.setItem('safety_auth_token', token);
+    } else {
+      localStorage.removeItem('safety_auth_token');
+    }
+  }
+
+  async function request(endpoint, options = {}) {
+    const url = `${BASE_URL}${endpoint}`;
+    const token = getToken();
+
+    const headers = {
+      'Content-Type': 'application/json',
+      'Accept': 'application/json',
+      ...(options.headers || {})
+    };
+
+    if (token && !headers['Authorization']) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const config = {
+      ...options,
+      headers
+    };
+
+    try {
+      const response = await fetch(url, config);
+      const data = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        return {
+          success: false,
+          status: response.status,
+          error: data?.error || 'SERVER_ERROR',
+          message: data?.message || `HTTP ${response.status} error`
+        };
+      }
+
+      return data || { success: true };
+    } catch (err) {
+      console.warn(`[SafetyApi] Network/fetch error on ${endpoint}:`, err);
+      return {
+        success: false,
+        error: 'NETWORK_ERROR',
+        message: err.message
+      };
+    }
+  }
+
+  return {
+    getToken,
+    setToken,
+
+    // Health
+    checkHealth: () => request('/health', { method: 'GET' }),
+
+    // User Profile
+    getProfile: () => request('/user/profile', { method: 'GET' }),
+    updateProfile: (data) => request('/user/profile', { method: 'PUT', body: JSON.stringify(data) }),
+
+    // Emergency Contacts
+    getContacts: () => request('/contacts', { method: 'GET' }),
+    createContact: (data) => request('/contacts', { method: 'POST', body: JSON.stringify(data) }),
+    updateContact: (id, data) => request(`/contacts/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    deleteContact: (id) => request(`/contacts/${id}`, { method: 'DELETE' }),
+    reorderContacts: (ids) => request('/contacts/reorder', { method: 'PUT', body: JSON.stringify({ contact_ids: ids }) }),
+
+    // Emergencies / SOS
+    getActiveEmergency: () => request('/emergencies/active', { method: 'GET' }),
+    startEmergency: (data) => request('/emergencies', { method: 'POST', body: JSON.stringify(data || {}) }),
+    endEmergency: (id, reason = 'USER_RESOLVED') => request(`/emergencies/${id}/end`, { method: 'POST', body: JSON.stringify({ reason }) }),
+    escalateEmergency: (id) => request(`/emergencies/${id}/escalate`, { method: 'POST' }),
+
+    // Live Location & Sharing
+    sendLocationUpdate: (lat, lng, accuracy = null, speed = null, heading = null, altitude = null, sessionId = null) => {
+      return request('/location/update', {
+        method: 'POST',
+        body: JSON.stringify({
+          latitude: lat,
+          longitude: lng,
+          accuracy,
+          speed,
+          heading,
+          altitude,
+          session_id: sessionId
+        })
+      });
+    },
+    getLiveByToken: (token) => request(`/location/live?token=${encodeURIComponent(token)}`, { method: 'GET' }),
+    createShareToken: (contactName, contactId = null, channel = 'WHATSAPP') => {
+      return request('/location/share/token', {
+        method: 'POST',
+        body: JSON.stringify({ contact_name: contactName, contact_id: contactId, channel })
+      });
+    },
+    revokeShareToken: (token) => request('/location/share/revoke', { method: 'POST', body: JSON.stringify({ token }) }),
+    getActiveShares: () => request('/location/active-shares', { method: 'GET' }),
+
+    // Journeys
+    getActiveJourney: () => request('/journeys/active', { method: 'GET' }),
+    startJourney: (data) => request('/journeys', { method: 'POST', body: JSON.stringify(data) }),
+    endJourney: (id, status = 'completed') => request(`/journeys/${id}/end`, { method: 'POST', body: JSON.stringify({ status }) }),
+    reportJourneyDeviation: (id, data) => request(`/journeys/${id}/deviation`, { method: 'POST', body: JSON.stringify(data) }),
+
+    // Safety Timers & Preferences
+    getActiveTimer: () => request('/safety/timers/active', { method: 'GET' }),
+    startTimer: (durationSeconds) => request('/safety/timers', { method: 'POST', body: JSON.stringify({ duration_seconds: durationSeconds }) }),
+    cancelTimer: (id) => request(`/safety/timers/${id}/cancel`, { method: 'POST' }),
+    checkinTimer: (id) => request(`/safety/timers/${id}/checkin`, { method: 'POST' }),
+    getSafetyPreferences: () => request('/safety/preferences', { method: 'GET' }),
+    updateSafetyPreferences: (data) => request('/safety/preferences', { method: 'PUT', body: JSON.stringify(data) }),
+
+    // Privacy & Data Management
+    getPrivacySettings: () => request('/api/privacy', { method: 'GET' }),
+    updatePrivacySettings: (data) => request('/privacy', { method: 'PUT', body: JSON.stringify(data) }),
+    deleteAllData: () => request('/privacy/delete-all', { method: 'POST', body: JSON.stringify({ confirm: true }) }),
+    pruneLocations: () => request('/privacy/prune-locations', { method: 'POST' }),
+
+    // AI Safety Assistant
+    sendAssistantMessage: (message) => request('/assistant/message', { method: 'POST', body: JSON.stringify({ message }) }),
+    getAssistantHistory: () => request('/assistant/history', { method: 'GET' }),
+    clearAssistantHistory: () => request('/assistant/history', { method: 'DELETE' }),
+
+    // Notifications
+    getNotifications: () => request('/notifications', { method: 'GET' }),
+    markNotificationRead: (id) => request(`/notifications/${id}/read`, { method: 'POST' }),
+
+    // History
+    getEmergencyHistory: () => request('/history/emergencies', { method: 'GET' }),
+    getEmergencyDetails: (id) => request(`/history/emergencies/${id}`, { method: 'GET' })
+  };
+})();
