@@ -1488,46 +1488,45 @@
         <!-- ==========================================
              DESTINATION SELECTION BOTTOM SHEET
              ========================================== -->
-        <div class="journey-drawer-backdrop" id="sheetSelectDestination">
+        <div class="journey-drawer-backdrop" id="sheetSelectDestination" role="dialog" aria-modal="true" aria-labelledby="headingSelectDest">
           <div class="journey-drawer-sheet">
             <div class="sheet-drag-handle"></div>
             <div class="journey-drawer-header">
-              <h3>Select Destination</h3>
-              <button class="sheet-close-btn" id="btnCloseDestSheet">&times;</button>
+              <h3 id="headingSelectDest">Select Destination</h3>
+              <button class="sheet-close-btn" id="btnCloseDestSheet" aria-label="Close destination selector">&times;</button>
             </div>
-            <div class="destination-options-list">
-              <button class="dest-option-item active" data-dest="Sunrise apartments" data-time="32 min" data-eta="18 min">
-                <span class="dest-icon">🏢</span>
-                <div class="dest-meta">
-                  <strong>Sunrise apartments</strong>
-                  <span>Main Street, Sector 4 • 8.4 km</span>
-                </div>
-                <span class="dest-check">✓</span>
-              </button>
-              <button class="dest-option-item" data-dest="Green Valley Apt" data-time="24 min" data-eta="14 min">
-                <span class="dest-icon">🏠</span>
-                <div class="dest-meta">
-                  <strong>Home (Green Valley Apt)</strong>
-                  <span>Hill Road, Pune • 6.2 km</span>
-                </div>
-                <span class="dest-check">✓</span>
-              </button>
-              <button class="dest-option-item" data-dest="City Center Library" data-time="15 min" data-eta="9 min">
-                <span class="dest-icon">📚</span>
-                <div class="dest-meta">
-                  <strong>City Center Library</strong>
-                  <span>University Road • 3.5 km</span>
-                </div>
-                <span class="dest-check">✓</span>
-              </button>
-              <button class="dest-option-item" data-dest="Metro Station North" data-time="18 min" data-eta="11 min">
-                <span class="dest-icon">🚇</span>
-                <div class="dest-meta">
-                  <strong>Metro Station North</strong>
-                  <span>Transit Corridor • 4.1 km</span>
-                </div>
-                <span class="dest-check">✓</span>
-              </button>
+
+            <!-- Search field directly under the title row, above the list -->
+            <div class="dest-search-bar-container">
+              <div class="dest-search-bar-wrapper">
+                <span class="dest-search-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </span>
+                <input 
+                  type="text" 
+                  id="inputDestSearch" 
+                  class="dest-search-input" 
+                  placeholder="Search or type a destination" 
+                  autocomplete="off" 
+                  spellcheck="false" 
+                  aria-label="Search or type a destination"
+                />
+                <button type="button" class="dest-search-clear-btn" id="btnDestSearchClear" aria-label="Clear destination search" style="display: none;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                  </svg>
+                </button>
+              </div>
+              <div class="dest-search-loading-bar" id="destSearchLoadingBar" aria-hidden="true"></div>
+            </div>
+
+            <!-- Dynamic Options List (Saved, Recent, Search Results, Custom Typed) -->
+            <div class="destination-options-list" id="destOptionsListContainer" role="listbox" aria-label="Available destinations">
+              <!-- Rendered dynamically by window.journeyPlacesManager -->
             </div>
           </div>
         </div>
@@ -2900,6 +2899,9 @@
 
   <!-- Live Map & Session Synchronization Controller -->
   <script src="js/mapSync.js"></script>
+
+  <!-- Journey Mode Places & Destination Search Manager -->
+  <script src="js/journeyPlaces.js"></script>
 
   <!-- Application Logic -->
   <script src="js/app.js"></script>

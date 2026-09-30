@@ -504,7 +504,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentEtaTime = "18 min";
   let currentTrustedContact = "Mother";
 
-  function updateJourneyUI() {
+  function updateJourneyUI(selectedPlace = null) {
     if (journeyDestVal) journeyDestVal.textContent = currentDestination;
     if (setupEstimatedDuration) setupEstimatedDuration.textContent = currentEstimatedTime;
     if (setupTrustedContactName) setupTrustedContactName.textContent = currentTrustedContact;
@@ -514,6 +514,35 @@ document.addEventListener('DOMContentLoaded', () => {
     if (completedDuration) completedDuration.textContent = currentEstimatedTime;
     if (completedDestination) completedDestination.textContent = currentDestination;
     if (completedContact) completedContact.textContent = `${currentTrustedContact} (Notified)`;
+
+    // Route Preview Redraw Animation
+    const routeCard = document.querySelector('.journey-route-preview-card');
+    if (routeCard) {
+      routeCard.classList.remove('route-animating');
+      void routeCard.offsetWidth; // trigger reflow
+      routeCard.classList.add('route-animating');
+
+      // Alter SVG path coordinates based on destination name for realistic dynamic route preview
+      const glowPath = routeCard.querySelector('.route-glow-path');
+      const corePath = routeCard.querySelector('.route-core-path');
+      const destCircle1 = routeCard.querySelector('.navigation-route-svg circle:nth-of-type(3)');
+      const destCircle2 = routeCard.querySelector('.navigation-route-svg circle:nth-of-type(4)');
+
+      if (selectedPlace && glowPath && corePath) {
+        let hash = 0;
+        for (let i = 0; i < selectedPlace.name.length; i++) {
+          hash = (hash * 31 + selectedPlace.name.charCodeAt(i)) % 100;
+        }
+        const midY1 = 60 + (hash % 30);
+        const midY2 = 40 + ((hash * 2) % 35);
+        const destY = 32 + ((hash * 3) % 25);
+        const newD = `M 48 102 L 165 ${midY1} L 185 ${midY2} L 310 ${destY}`;
+        glowPath.setAttribute('d', newD);
+        corePath.setAttribute('d', newD);
+        if (destCircle1) destCircle1.setAttribute('cy', destY);
+        if (destCircle2) destCircle2.setAttribute('cy', destY);
+      }
+    }
   }
 
   function openJourneyFlow(targetScreen = 'setup') {
@@ -536,7 +565,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function closeJourneyFlow() {
     if (!journeyModeContainer) return;
     if (modalEndJourneyConfirm) modalEndJourneyConfirm.classList.remove('active');
-    if (sheetSelectDestination) sheetSelectDestination.classList.remove('active');
+    if (window.journeyPlacesManager) {
+      window.journeyPlacesManager.closeSheet();
+    } else if (sheetSelectDestination) {
+      sheetSelectDestination.classList.remove('active');
+    }
     if (sheetSelectContact) sheetSelectContact.classList.remove('active');
 
     journeyModeContainer.classList.remove('active');
@@ -551,34 +584,46 @@ document.addEventListener('DOMContentLoaded', () => {
   // Destination Selector Drawer
   if (btnSelectDestination) {
     btnSelectDestination.addEventListener('click', () => {
-      if (sheetSelectDestination) sheetSelectDestination.classList.add('active');
+      if (window.journeyPlacesManager) {
+        window.journeyPlacesManager.openSheet();
+      } else if (sheetSelectDestination) {
+        sheetSelectDestination.classList.add('active');
+      }
     });
   }
 
   if (btnCloseDestSheet) {
     btnCloseDestSheet.addEventListener('click', () => {
-      if (sheetSelectDestination) sheetSelectDestination.classList.remove('active');
+      if (window.journeyPlacesManager) {
+        window.journeyPlacesManager.closeSheet();
+      } else if (sheetSelectDestination) {
+        sheetSelectDestination.classList.remove('active');
+      }
     });
   }
 
   if (sheetSelectDestination) {
     sheetSelectDestination.addEventListener('click', (e) => {
       if (e.target === sheetSelectDestination) {
-        sheetSelectDestination.classList.remove('active');
+        if (window.journeyPlacesManager) {
+          window.journeyPlacesManager.closeSheet();
+        } else {
+          sheetSelectDestination.classList.remove('active');
+        }
       }
     });
+  }
 
-    sheetSelectDestination.querySelectorAll('.dest-option-item').forEach(btn => {
-      btn.addEventListener('click', () => {
-        sheetSelectDestination.querySelectorAll('.dest-option-item').forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        currentDestination = btn.getAttribute('data-dest');
-        currentEstimatedTime = btn.getAttribute('data-time') || "32 min";
-        currentEtaTime = btn.getAttribute('data-eta') || "18 min";
-        updateJourneyUI();
-        sheetSelectDestination.classList.remove('active');
+  // Initialize JourneyPlacesManager with custom selection handler
+  if (window.journeyPlacesManager) {
+    window.journeyPlacesManager.init({
+      onSelect: (place) => {
+        currentDestination = place.name;
+        currentEstimatedTime = place.time || "25 min";
+        currentEtaTime = place.eta || "15 min";
+        updateJourneyUI(place);
         showToast(`📍 Destination set to ${currentDestination}`);
-      });
+      }
     });
   }
 

@@ -3902,46 +3902,282 @@ input:checked + .toggle-slider:before {
   overflow-y: auto;
 }
 
+#sheetSelectDestination .journey-drawer-sheet {
+  max-height: 85vh;
+  height: 75vh;
+  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), height 0.2s ease, max-height 0.2s ease;
+}
+
+#sheetSelectDestination.search-focused .journey-drawer-sheet {
+  max-height: 90vh;
+  height: 85vh;
+}
+
+#destOptionsListContainer {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 20px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+}
+
+#destOptionsListContainer::-webkit-scrollbar {
+  width: 4px;
+}
+
+#destOptionsListContainer::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+#destOptionsListContainer::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 4px;
+}
+
+#destOptionsListContainer::-webkit-scrollbar-thumb:hover {
+  background: rgba(45, 212, 191, 0.4);
+}
+
+/* Destination Search Bar */
+.dest-search-bar-container {
+  margin-bottom: 10px;
+  position: relative;
+}
+
+.dest-search-bar-wrapper {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #151E2D;
+  border: 1px solid #243044;
+  border-radius: 14px;
+  padding: 10px 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dest-search-bar-wrapper:focus-within {
+  border-color: #2DD4BF;
+  box-shadow: 0 0 0 3px rgba(45, 212, 191, 0.15);
+}
+
+.dest-search-icon {
+  width: 18px;
+  height: 18px;
+  color: #94A3B8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+.dest-search-bar-wrapper:focus-within .dest-search-icon {
+  color: #2DD4BF;
+}
+
+.dest-search-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.dest-search-input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: #F8FAFC;
+  font-family: inherit;
+}
+
+.dest-search-input::placeholder {
+  color: #64748B;
+  font-weight: 400;
+}
+
+.dest-search-clear-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #243044;
+  border: none;
+  color: #94A3B8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 3px;
+  flex-shrink: 0;
+  transition: background 0.15s, color 0.15s;
+}
+
+.dest-search-clear-btn:hover {
+  background: #334155;
+  color: #FFFFFF;
+}
+
+.dest-search-clear-btn svg {
+  width: 12px;
+  height: 12px;
+}
+
+.dest-search-loading-bar {
+  height: 2px;
+  width: 100%;
+  border-radius: 2px;
+  margin-top: 4px;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.dest-search-loading-bar.loading {
+  opacity: 1;
+  background: linear-gradient(90deg, transparent, #2DD4BF, #22D3EE, transparent);
+  background-size: 200% 100%;
+  animation: shimmerDest 0.8s infinite linear;
+}
+
+@keyframes shimmerDest {
+  0% { background-position: -150% 0; }
+  100% { background-position: 150% 0; }
+}
+
+/* Section Header */
+.dest-section-header {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94A3B8;
+  letter-spacing: 0.6px;
+  margin: 12px 4px 6px;
+  display: flex;
+  align-items: center;
+  text-transform: uppercase;
+}
+
+.dest-section-header.recent {
+  margin-top: 16px;
+}
+
+/* Destination Option Items */
 .dest-option-item, .contact-select-item {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 12px 14px;
-  background: #111827;
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 12px;
+  background: #151E2D;
+  border: 1px solid #243044;
+  border-radius: 14px;
   cursor: pointer;
   text-align: left;
   transition: all 0.15s ease;
+  width: 100%;
 }
 
 .dest-option-item:hover, .contact-select-item:hover {
-  background: #162438;
+  background: #1C273A;
+  border-color: rgba(45, 212, 191, 0.3);
 }
 
 .dest-option-item.active, .contact-select-item.active {
   border-color: #2DD4BF;
   background: rgba(45, 212, 191, 0.08);
+  box-shadow: 0 0 16px rgba(45, 212, 191, 0.12);
 }
 
-.dest-icon {
-  font-size: 20px;
+/* Category-Tinted Modern Icon Containers */
+.dest-icon-container {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+
+.dest-icon-container svg {
+  width: 20px;
+  height: 20px;
+}
+
+.dest-option-item:hover .dest-icon-container {
+  transform: scale(1.05);
+}
+
+.category-residential {
+  background: rgba(45, 212, 191, 0.12);
+  color: #2DD4BF;
+}
+.category-home {
+  background: rgba(14, 165, 233, 0.12);
+  color: #38BDF8;
+}
+.category-library {
+  background: rgba(168, 85, 247, 0.12);
+  color: #C084FC;
+}
+.category-metro, .category-station {
+  background: rgba(99, 102, 241, 0.12);
+  color: #818CF8;
+}
+.category-mall {
+  background: rgba(236, 72, 153, 0.12);
+  color: #F472B6;
+}
+.category-hospital {
+  background: rgba(244, 63, 94, 0.12);
+  color: #FB7185;
+}
+.category-college {
+  background: rgba(139, 92, 246, 0.12);
+  color: #A78BFA;
+}
+.category-park {
+  background: rgba(16, 185, 129, 0.12);
+  color: #34D399;
+}
+.category-police {
+  background: rgba(2, 132, 199, 0.15);
+  color: #38BDF8;
+}
+.category-restaurant {
+  background: rgba(245, 158, 11, 0.12);
+  color: #FBBF24;
+}
+.category-custom {
+  background: rgba(34, 211, 238, 0.15);
+  color: #22D3EE;
 }
 
 .dest-meta, .contact-select-meta {
   flex: 1;
   display: flex;
   flex-direction: column;
+  gap: 2px;
+  min-width: 0;
 }
 
 .dest-meta strong, .contact-select-meta strong {
   font-size: 14px;
-  color: #FFFFFF;
+  font-weight: 600;
+  color: #F8FAFC;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dest-meta span, .contact-select-meta span {
   font-size: 12px;
   color: #94A3B8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dest-check {
@@ -3949,10 +4185,118 @@ input:checked + .toggle-slider:before {
   font-weight: 700;
   color: #2DD4BF;
   opacity: 0;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease;
 }
 
 .dest-option-item.active .dest-check {
   opacity: 1;
+}
+
+/* Matching Substring Highlight */
+.dest-match-highlight {
+  background: rgba(45, 212, 191, 0.2);
+  color: #2DD4BF;
+  font-weight: 700;
+  padding: 0 2px;
+  border-radius: 3px;
+}
+
+/* Custom typed destination option */
+.dest-custom-option {
+  background: rgba(34, 211, 238, 0.05);
+  border: 1px dashed rgba(34, 211, 238, 0.4);
+  margin-bottom: 8px;
+}
+
+.dest-custom-option:hover {
+  background: rgba(34, 211, 238, 0.1);
+  border-color: #22D3EE;
+}
+
+.dest-custom-title {
+  color: #FFFFFF;
+}
+
+.dest-custom-highlight {
+  color: #22D3EE;
+  font-weight: 700;
+}
+
+.dest-custom-sub {
+  color: #94A3B8;
+}
+
+.dest-custom-action-badge {
+  background: rgba(34, 211, 238, 0.15);
+  color: #22D3EE;
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(34, 211, 238, 0.3);
+  flex-shrink: 0;
+}
+
+/* Empty State */
+.dest-empty-state {
+  padding: 24px 16px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dest-empty-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748B;
+  margin-bottom: 4px;
+}
+
+.dest-empty-icon svg {
+  width: 22px;
+  height: 22px;
+}
+
+.dest-empty-state h4 {
+  font-size: 14px;
+  font-weight: 600;
+  color: #F8FAFC;
+  margin: 0;
+}
+
+.dest-empty-state p {
+  font-size: 12px;
+  color: #94A3B8;
+  margin: 0;
+  max-width: 260px;
+  line-height: 1.4;
+}
+
+/* Route preview dash-draw animation */
+@keyframes routePathRedraw {
+  0% {
+    stroke-dashoffset: 400;
+    opacity: 0.3;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.route-animating .route-glow-path,
+.route-animating .route-core-path {
+  stroke-dasharray: 400;
+  animation: routePathRedraw 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .contact-select-avatar {
