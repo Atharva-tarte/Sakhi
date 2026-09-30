@@ -1,0 +1,7 @@
+# Local database files
+data/*.db
+data/*.db-wal
+data/*.db-shm
+
+# Playwright artifacts
+.playwright-mcp/

@@ -1,0 +1,478 @@
+/**
+ * Live Map & Emergency Session Synchronization Controller
+ * AI-Based Women Safety & Security Alert System
+ *
+ * Coordinates:
+ * - Device GPS (locationService)
+ * - MapLibre Canvas (SafetyMapController)
+ * - Backend API (api/session.php & api/location.php)
+ * - Live link generation for contacts (live.html?token=...)
+ */
+
+(function (window) {
+  'use strict';
+
+  class SafetyLiveSyncController {
+    constructor() {
+      this.sosMap = null;
+      this.locShareMap = null;
+      this.journeyMap = null;
+
+      this.currentSosSession = null;
+      this.currentShareSession = null;
+      this.currentJourneySession = null;
+
+      this.unsubLocationSos = null;
+      this.unsubLocationShare = null;
+      this.unsubLocationJourney = null;
+
+      this.lastSentUpdate = 0;
+      this.apiThrottleMs = 2500; // Ingestion rate limit
+    }
+
+    /* =========================================================================
+       1. SOS / EMERGENCY LIVE MAP INTEGRATION
+       ========================================================================= */
+    async startSosEmergency(contacts = ['Mother', 'Father', 'Emergency Services']) {
+      console.log('[SafetyLiveSync] Starting SOS Emergency Live Tracking...');
+
+      // 1. Initialize MapLibre in SOS Map container
+      const container = document.getElementById('sosMapInteractiveCanvas');
+      if (container) {
+        if (this.sosMap) this.sosMap.destroy();
+        this.sosMap = new window.SafetyMapController({
+          container: container,
+          mode: 'sos',
+          interactive: true
+        });
+        setTimeout(() => { if (this.sosMap) this.sosMap.resize(); }, 120);
+        setTimeout(() => { if (this.sosMap) this.sosMap.resize(); }, 350);
+      }
+
+      // 2. Start Device GPS Watcher
+      window.locationService.startWatching();
+
+      // 3. Obtain initial position (or fallback)
+      let initialPos = window.locationService.lastPosition;
+      if (!initialPos) {
+        try {
+          initialPos = await window.locationService.getCurrentPosition();
+        } catch (e) {
+          console.warn('[SafetyLiveSync] Initial GPS fix pending...', e);
+          if (this.sosMap) this.sosMap.showState('unavailable', 'Acquiring high-accuracy GPS fix...');
+        }
+      }
+
+      if (initialPos && this.sosMap) {
+        this.sosMap.updateUserPosition(initialPos, true);
+      }
+
+      // 4. Register Emergency Session on Backend
+      try {
+        const payload = {
+          session_type: 'SOS',
+          contacts: contacts,
+          initial_location: initialPos ? {
+            latitude: initialPos.latitude,
+            longitude: initialPos.longitude,
+            accuracy: initialPos.accuracy,
+            speed: initialPos.speed,
+            heading: initialPos.heading,
+            altitude: initialPos.altitude,
+            recorded_at: initialPos.isoTime
+          } : null
+        };
+
+        const res = await fetch('api/session.php?action=start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success) {
+            this.currentSosSession = {
+              sessionId: data.session_id,
+              authSecret: data.auth_secret,
+              tokens: data.tokens,
+              primaryToken: data.primary_token,
+              liveUrl: data.primary_live_url
+            };
+
+            // Update footer label with live link status
+            const footerLabel = document.getElementById('sosMapFooterLabel');
+            if (footerLabel) {
+              footerLabel.innerHTML = `Live location shared &bull; <a href="${data.primary_live_url}" target="_blank" style="color: #22D3EE; text-decoration: underline; font-weight: 600;">View link</a>`;
+            }
+
+            console.log('[SafetyLiveSync] SOS Session created:', data.session_id, 'Live URL:', data.primary_live_url);
+          }
+        }
+      } catch (err) {
+        console.warn('[SafetyLiveSync] Backend sync warning (offline or local server):', err);
+      }
+
+      // 5. Subscribe to continuous GPS updates
+      if (this.unsubLocationSos) this.unsubLocationSos();
+      this.unsubLocationSos = window.locationService.onLocation((pos) => {
+        if (this.sosMap) {
+          this.sosMap.updateUserPosition(pos, false);
+          this.sosMap.hideState();
+        }
+
+        // Update footer accuracy pill
+        const statusPill = document.getElementById('sosMapStatusPill');
+        if (statusPill) {
+          statusPill.textContent = pos.accuracy ? `GPS ±${Math.round(pos.accuracy)}m` : 'GPS Active';
+          statusPill.style.color = '#22D3EE';
+        }
+
+        // Push update to backend (throttled)
+        this._pushLocationUpdate(this.currentSosSession, pos);
+      });
+
+      // 6. Monitor state changes (stale, low accuracy, denied)
+      window.locationService.onStateChange((state) => {
+        const statusPill = document.getElementById('sosMapStatusPill');
+        if (!statusPill) return;
+
+        if (state.permissionState === 'denied') {
+          statusPill.textContent = 'GPS Denied';
+          statusPill.style.color = '#EF4444';
+          if (this.sosMap) this.sosMap.showState('permission-denied');
+        } else if (state.isStale) {
+          statusPill.textContent = 'GPS Stale';
+          statusPill.style.color = '#F59E0B';
+          if (this.sosMap) this.sosMap.showState('stale');
+        } else if (state.networkState === 'offline') {
+          statusPill.textContent = 'Offline';
+          statusPill.style.color = '#94A3B8';
+          if (this.sosMap) this.sosMap.showState('offline');
+        }
+      });
+    }
+
+    async endSosEmergency() {
+      console.log('[SafetyLiveSync] Ending SOS Emergency...');
+
+      if (this.unsubLocationSos) {
+        this.unsubLocationSos();
+        this.unsubLocationSos = null;
+      }
+
+      if (this.sosMap) {
+        this.sosMap.showState('ended', 'Emergency session concluded.');
+      }
+
+      // Terminate on backend
+      if (this.currentSosSession) {
+        try {
+          await fetch('api/session.php?action=end', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              session_id: this.currentSosSession.sessionId,
+              auth_secret: this.currentSosSession.authSecret
+            })
+          });
+        } catch (e) {
+          console.warn('[SafetyLiveSync] Error ending backend session:', e);
+        }
+        this.currentSosSession = null;
+      }
+
+      window.locationService.stopWatching();
+    }
+
+    /* =========================================================================
+       2. LOCATION SHARING INTEGRATION
+       ========================================================================= */
+    async startLocationSharing(selectedContacts = ['Mother']) {
+      console.log('[SafetyLiveSync] Starting Location Sharing with:', selectedContacts);
+
+      const container = document.getElementById('locShareMapInteractiveCanvas');
+      if (container) {
+        if (this.locShareMap) this.locShareMap.destroy();
+        this.locShareMap = new window.SafetyMapController({
+          container: container,
+          mode: 'locshare',
+          interactive: true
+        });
+        setTimeout(() => { if (this.locShareMap) this.locShareMap.resize(); }, 120);
+        setTimeout(() => { if (this.locShareMap) this.locShareMap.resize(); }, 350);
+      }
+
+      window.locationService.startWatching();
+
+      let initialPos = window.locationService.lastPosition;
+      if (!initialPos) {
+        try {
+          initialPos = await window.locationService.getCurrentPosition();
+        } catch (e) {
+          if (this.locShareMap) this.locShareMap.showState('unavailable', 'Locating your device...');
+        }
+      }
+
+      if (initialPos && this.locShareMap) {
+        this.locShareMap.updateUserPosition(initialPos, true);
+        // Add sample relative contact markers around user position for realistic situational awareness
+        this._renderRelativeContactMarkers(this.locShareMap, initialPos, selectedContacts);
+      }
+
+      // Register sharing session on backend
+      try {
+        const res = await fetch('api/session.php?action=start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_type: 'LOCATION_SHARE',
+            contacts: selectedContacts,
+            initial_location: initialPos ? {
+              latitude: initialPos.latitude,
+              longitude: initialPos.longitude,
+              accuracy: initialPos.accuracy,
+              speed: initialPos.speed,
+              heading: initialPos.heading,
+              altitude: initialPos.altitude,
+              recorded_at: initialPos.isoTime
+            } : null
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success) {
+            this.currentShareSession = {
+              sessionId: data.session_id,
+              authSecret: data.auth_secret,
+              primaryToken: data.primary_token,
+              liveUrl: data.primary_live_url
+            };
+          }
+        }
+      } catch (err) {
+        console.warn('[SafetyLiveSync] Share session backend sync warning:', err);
+      }
+
+      if (this.unsubLocationShare) this.unsubLocationShare();
+      this.unsubLocationShare = window.locationService.onLocation((pos) => {
+        if (this.locShareMap) {
+          this.locShareMap.updateUserPosition(pos, false);
+          this.locShareMap.hideState();
+        }
+        this._pushLocationUpdate(this.currentShareSession, pos);
+      });
+    }
+
+    async stopLocationSharing() {
+      console.log('[SafetyLiveSync] Stopping Location Sharing...');
+
+      if (this.unsubLocationShare) {
+        this.unsubLocationShare();
+        this.unsubLocationShare = null;
+      }
+
+      if (this.currentShareSession) {
+        try {
+          await fetch('api/session.php?action=end', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              session_id: this.currentShareSession.sessionId,
+              auth_secret: this.currentShareSession.authSecret
+            })
+          });
+        } catch (e) {
+          console.warn('[SafetyLiveSync] Error stopping share session:', e);
+        }
+        this.currentShareSession = null;
+      }
+
+      if (this.locShareMap) {
+        this.locShareMap.destroy();
+        this.locShareMap = null;
+      }
+
+      window.locationService.stopWatching();
+    }
+
+    /* =========================================================================
+       3. JOURNEY MODE INTEGRATION
+       ========================================================================= */
+    async startJourney(destinationName = 'Home', trustedContact = 'Mother') {
+      console.log('[SafetyLiveSync] Starting Journey to:', destinationName, 'with contact:', trustedContact);
+
+      const container = document.getElementById('journeyMapInteractiveCanvas');
+      if (container) {
+        if (this.journeyMap) this.journeyMap.destroy();
+        this.journeyMap = new window.SafetyMapController({
+          container: container,
+          mode: 'journey',
+          interactive: true
+        });
+        setTimeout(() => { if (this.journeyMap) this.journeyMap.resize(); }, 120);
+        setTimeout(() => { if (this.journeyMap) this.journeyMap.resize(); }, 350);
+      }
+
+      window.locationService.startWatching();
+
+      let initialPos = window.locationService.lastPosition;
+      if (!initialPos) {
+        try {
+          initialPos = await window.locationService.getCurrentPosition();
+        } catch (e) {
+          if (this.journeyMap) this.journeyMap.showState('unavailable', 'Connecting route navigation...');
+        }
+      }
+
+      if (initialPos && this.journeyMap) {
+        this.journeyMap.updateUserPosition(initialPos, true);
+        
+        // Generate a provider-independent route polyline starting from real user coordinates
+        // and ending at destination offset (+0.015 lat, +0.02 lng)
+        const startLng = initialPos.longitude;
+        const startLat = initialPos.latitude;
+        const destLng = startLng + 0.018;
+        const destLat = startLat + 0.012;
+
+        const routeCoords = [
+          [startLng, startLat],
+          [startLng + 0.005, startLat + 0.003],
+          [startLng + 0.011, startLat + 0.008],
+          [destLng, destLat]
+        ];
+
+        this.journeyMap.setRouteCoordinates(routeCoords);
+        this.journeyMap.setContactMarker('destination', destinationName, [destLng, destLat], '#2DD4BF');
+      }
+
+      // Backend session
+      try {
+        const res = await fetch('api/session.php?action=start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            session_type: 'JOURNEY',
+            contacts: [trustedContact],
+            meta: { destination: destinationName },
+            initial_location: initialPos ? {
+              latitude: initialPos.latitude,
+              longitude: initialPos.longitude,
+              accuracy: initialPos.accuracy,
+              speed: initialPos.speed,
+              heading: initialPos.heading,
+              altitude: initialPos.altitude,
+              recorded_at: initialPos.isoTime
+            } : null
+          })
+        });
+
+        if (res.ok) {
+          const data = await res.json();
+          if (data.success) {
+            this.currentJourneySession = {
+              sessionId: data.session_id,
+              authSecret: data.auth_secret,
+              primaryToken: data.primary_token,
+              liveUrl: data.primary_live_url
+            };
+          }
+        }
+      } catch (err) {
+        console.warn('[SafetyLiveSync] Journey backend sync warning:', err);
+      }
+
+      if (this.unsubLocationJourney) this.unsubLocationJourney();
+      this.unsubLocationJourney = window.locationService.onLocation((pos) => {
+        if (this.journeyMap) {
+          this.journeyMap.updateUserPosition(pos, false);
+          this.journeyMap.hideState();
+        }
+        this._pushLocationUpdate(this.currentJourneySession, pos);
+      });
+    }
+
+    async endJourney() {
+      console.log('[SafetyLiveSync] Ending Journey...');
+
+      if (this.unsubLocationJourney) {
+        this.unsubLocationJourney();
+        this.unsubLocationJourney = null;
+      }
+
+      if (this.currentJourneySession) {
+        try {
+          await fetch('api/session.php?action=end', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              session_id: this.currentJourneySession.sessionId,
+              auth_secret: this.currentJourneySession.authSecret
+            })
+          });
+        } catch (e) {
+          console.warn('[SafetyLiveSync] Error ending journey session:', e);
+        }
+        this.currentJourneySession = null;
+      }
+
+      if (this.journeyMap) {
+        this.journeyMap.destroy();
+        this.journeyMap = null;
+      }
+
+      window.locationService.stopWatching();
+    }
+
+    /* =========================================================================
+       INTERNAL HELPERS
+       ========================================================================= */
+    _pushLocationUpdate(session, pos) {
+      if (!session || !session.sessionId || !session.authSecret) return;
+
+      const now = Date.now();
+      if (now - this.lastSentUpdate < this.apiThrottleMs) {
+        return; // Throttled
+      }
+      this.lastSentUpdate = now;
+
+      fetch('api/location.php?action=update', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          session_id: session.sessionId,
+          auth_secret: session.authSecret,
+          latitude: pos.latitude,
+          longitude: pos.longitude,
+          accuracy: pos.accuracy,
+          speed: pos.speed,
+          heading: pos.heading,
+          altitude: pos.altitude,
+          recorded_at: pos.isoTime
+        })
+      }).catch(err => {
+        console.warn('[SafetyLiveSync] Location push error:', err);
+      });
+    }
+
+    _renderRelativeContactMarkers(mapCtrl, centerPos, contactNames) {
+      if (!mapCtrl || !centerPos) return;
+
+      const offsets = [
+        { dLng: 0.006, dLat: 0.005, color: '#2DD4BF' }, // Teal
+        { dLng: -0.007, dLat: 0.004, color: '#38BDF8' }, // Blue
+        { dLng: 0.004, dLat: -0.006, color: '#C084FC' }  // Purple
+      ];
+
+      contactNames.forEach((name, i) => {
+        const off = offsets[i % offsets.length];
+        const pos = [centerPos.longitude + off.dLng, centerPos.latitude + off.dLat];
+        mapCtrl.setContactMarker(`contact-${i}`, name, pos, off.color);
+      });
+    }
+  }
+
+  // Export singleton instance
+  window.safetyLiveSync = new SafetyLiveSyncController();
+})(window);

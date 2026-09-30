@@ -253,6 +253,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     startElapsedTimer();
+
+    // Trigger Real GPS & MapLibre Live Ingestion via safetyLiveSync
+    if (window.safetyLiveSync) {
+      window.safetyLiveSync.startSosEmergency(['Mother', 'Father', 'Emergency Services']);
+    }
+
     showToast("🚨 SOS ACTIVE: Live location & alerts dispatched to chosen contacts");
   }
 
@@ -351,6 +357,10 @@ document.addEventListener('DOMContentLoaded', () => {
     btnConfirmEndEmergency.addEventListener('click', () => {
       if (modalEndEmergencyConfirm) modalEndEmergencyConfirm.classList.remove('active');
       stopElapsedTimer();
+
+      if (window.safetyLiveSync) {
+        window.safetyLiveSync.endSosEmergency();
+      }
 
       if (resolvedDurationText) {
         resolvedDurationText.textContent = formatTime(emergencyElapsedSeconds);
@@ -616,6 +626,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (screenJourneySetup) screenJourneySetup.classList.remove('active');
       if (screenJourneyActive) screenJourneyActive.classList.add('active');
       updateJourneyUI();
+
+      if (window.safetyLiveSync) {
+        window.safetyLiveSync.startJourney(currentDestination, currentTrustedContact);
+      }
+
       showToast(`🚀 Journey started to ${currentDestination} • Sharing with ${currentTrustedContact}`);
     });
   }
@@ -645,6 +660,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (modalEndJourneyConfirm) modalEndJourneyConfirm.classList.remove('active');
       if (screenJourneyActive) screenJourneyActive.classList.remove('active');
       if (screenJourneyCompleted) screenJourneyCompleted.classList.add('active');
+
+      if (window.safetyLiveSync) {
+        window.safetyLiveSync.endJourney();
+      }
+
       updateJourneyUI();
       showToast("Journey ended safely. Contact notified.");
     });
@@ -1018,10 +1038,16 @@ document.addEventListener('DOMContentLoaded', () => {
       if (screenLocShareActive) screenLocShareActive.classList.add('active');
       renderActiveLocationSharing();
 
-      const names = Array.from(selectedLocShareContacts).map(id => {
+      const contactNames = Array.from(selectedLocShareContacts).map(id => {
         const c = locShareContacts.find(item => item.id === id);
         return c ? c.name : id;
-      }).join(', ');
+      });
+
+      if (window.safetyLiveSync) {
+        window.safetyLiveSync.startLocationSharing(contactNames);
+      }
+
+      const names = contactNames.join(', ');
       showToast(`📍 Live location sharing started with ${names}`);
     });
   }
@@ -1046,6 +1072,11 @@ document.addEventListener('DOMContentLoaded', () => {
       if (modalStopSharingConfirm) modalStopSharingConfirm.classList.remove('active');
       if (screenLocShareActive) screenLocShareActive.classList.remove('active');
       if (screenLocShareSetup) screenLocShareSetup.classList.add('active');
+
+      if (window.safetyLiveSync) {
+        window.safetyLiveSync.stopLocationSharing();
+      }
+
       renderSetupContactCards();
       showToast('Location sharing stopped. Contacts notified.');
     });

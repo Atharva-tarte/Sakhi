@@ -15,6 +15,12 @@
   
   <!-- Main Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
+
+  <!-- MapLibre GL CSS -->
+  <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
+
+  <!-- Map & Live Location System Styles -->
+  <link rel="stylesheet" href="css/map.css">
 </head>
 <body>
 
@@ -885,33 +891,14 @@
 
             <!-- Live Location Map Card -->
             <div class="sos-map-card">
-              <div class="sos-map-canvas-container">
-                <!-- Dark Stylized Geometric Grid Roads -->
-                <svg class="sos-map-lines-svg" viewBox="0 0 360 170" preserveAspectRatio="none">
-                  <line x1="-20" y1="45" x2="380" y2="125" stroke="#1E2A3E" stroke-width="7" stroke-linecap="round"/>
-                  <line x1="-20" y1="115" x2="380" y2="55" stroke="#1E2A3E" stroke-width="6" stroke-linecap="round"/>
-                  <line x1="120" y1="-20" x2="165" y2="190" stroke="#1A2537" stroke-width="6" stroke-linecap="round"/>
-                  <line x1="275" y1="-20" x2="245" y2="190" stroke="#1A2537" stroke-width="5" stroke-linecap="round"/>
-                  <line x1="55" y1="-20" x2="95" y2="190" stroke="#172233" stroke-width="4" stroke-linecap="round"/>
-                  <line x1="0" y1="28" x2="360" y2="28" stroke="#162030" stroke-width="3"/>
-                  <line x1="0" y1="145" x2="360" y2="145" stroke="#162030" stroke-width="3"/>
-                </svg>
-
-                <!-- Concentric Radar Beacon Pulses -->
-                <div class="map-radar-pulse pulse-large"></div>
-                <div class="map-radar-pulse pulse-small"></div>
-
-                <!-- Emergency Location Pin Marker (Red Core + White Ring) -->
-                <div class="map-emergency-pin">
-                  <div class="pin-soft-glow"></div>
-                  <div class="pin-white-circle"></div>
-                  <div class="pin-red-dot"></div>
-                </div>
+              <div class="sos-map-canvas-container" id="sosActiveMapContainer">
+                <div id="sosMapInteractiveCanvas" class="safety-map-wrapper"></div>
               </div>
 
               <!-- Map Card Footer Label -->
-              <div class="sos-map-footer">
-                <span class="sos-map-footer-label">Live location shared</span>
+              <div class="sos-map-footer" style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="sos-map-footer-label" id="sosMapFooterLabel">Live location shared</span>
+                <span class="sos-map-status-pill" id="sosMapStatusPill" style="font-size: 11px; color: #22D3EE; font-weight: 600;">GPS Active</span>
               </div>
             </div>
 
@@ -1411,44 +1398,8 @@
 
             <!-- Active Journey Map Card (Taller Navigation View) -->
             <div class="journey-active-map-card">
-              <div class="active-map-canvas">
-                <!-- Geometric Roads -->
-                <svg class="active-roads-svg" viewBox="0 0 360 220" preserveAspectRatio="none">
-                  <line x1="-20" y1="65" x2="380" y2="90" stroke="#1A2537" stroke-width="6"/>
-                  <line x1="-20" y1="140" x2="380" y2="155" stroke="#1A2537" stroke-width="6"/>
-                  <line x1="90" y1="-10" x2="120" y2="230" stroke="#182232" stroke-width="5"/>
-                  <line x1="260" y1="-10" x2="235" y2="230" stroke="#182232" stroke-width="6"/>
-                  <line x1="180" y1="-10" x2="195" y2="230" stroke="#172130" stroke-width="4"/>
-                </svg>
-
-                <!-- Navigation Route with Progress -->
-                <svg class="active-route-svg" viewBox="0 0 360 220" preserveAspectRatio="none">
-                  <defs>
-                    <filter id="activeCyanGlow" x="-30%" y="-30%" width="160%" height="160%">
-                      <feGaussianBlur stdDeviation="3.5" result="blur" />
-                      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-                    </filter>
-                  </defs>
-
-                  <!-- Origin Marker (Dimmed start) at (45, 168) -->
-                  <circle cx="45" cy="168" r="6" fill="#64748B" />
-
-                  <!-- Traversed Path: (45, 168) -> (165, 126) -> (165, 88) -->
-                  <path class="active-route-traversed" d="M 45 168 L 165 126 L 165 88" fill="none" stroke="#22D3EE" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#activeCyanGlow)" />
-                  <path class="active-route-traversed-core" d="M 45 168 L 165 126 L 165 88" fill="none" stroke="#E0F2FE" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-
-                  <!-- Remaining Path: (165, 88) -> (295, 48) -->
-                  <path class="active-route-remaining" d="M 165 88 L 295 48" fill="none" stroke="#334155" stroke-width="3.5" stroke-dasharray="4 4" stroke-linecap="round" />
-
-                  <!-- Current Location Pulsing Pin at (165, 88) -->
-                  <circle cx="165" cy="88" r="18" fill="rgba(34, 211, 238, 0.2)" class="current-pos-beacon" />
-                  <circle cx="165" cy="88" r="10" fill="#0E1624" stroke="#22D3EE" stroke-width="3" />
-                  <circle cx="165" cy="88" r="4.5" fill="#FFFFFF" />
-
-                  <!-- Destination Pin at (295, 48) -->
-                  <circle cx="295" cy="48" r="9" fill="#0E1624" stroke="#2DD4BF" stroke-width="2.5" />
-                  <circle cx="295" cy="48" r="4" fill="#2DD4BF" />
-                </svg>
+              <div class="active-map-canvas" id="journeyMapCanvasContainer">
+                <div id="journeyMapInteractiveCanvas" class="safety-map-wrapper"></div>
               </div>
             </div>
 
@@ -1827,52 +1778,8 @@
 
             <!-- Live Location Map Card -->
             <div class="locshare-map-card active-map-card">
-              <div class="locshare-map-canvas">
-                <!-- Roads SVG Lines -->
-                <svg class="locshare-roads-svg" viewBox="0 0 360 280" preserveAspectRatio="none">
-                  <line x1="-20" y1="90" x2="380" y2="105" stroke="#162234" stroke-width="6"/>
-                  <line x1="-20" y1="180" x2="380" y2="195" stroke="#18263A" stroke-width="5"/>
-                  <line x1="90" y1="-10" x2="115" y2="290" stroke="#152132" stroke-width="5"/>
-                  <line x1="240" y1="-10" x2="220" y2="290" stroke="#172437" stroke-width="6"/>
-                  <line x1="310" y1="-10" x2="330" y2="290" stroke="#141E2F" stroke-width="4"/>
-                </svg>
-
-                <!-- Mother Marker (Upper-Right) -->
-                <div class="locshare-contact-marker-container loc-mother" id="markerContactMother">
-                  <span class="marker-contact-name">Mother</span>
-                  <div class="marker-contact-beacon teal-beacon">
-                    <div class="marker-contact-halo"></div>
-                    <div class="marker-contact-dot"></div>
-                  </div>
-                </div>
-
-                <!-- Dynamic Contact Markers for Father & Best friend -->
-                <div class="locshare-contact-marker-container loc-father" id="markerContactFather" style="display: none;">
-                  <span class="marker-contact-name">Father</span>
-                  <div class="marker-contact-beacon blue-beacon">
-                    <div class="marker-contact-halo"></div>
-                    <div class="marker-contact-dot"></div>
-                  </div>
-                </div>
-
-                <div class="locshare-contact-marker-container loc-bestfriend" id="markerContactBestFriend" style="display: none;">
-                  <span class="marker-contact-name">Best friend</span>
-                  <div class="marker-contact-beacon purple-beacon">
-                    <div class="marker-contact-halo"></div>
-                    <div class="marker-contact-dot"></div>
-                  </div>
-                </div>
-
-                <!-- User Marker: You (Center-Lower) -->
-                <div class="locshare-user-marker-container">
-                  <div class="locshare-user-beacon">
-                    <div class="user-beacon-halo"></div>
-                    <div class="user-beacon-disc">
-                      <div class="user-beacon-ring"></div>
-                    </div>
-                  </div>
-                  <span class="marker-user-name">You</span>
-                </div>
+              <div class="locshare-map-canvas" id="locShareMapCanvasContainer">
+                <div id="locShareMapInteractiveCanvas" class="safety-map-wrapper"></div>
               </div>
             </div>
 
@@ -2993,6 +2900,21 @@
   <div class="toast-notification" id="toastNotification">
     <span class="toast-message" id="toastMessage">Notification</span>
   </div>
+
+  <!-- MapLibre GL JS (Zero Google Maps dependencies) -->
+  <script src="assets/vendor/maplibre/maplibre-gl.js"></script>
+
+  <!-- Centralized Provider-Independent Map Configuration -->
+  <script src="js/mapConfig.js"></script>
+
+  <!-- Real Device GPS & Location Service -->
+  <script src="js/locationService.js"></script>
+
+  <!-- Reusable MapLibre Controller Component -->
+  <script src="js/mapService.js"></script>
+
+  <!-- Live Map & Session Synchronization Controller -->
+  <script src="js/mapSync.js"></script>
 
   <!-- Application Logic -->
   <script src="js/app.js"></script>
