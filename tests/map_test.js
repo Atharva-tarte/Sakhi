@@ -18,16 +18,19 @@ console.log('======================================================\n');
 
 let passedCount = 0;
 let failedCount = 0;
+const asyncQueue = [];
 
 function test(name, fn) {
-  try {
-    fn();
-    console.log(`  [PASS] ${name}`);
-    passedCount++;
-  } catch (err) {
-    console.error(`  [FAIL] ${name}:`, err.message);
-    failedCount++;
-  }
+  asyncQueue.push(async () => {
+    try {
+      await fn();
+      console.log(`  [PASS] ${name}`);
+      passedCount++;
+    } catch (err) {
+      console.error(`  [FAIL] ${name}:`, err.message);
+      failedCount++;
+    }
+  });
 }
 
 // -----------------------------------------------------------------------------
@@ -64,16 +67,14 @@ console.log('\n2. LOCATION SERVICE & GEOMETRIC CALCULATIONS:');
 
 // Mock browser window & navigator
 const window = {
-  SAFETY_MAP_CONFIG: {
-    gps: { enableHighAccuracy: true, timeoutMs: 12000, maxAcceptableAccuracyMeters: 60 },
-    routing: { offRouteThresholdMeters: 75, warningThresholdMeters: 45 }
-  },
   addEventListener: () => {}
 };
 global.window = window;
 global.navigator = { onLine: true, permissions: null };
 
+eval(require('fs').readFileSync('js/mapConfig.js', 'utf8'));
 eval(require('fs').readFileSync('js/locationService.js', 'utf8'));
+eval(require('fs').readFileSync('js/routingService.js', 'utf8'));
 
 test('Haversine distance calculation is accurate within ~1% for Pune points', () => {
   // Swargate (18.5015, 73.8540) to Deccan (18.5165, 73.8398): ~2.2 km
@@ -121,19 +122,35 @@ test('LocationService supports reference-counted multi-consumer subscriptions', 
 // -----------------------------------------------------------------------------
 console.log('\n3. OPEN-SOURCE ROUTING & OFF-ROUTE ENGINE:');
 
-eval(require('fs').readFileSync('js/routingService.js', 'utf8'));
+test('Routing service returns null and NEVER fabricates synthetic routes on network failure', async () => {
+  const router = new window.SafetyRoutingService({
+    routing: { serviceUrl: 'http://127.0.0.1:9999/unreachable', timeoutMs: 100 }
+  });
+  const origin = [73.8567, 18.5204];
+  const dest = [73.8824, 18.5362];
 
-test('Routing service generates valid corridor route with distance & duration', () => {
-  const router = new window.SafetyRoutingService();
-  const origin = [73.8567, 18.5204]; // Pune center
-  const dest = [73.8824, 18.5362]; // Sunrise apartments
+  const route = await router.calculateRoute(origin, dest);
+  assert.strictEqual(route, null, 'Route must be null when routing server is unreachable - never fabricated');
+  assert.strictEqual(router.currentRoute, null);
+});
 
-  const route = router._generateFallbackCorridor(origin, dest, { destName: 'Sunrise apartments' });
-  assert(route.coordinates.length >= 4, 'Route should contain multiple coordinates');
-  assert(route.distanceMeters > 0, 'Distance should be greater than 0');
-  assert(route.durationMinutes > 0, 'Duration should be greater than 0');
-  assert.deepStrictEqual(route.coordinates[0], origin);
-  assert.deepStrictEqual(route.coordinates[route.coordinates.length - 1], dest);
+test('Runtime provider reconfiguration helpers update tile and routing settings cleanly', () => {
+  assert(typeof window.setTileProvider === 'function');
+  assert(typeof window.setRoutingProvider === 'function');
+
+  window.setTileProvider({
+    providerName: 'CustomSelfHosted',
+    tileUrl: 'https://tiles.myserver.org/{z}/{x}/{y}.png'
+  });
+  assert.strictEqual(window.SAFETY_MAP_CONFIG.providerName, 'CustomSelfHosted');
+  assert.strictEqual(window.SAFETY_MAP_CONFIG.tileUrl, 'https://tiles.myserver.org/{z}/{x}/{y}.png');
+
+  window.setRoutingProvider({
+    providerName: 'CustomValhalla',
+    serviceUrl: 'https://routing.myserver.org/route'
+  });
+  assert.strictEqual(window.SAFETY_MAP_CONFIG.routing.providerName, 'CustomValhalla');
+  assert.strictEqual(window.SAFETY_MAP_CONFIG.routing.serviceUrl, 'https://routing.myserver.org/route');
 });
 
 test('Off-Route detection correctly flags ON_ROUTE for points along route', () => {
@@ -208,10 +225,16 @@ filesToCheck.forEach(file => {
   });
 });
 
-console.log('\n======================================================');
-console.log(`TEST RESULTS: ${passedCount} Passed, ${failedCount} Failed`);
-console.log('======================================================');
+(async () => {
+  for (const runner of asyncQueue) {
+    await runner();
+  }
 
-if (failedCount > 0) {
-  process.exit(1);
-}
+  console.log('\n======================================================');
+  console.log(`TEST RESULTS: ${passedCount} Passed, ${failedCount} Failed`);
+  console.log('======================================================');
+
+  if (failedCount > 0) {
+    process.exit(1);
+  }
+})();

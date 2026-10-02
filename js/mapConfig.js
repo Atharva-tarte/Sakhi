@@ -4,21 +4,22 @@
  *
  * NOTE: Open-source, provider-independent architecture.
  * ZERO Google Maps dependencies and zero Google Maps billing.
- * Tile provider, style URLs, and routing servers are fully configurable and replaceable.
+ * Tile provider, style URLs, and routing servers are fully configurable and dynamically replaceable.
  */
 
 (function (window) {
   'use strict';
 
   const DEFAULT_MAP_CONFIG = {
-    // Default fallback coordinate (Pune, India safety reference center)
+    // Default fallback coordinate for map viewport initialization ONLY
+    // (NEVER displayed as user GPS position)
     defaultCenter: [73.8567, 18.5204], // [longitude, latitude] for MapLibre
     defaultZoom: 15,
     minZoom: 3,
     maxZoom: 19,
 
-    // Provider-independent configuration:
-    // Any OpenStreetMap-compatible tile provider can be configured here.
+    // Provider-independent tile configuration:
+    // Any OpenStreetMap-compatible tile provider can be configured here (e.g. self-hosted tile server, Protomaps, Stadia, OSM).
     providerName: 'OpenStreetMap-Dark',
     
     // Configurable style URL (or null to generate dynamic raster style from tileUrl)
@@ -37,10 +38,12 @@
     // Mandatory attribution
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
 
-    // Open-Source Routing Engine (OSRM) configuration for real street routing & off-route detection
-    // Provider-independent: Can point to self-hosted OSRM, GraphHopper, Valhalla, or public demo instance
+    // Open-Source Routing Engine configuration for real street routing & off-route detection
+    // Provider-independent: Can point to self-hosted OSRM, GraphHopper, Valhalla, or public demo instance.
+    // NO synthetic/fabricated routes allowed.
     routing: {
       enabled: true,
+      providerName: 'OSRM-Driving',
       serviceUrl: 'https://router.project-osrm.org/route/v1/driving',
       timeoutMs: 6000,
       offRouteThresholdMeters: 75, // Distance threshold beyond which user is flagged as off-route
@@ -114,7 +117,30 @@
     };
   }
 
+  /**
+   * Dynamic Runtime Provider Reconfiguration Helpers
+   */
+  function setTileProvider(options = {}) {
+    if (options.tileUrl) DEFAULT_MAP_CONFIG.tileUrl = options.tileUrl;
+    if (options.fallbackTileUrls) DEFAULT_MAP_CONFIG.fallbackTileUrls = options.fallbackTileUrls;
+    if (options.styleUrl !== undefined) DEFAULT_MAP_CONFIG.styleUrl = options.styleUrl;
+    if (options.providerName) DEFAULT_MAP_CONFIG.providerName = options.providerName;
+    if (options.attribution) DEFAULT_MAP_CONFIG.attribution = options.attribution;
+    console.log('[MapConfig] Tile provider updated to:', DEFAULT_MAP_CONFIG.providerName, DEFAULT_MAP_CONFIG.tileUrl);
+  }
+
+  function setRoutingProvider(options = {}) {
+    if (options.serviceUrl) DEFAULT_MAP_CONFIG.routing.serviceUrl = options.serviceUrl;
+    if (options.providerName) DEFAULT_MAP_CONFIG.routing.providerName = options.providerName;
+    if (options.timeoutMs) DEFAULT_MAP_CONFIG.routing.timeoutMs = options.timeoutMs;
+    if (options.offRouteThresholdMeters) DEFAULT_MAP_CONFIG.routing.offRouteThresholdMeters = options.offRouteThresholdMeters;
+    if (options.enabled !== undefined) DEFAULT_MAP_CONFIG.routing.enabled = options.enabled;
+    console.log('[MapConfig] Routing provider updated to:', DEFAULT_MAP_CONFIG.routing.providerName, DEFAULT_MAP_CONFIG.routing.serviceUrl);
+  }
+
   // Export to window
   window.SAFETY_MAP_CONFIG = DEFAULT_MAP_CONFIG;
   window.buildMapLibreStyle = buildMapLibreStyle;
+  window.setTileProvider = setTileProvider;
+  window.setRoutingProvider = setRoutingProvider;
 })(window);

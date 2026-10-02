@@ -414,46 +414,65 @@
         }
       }
 
-      const userLng = initialPos ? initialPos.longitude : 73.8567;
-      const userLat = initialPos ? initialPos.latitude : 18.5204;
-
-      if (initialPos && this.journeyMap) {
-        this.journeyMap.updateUserPosition(initialPos, true);
-      }
-
       // Determine destination coordinates
       let destLngLat = destinationCoords;
-      if (!destLngLat) {
-        // Fallback offset: ~2.5km North-East
-        destLngLat = [userLng + 0.018, userLat + 0.012];
-      }
 
-      this.activeJourneyDestination = {
-        name: destinationName,
-        coordinates: destLngLat
-      };
+      if (!initialPos) {
+        if (this.journeyMap) {
+          this.journeyMap.showState('unavailable', 'Acquiring GPS fix for route...');
+        }
+      } else {
+        const userLng = initialPos.longitude;
+        const userLat = initialPos.latitude;
 
-      // Set Destination Marker on MapLibre
-      if (this.journeyMap) {
-        this.journeyMap.setContactMarker('destination', destinationName, destLngLat, '#2DD4BF');
-      }
+        if (!destLngLat) {
+          destLngLat = [userLng + 0.018, userLat + 0.012];
+        }
 
-      // Calculate Real Route Geometry via OSRM Routing Service
-      if (window.safetyRoutingService) {
-        try {
-          const origin = [userLng, userLat];
-          const routeData = await window.safetyRoutingService.calculateRoute(origin, destLngLat, { destName: destinationName });
-          if (routeData && routeData.coordinates && this.journeyMap) {
-            this.journeyMap.setRouteCoordinates(routeData.coordinates, true);
+        this.activeJourneyDestination = {
+          name: destinationName,
+          coordinates: destLngLat
+        };
 
-            // Update live ETA duration display if available
-            const etaDisplay = document.getElementById('activeEtaDuration');
-            if (etaDisplay && routeData.durationMinutes) {
-              etaDisplay.textContent = `${routeData.durationMinutes} min`;
+        // Set Destination Marker on MapLibre
+        if (this.journeyMap) {
+          this.journeyMap.setContactMarker('destination', destinationName, destLngLat, '#2DD4BF');
+        }
+
+        // Calculate Real Route Geometry via OSRM Routing Service
+        if (window.safetyRoutingService && destLngLat) {
+          try {
+            const origin = [userLng, userLat];
+            const routeData = await window.safetyRoutingService.calculateRoute(origin, destLngLat, { destName: destinationName });
+            if (routeData && routeData.coordinates && this.journeyMap) {
+              this.journeyMap.setRouteCoordinates(routeData.coordinates, true);
+
+              // Update live ETA duration display if available
+              const etaDisplay = document.getElementById('activeEtaDuration');
+              if (etaDisplay && routeData.durationMinutes) {
+                etaDisplay.textContent = `${routeData.durationMinutes} min`;
+              }
+              this.journeyMap.hideState();
+            } else {
+              // STRICT REQUIREMENT: Never display fabricated route. Keep map visible and display "Route unavailable".
+              if (this.journeyMap) {
+                this.journeyMap.clearRouteCoordinates();
+                this.journeyMap.showState('route-unavailable', 'Route unavailable • Live tracking active');
+              }
+              const statusPill = document.querySelector('.journey-status-pill');
+              const pillText = statusPill ? statusPill.querySelector('.status-pill-text') : null;
+              if (statusPill && pillText) {
+                statusPill.className = 'journey-status-pill on-track';
+                pillText.textContent = 'Active (Direct)';
+              }
+            }
+          } catch (routeErr) {
+            console.warn('[SafetyLiveSync] Route calculation error:', routeErr);
+            if (this.journeyMap) {
+              this.journeyMap.clearRouteCoordinates();
+              this.journeyMap.showState('route-unavailable', 'Route unavailable • Live tracking active');
             }
           }
-        } catch (routeErr) {
-          console.warn('[SafetyLiveSync] Route calculation error:', routeErr);
         }
       }
 
@@ -498,7 +517,12 @@
       this.unsubLocationJourney = window.locationService.subscribe('journey', (pos) => {
         if (this.journeyMap) {
           this.journeyMap.updateUserPosition(pos, false);
-          this.journeyMap.hideState();
+          // Only clear state overlay if not in route-unavailable mode
+          if (!window.safetyRoutingService?.currentRoute) {
+            this.journeyMap.showState('route-unavailable', 'Route unavailable • Live tracking active');
+          } else {
+            this.journeyMap.hideState();
+          }
         }
 
         // Real Off-Route Deviation Evaluation
@@ -523,9 +547,11 @@
           } else {
             if (statusPill) {
               statusPill.className = 'journey-status-pill on-track';
-              if (pillText) pillText.textContent = 'On track';
+              pillText.textContent = window.safetyRoutingService?.currentRoute ? 'On track' : 'Active (Direct)';
             }
-            if (this.journeyMap) this.journeyMap.hideState();
+            if (this.journeyMap && window.safetyRoutingService?.currentRoute) {
+              this.journeyMap.hideState();
+            }
           }
         }
 

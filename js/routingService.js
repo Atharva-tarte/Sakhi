@@ -5,7 +5,8 @@
  * Implements real-world street routing and deviation monitoring:
  * - Provider-independent: Uses OpenStreetMap / OSRM routing protocol (zero Google Maps API)
  * - Fetches real street geometry, distance, and duration between GPS origin and selected destination
- * - Graceful fallback: If offline or if routing service times out, computes geometric trajectory
+ * - STRICT POLICY: NEVER fabricate or synthesize routes. If OSRM or network routing is unavailable,
+ *   returns null and flags error so UI can display "Route unavailable" while keeping map visible.
  * - Off-Route Deviation Engine: Calculates perpendicular distance from user GPS to route Polyline
  * - Accounts for GPS horizontal accuracy error radius to avoid false alerts
  * - Status categories: 'ON_ROUTE' | 'SLIGHT_DEVIATION' | 'OFF_ROUTE'
@@ -30,11 +31,11 @@
     }
 
     /**
-     * Calculate route from origin [lng, lat] to destination [lng, lat]
+     * Calculate real street route from origin [lng, lat] to destination [lng, lat]
      * @param {Array<number>} origin - [lng, lat]
      * @param {Array<number>} destination - [lng, lat]
      * @param {Object} [meta] - { destName: string }
-     * @returns {Promise<Object>} Route data
+     * @returns {Promise<Object|null>} Real route data, or null if routing is unavailable
      */
     async calculateRoute(origin, destination, meta = {}) {
       if (!Array.isArray(origin) || !Array.isArray(destination)) {
@@ -46,12 +47,15 @@
       const dLng = destination[0];
       const dLat = destination[1];
 
+      const serviceUrl = this.config.serviceUrl || window.SAFETY_MAP_CONFIG?.routing?.serviceUrl;
+      const timeoutMs = this.config.timeoutMs || window.SAFETY_MAP_CONFIG?.routing?.timeoutMs || 6000;
+
       // Try OSRM route service
       try {
-        const url = `${this.config.serviceUrl}/${oLng},${oLat};${dLng},${dLat}?overview=full&geometries=geojson&steps=false`;
+        const url = `${serviceUrl}/${oLng},${oLat};${dLng},${dLat}?overview=full&geometries=geojson&steps=false`;
         
         const controller = new AbortController();
-        const timeout = setTimeout(() => controller.abort(), this.config.timeoutMs || 6000);
+        const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
         const response = await fetch(url, { signal: controller.signal });
         clearTimeout(timeout);
@@ -80,51 +84,13 @@
           }
         }
       } catch (err) {
-        console.warn('[RoutingService] OSRM route fetch failed or timed out. Falling back to geometric corridor:', err.message);
+        console.warn('[RoutingService] OSRM route service unavailable or timed out:', err.message);
       }
 
-      // Fallback: Generate intelligent interpolated street corridor
-      this.currentRoute = this._generateFallbackCorridor(origin, destination, meta);
-      return this.currentRoute;
-    }
-
-    /**
-     * Fallback street corridor generator if network router is unavailable
-     */
-    _generateFallbackCorridor(origin, destination, meta = {}) {
-      const oLng = origin[0];
-      const oLat = origin[1];
-      const dLng = destination[0];
-      const dLat = destination[1];
-
-      // Great-circle straight line distance
-      const distanceMeters = window.SafetyLocationService.calculateDistanceMeters(oLat, oLng, dLat, dLng) * 1.25; // 1.25 factor for road curve
-      const avgCitySpeedMps = (30 * 1000) / 3600; // ~30 km/h in city traffic
-      const durationSeconds = distanceMeters / avgCitySpeedMps;
-
-      // Realistic 5-waypoint road curve
-      const deltaLng = dLng - oLng;
-      const deltaLat = dLat - oLat;
-
-      const coordinates = [
-        [oLng, oLat],
-        [oLng + deltaLng * 0.25 + 0.0008, oLat + deltaLat * 0.22 - 0.0004],
-        [oLng + deltaLng * 0.55 - 0.0006, oLat + deltaLat * 0.58 + 0.0007],
-        [oLng + deltaLng * 0.82 + 0.0003, oLat + deltaLat * 0.85 + 0.0002],
-        [dLng, dLat]
-      ];
-
-      return {
-        type: 'corridor-fallback',
-        coordinates: coordinates,
-        distanceMeters: distanceMeters,
-        distanceKm: Math.round((distanceMeters / 1000) * 10) / 10,
-        durationSeconds: durationSeconds,
-        durationMinutes: Math.ceil(durationSeconds / 60),
-        origin: origin,
-        destination: destination,
-        destName: meta.destName || 'Destination'
-      };
+      // STRICT REQUIREMENT: NEVER display a fabricated, synthetic, or interpolated route.
+      // If real routing fails or is offline, clear route and return null.
+      this.currentRoute = null;
+      return null;
     }
 
     /**
@@ -144,10 +110,13 @@
       const accuracyBuffer = Math.min(pos.accuracy || 20, 40);
       const effectiveDistance = Math.max(0, rawDistance - (accuracyBuffer * 0.5));
 
+      const offRouteLimit = window.SAFETY_MAP_CONFIG?.routing?.offRouteThresholdMeters || this.config.offRouteThresholdMeters || 75;
+      const warningLimit = window.SAFETY_MAP_CONFIG?.routing?.warningThresholdMeters || this.config.warningThresholdMeters || 45;
+
       let status = 'ON_ROUTE';
-      if (effectiveDistance > this.config.offRouteThresholdMeters) {
+      if (effectiveDistance > offRouteLimit) {
         status = 'OFF_ROUTE';
-      } else if (effectiveDistance > this.config.warningThresholdMeters) {
+      } else if (effectiveDistance > warningLimit) {
         status = 'SLIGHT_DEVIATION';
       }
 
@@ -156,7 +125,7 @@
         rawDistanceMeters: Math.round(rawDistance),
         effectiveDistanceMeters: Math.round(effectiveDistance),
         accuracyMeters: pos.accuracy || 20,
-        thresholdMeters: this.config.offRouteThresholdMeters
+        thresholdMeters: offRouteLimit
       };
 
       if (status !== this.lastDeviationStatus) {

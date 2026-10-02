@@ -423,6 +423,10 @@
           icon.textContent = '⚠️';
           msg.textContent = customMessage || 'Off scheduled route! Alerting contact.';
           break;
+        case 'route-unavailable':
+          icon.textContent = '🗺️';
+          msg.textContent = customMessage || 'Route unavailable • Live tracking active';
+          break;
         case 'ended':
           icon.textContent = '✓';
           msg.textContent = customMessage || 'Emergency session ended.';
