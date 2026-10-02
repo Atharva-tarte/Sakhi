@@ -130,6 +130,19 @@
   color: #CBD5E1;
 }
 
+.map-state-pill.state-off-route {
+  background: rgba(185, 28, 28, 0.95);
+  border-color: rgba(239, 68, 68, 0.7);
+  color: #FEE2E2;
+  box-shadow: 0 0 16px rgba(239, 68, 68, 0.4);
+  animation: offRoutePulse 1.6s infinite ease-in-out;
+}
+
+@keyframes offRoutePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
 .map-state-pill.state-ended {
   background: rgba(6, 78, 59, 0.9);
   border-color: rgba(16, 185, 129, 0.5);

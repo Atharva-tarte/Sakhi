@@ -4,15 +4,15 @@
  *
  * NOTE: Open-source, provider-independent architecture.
  * ZERO Google Maps dependencies and zero Google Maps billing.
- * Tile provider and style URLs are fully configurable and replaceable.
+ * Tile provider, style URLs, and routing servers are fully configurable and replaceable.
  */
 
 (function (window) {
   'use strict';
 
   const DEFAULT_MAP_CONFIG = {
-    // Default fallback coordinate (Bangalore, India safety center reference)
-    defaultCenter: [77.5946, 12.9716], // [longitude, latitude] for MapLibre
+    // Default fallback coordinate (Pune, India safety reference center)
+    defaultCenter: [73.8567, 18.5204], // [longitude, latitude] for MapLibre
     defaultZoom: 15,
     minZoom: 3,
     maxZoom: 19,
@@ -36,6 +36,16 @@
 
     // Mandatory attribution
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors',
+
+    // Open-Source Routing Engine (OSRM) configuration for real street routing & off-route detection
+    // Provider-independent: Can point to self-hosted OSRM, GraphHopper, Valhalla, or public demo instance
+    routing: {
+      enabled: true,
+      serviceUrl: 'https://router.project-osrm.org/route/v1/driving',
+      timeoutMs: 6000,
+      offRouteThresholdMeters: 75, // Distance threshold beyond which user is flagged as off-route
+      warningThresholdMeters: 45    // Warning threshold for slight deviation
+    },
 
     // Geolocation and GPS Tracking Parameters
     gps: {
@@ -96,7 +106,6 @@
           minzoom: config.minZoom,
           maxzoom: config.maxZoom,
           paint: {
-            // Apply slight dark/cool tone styling to blend seamlessly into dark app UI
             'raster-opacity': 0.95,
             'raster-contrast': 0.05
           }

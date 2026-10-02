@@ -1,13 +1,16 @@
 /**
- * Device GPS & Location Tracking Service
+ * Device GPS & Location Tracking Service with Reference-Counted Multi-Consumer Subscriptions
  * AI-Based Women Safety & Security Alert System
  *
  * Implements real-time browser/device geolocation tracking:
- * - High-accuracy watchPosition stream
+ * - Centralized hardware watcher with reference counting (no duplicate watchers)
+ * - Consumer-based subscriptions (e.g. 'sos', 'locshare', 'journey')
+ * - High-accuracy watchPosition stream with adaptive battery profile
  * - Permissions handling (prompt, granted, denied)
- * - Accuracy verification, speed, heading, staleness detection
- * - Offline / online state detection
- * - Clean teardown and resource release
+ * - Accuracy verification, speed, heading, staleness watchdog
+ * - Native bridge abstraction (window.NativeLocationBridge for Capacitor/Cordova/Android background tracking)
+ * - Geometric utility methods (Haversine distance, cross-track point-to-segment distance)
+ * - Clean teardown and hardware resource release
  */
 
 (function (window) {
@@ -21,6 +24,9 @@
       this.lastTimestamp = null;
       this.staleTimer = null;
 
+      // Multi-Consumer Reference Counting
+      this.consumers = new Map(); // consumerId => { options, callback }
+
       // Observable States
       this.permissionState = 'unknown'; // 'unknown' | 'prompt' | 'granted' | 'denied'
       this.gpsState = 'idle'; // 'idle' | 'initializing' | 'active' | 'low-accuracy' | 'unavailable' | 'stale'
@@ -33,6 +39,7 @@
 
       this._initNetworkMonitoring();
       this._checkInitialPermissions();
+      this._bindNativeBridge();
     }
 
     _initNetworkMonitoring() {
@@ -63,9 +70,92 @@
     }
 
     /**
-     * Start continuous high-precision GPS tracking
+     * Native Background Geolocation Bridge Interface
+     * Supports Capacitor Background Geolocation or custom Android/iOS WebView bridge
+     */
+    _bindNativeBridge() {
+      if (window.NativeLocationBridge && typeof window.NativeLocationBridge.onLocationUpdate === 'function') {
+        window.NativeLocationBridge.onLocationUpdate((nativePos) => {
+          this._handlePositionSuccess({
+            coords: {
+              latitude: nativePos.latitude,
+              longitude: nativePos.longitude,
+              accuracy: nativePos.accuracy,
+              altitude: nativePos.altitude,
+              speed: nativePos.speed,
+              heading: nativePos.heading
+            },
+            timestamp: nativePos.timestamp || Date.now()
+          });
+        });
+      }
+    }
+
+    /**
+     * Reference-Counted Consumer Subscription
+     * When any feature (SOS, Journey, Location Sharing) subscribes, GPS hardware watcher activates.
+     * When all features unsubscribe, hardware watcher turns off cleanly to save battery.
+     *
+     * @param {string} consumerId - e.g. 'sos', 'locshare-setup', 'locshare-active', 'journey'
+     * @param {Function} [onLocationCallback]
+     * @param {Object} [options] - Consumer specific requirements
+     */
+    subscribe(consumerId, onLocationCallback = null, options = {}) {
+      if (!consumerId) consumerId = `consumer_${Date.now()}`;
+      
+      this.consumers.set(consumerId, {
+        callback: onLocationCallback,
+        options: options
+      });
+
+      console.log(`[LocationService] Subscribed: '${consumerId}' (Active consumers: ${this.consumers.size})`);
+
+      // Ensure hardware watcher is active
+      if (this.watchId === null) {
+        this._startHardwareWatcher();
+      }
+
+      // If last position exists, immediately emit to subscriber
+      if (this.lastPosition && typeof onLocationCallback === 'function') {
+        try {
+          onLocationCallback(this.lastPosition);
+        } catch (e) {
+          console.error(`[LocationService] Error in consumer callback '${consumerId}':`, e);
+        }
+      }
+
+      // Return unsubscription function
+      return () => this.unsubscribe(consumerId);
+    }
+
+    /**
+     * Unsubscribe a consumer. If zero consumers remain, releases GPS hardware.
+     */
+    unsubscribe(consumerId) {
+      if (!this.consumers.has(consumerId)) return;
+      this.consumers.delete(consumerId);
+      console.log(`[LocationService] Unsubscribed: '${consumerId}' (Active consumers: ${this.consumers.size})`);
+
+      if (this.consumers.size === 0) {
+        this._stopHardwareWatcher();
+      }
+    }
+
+    /**
+     * Backward-compatible manual start
      */
     startWatching() {
+      return this.subscribe('default');
+    }
+
+    /**
+     * Backward-compatible manual stop
+     */
+    stopWatching() {
+      this.unsubscribe('default');
+    }
+
+    _startHardwareWatcher() {
       if (!('geolocation' in navigator)) {
         this.gpsState = 'unavailable';
         this._notifyError(new Error('Geolocation is not supported on this device.'));
@@ -73,36 +163,40 @@
         return false;
       }
 
-      if (this.watchId !== null) {
-        // Already watching
-        return true;
-      }
+      if (this.watchId !== null) return true;
 
       this.gpsState = 'initializing';
       this._notifyStateChange();
 
+      // Check if any consumer needs emergency high accuracy
+      let highAccuracy = this.config.gps?.enableHighAccuracy ?? true;
+      let timeout = this.config.gps?.timeoutMs ?? 12000;
+      let maximumAge = this.config.gps?.maximumAgeMs ?? 0;
+
       const options = {
-        enableHighAccuracy: this.config.gps?.enableHighAccuracy ?? true,
-        timeout: this.config.gps?.timeoutMs ?? 12000,
-        maximumAge: this.config.gps?.maximumAgeMs ?? 0
+        enableHighAccuracy: highAccuracy,
+        timeout: timeout,
+        maximumAge: maximumAge
       };
 
-      // Primary continuous watcher
-      this.watchId = navigator.geolocation.watchPosition(
-        (pos) => this._handlePositionSuccess(pos),
-        (err) => this._handlePositionError(err),
-        options
-      );
+      try {
+        this.watchId = navigator.geolocation.watchPosition(
+          (pos) => this._handlePositionSuccess(pos),
+          (err) => this._handlePositionError(err),
+          options
+        );
+      } catch (err) {
+        console.error('[LocationService] watchPosition exception:', err);
+        this.gpsState = 'unavailable';
+        this._notifyStateChange();
+        return false;
+      }
 
-      // Start staleness watchdog
       this._resetStaleWatchdog();
       return true;
     }
 
-    /**
-     * Stop continuous GPS tracking and release hardware watcher
-     */
-    stopWatching() {
+    _stopHardwareWatcher() {
       if (this.watchId !== null) {
         navigator.geolocation.clearWatch(this.watchId);
         this.watchId = null;
@@ -160,7 +254,20 @@
         this.gpsState = 'active';
       }
 
+      // Notify global listeners
       this._notifyLocation(formatted);
+
+      // Notify consumer callbacks
+      this.consumers.forEach((sub, id) => {
+        if (typeof sub.callback === 'function') {
+          try {
+            sub.callback(formatted);
+          } catch (e) {
+            console.error(`[LocationService] Consumer callback error '${id}':`, e);
+          }
+        }
+      });
+
       this._notifyStateChange();
       this._resetStaleWatchdog();
     }
@@ -175,7 +282,6 @@
           this.gpsState = 'unavailable';
           break;
         case error.TIMEOUT:
-          // Keep current state or flag if delayed
           if (!this.lastPosition) {
             this.gpsState = 'unavailable';
           }
@@ -246,6 +352,7 @@
         gpsState: this.gpsState,
         networkState: this.networkState,
         isStale: this.gpsState === 'stale',
+        activeConsumersCount: this.consumers.size,
         lastUpdated: this.lastTimestamp,
         staleSeconds: this.lastTimestamp ? Math.floor((Date.now() - this.lastTimestamp) / 1000) : null
       };
@@ -280,6 +387,85 @@
           console.error('[SafetyLocationService] error callback error:', e);
         }
       });
+    }
+
+    /* =========================================================================
+       GEOMETRY UTILITIES (Provider-Independent Haversine & Cross-Track Distance)
+       ========================================================================= */
+    
+    /**
+     * Calculate Great-Circle distance between two points in meters (Haversine formula)
+     */
+    static calculateDistanceMeters(lat1, lon1, lat2, lon2) {
+      const R = 6371000; // Earth radius in meters
+      const toRad = Math.PI / 180;
+      const dLat = (lat2 - lat1) * toRad;
+      const dLon = (lon2 - lon1) * toRad;
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    /**
+     * Calculate minimum perpendicular distance from a point to a route line string
+     * @param {Array<number>} point - [lng, lat]
+     * @param {Array<Array<number>>} polyline - [[lng1, lat1], [lng2, lat2], ...]
+     * @returns {number} Minimum distance in meters
+     */
+    static distanceToPolylineMeters(point, polyline) {
+      if (!Array.isArray(polyline) || polyline.length < 2) return Infinity;
+
+      let minDistance = Infinity;
+      const pLng = point[0];
+      const pLat = point[1];
+
+      for (let i = 0; i < polyline.length - 1; i++) {
+        const aLng = polyline[i][0];
+        const aLat = polyline[i][1];
+        const bLng = polyline[i + 1][0];
+        const bLat = polyline[i + 1][1];
+
+        const dist = SafetyLocationService._distanceToSegmentMeters(pLat, pLng, aLat, aLng, bLat, bLng);
+        if (dist < minDistance) {
+          minDistance = dist;
+        }
+      }
+
+      return minDistance;
+    }
+
+    static _distanceToSegmentMeters(pLat, pLng, aLat, aLng, bLat, bLng) {
+      // Projected coordinates approximation in planar meters around average latitude
+      const avgLat = ((aLat + bLat) / 2) * (Math.PI / 180);
+      const mPerDegLat = 111132.92;
+      const mPerDegLng = 111412.84 * Math.cos(avgLat);
+
+      const px = pLng * mPerDegLng;
+      const py = pLat * mPerDegLat;
+      const ax = aLng * mPerDegLng;
+      const ay = aLat * mPerDegLat;
+      const bx = bLng * mPerDegLng;
+      const by = bLat * mPerDegLat;
+
+      const dx = bx - ax;
+      const dy = by - ay;
+      const lenSq = dx * dx + dy * dy;
+
+      if (lenSq === 0) {
+        return Math.hypot(px - ax, py - ay);
+      }
+
+      // Projection factor t
+      let t = ((px - ax) * dx + (py - ay) * dy) / lenSq;
+      t = Math.max(0, Math.min(1, t));
+
+      const projX = ax + t * dx;
+      const projY = ay + t * dy;
+
+      return Math.hypot(px - projX, py - projY);
     }
   }
 

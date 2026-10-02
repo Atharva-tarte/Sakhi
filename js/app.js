@@ -500,11 +500,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Journey State
   let currentDestination = "Sunrise apartments";
+  let currentDestinationCoords = [73.8824, 18.5362]; // Default Sunrise apartments
   let currentEstimatedTime = "32 min";
   let currentEtaTime = "18 min";
   let currentTrustedContact = "Mother";
 
   function updateJourneyUI(selectedPlace = null) {
+    if (selectedPlace && selectedPlace.coordinates) {
+      currentDestinationCoords = selectedPlace.coordinates;
+    }
     if (journeyDestVal) journeyDestVal.textContent = currentDestination;
     if (setupEstimatedDuration) setupEstimatedDuration.textContent = currentEstimatedTime;
     if (setupTrustedContactName) setupTrustedContactName.textContent = currentTrustedContact;
@@ -673,7 +677,7 @@ document.addEventListener('DOMContentLoaded', () => {
       updateJourneyUI();
 
       if (window.safetyLiveSync) {
-        window.safetyLiveSync.startJourney(currentDestination, currentTrustedContact);
+        window.safetyLiveSync.startJourney(currentDestination, currentTrustedContact, currentDestinationCoords);
       }
 
       showToast(`🚀 Journey started to ${currentDestination} • Sharing with ${currentTrustedContact}`);

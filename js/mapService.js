@@ -5,7 +5,7 @@
  * Provider-independent map engine rendering OpenStreetMap-compatible dark raster/vector tiles.
  * Shared across:
  * - SOS / Emergency Mode
- * - Location Sharing Active Screen
+ * - Location Sharing Setup & Active Screens
  * - Journey Mode Screen
  * - Emergency Contact Live Viewer (live.html)
  *
@@ -33,7 +33,7 @@
       this.mode = options.mode || 'sos';
       this.config = window.SAFETY_MAP_CONFIG || {};
       this.interactive = options.interactive !== undefined ? options.interactive : true;
-      this.currentCenter = options.initialCenter || this.config.defaultCenter || [77.5946, 12.9716];
+      this.currentCenter = options.initialCenter || this.config.defaultCenter || [73.8567, 18.5204];
       this.currentZoom = options.initialZoom || this.config.defaultZoom || 15;
 
       this.map = null;
@@ -167,7 +167,7 @@
       }
 
       // Journey route source & layer
-      if (this.mode === 'journey' && !this.map.getSource('journey-route-source')) {
+      if (!this.map.getSource('journey-route-source')) {
         this.map.addSource('journey-route-source', {
           type: 'geojson',
           data: {
@@ -308,7 +308,7 @@
     }
 
     /**
-     * Add or update auxiliary contact marker (e.g. Mother, Father)
+     * Add or update auxiliary contact marker (e.g. Mother, Father, Destination)
      */
     setContactMarker(id, name, lngLat, color = '#2DD4BF') {
       if (!this.map || typeof maplibregl === 'undefined') return;
@@ -336,11 +336,19 @@
       this.contactMarkers.set(id, marker);
     }
 
+    removeContactMarker(id) {
+      if (this.contactMarkers.has(id)) {
+        this.contactMarkers.get(id).remove();
+        this.contactMarkers.delete(id);
+      }
+    }
+
     /**
      * Set route line coordinates for Journey Mode
      * @param {Array<Array<number>>} coordinates - [[lng, lat], ...]
+     * @param {boolean} [fitBounds=true]
      */
-    setRouteCoordinates(coordinates) {
+    setRouteCoordinates(coordinates, fitBounds = true) {
       if (!this.map || !this.isLoaded) return;
       const source = this.map.getSource('journey-route-source');
       if (source && Array.isArray(coordinates)) {
@@ -358,7 +366,7 @@
         });
 
         // Fit bounds to whole route if multiple points exist
-        if (coordinates.length > 1) {
+        if (fitBounds && coordinates.length > 1) {
           const bounds = new maplibregl.LngLatBounds();
           coordinates.forEach(pt => bounds.extend(pt));
           this.map.fitBounds(bounds, { padding: 45, maxZoom: 16 });
@@ -366,8 +374,19 @@
       }
     }
 
+    clearRouteCoordinates() {
+      if (!this.map || !this.isLoaded) return;
+      const source = this.map.getSource('journey-route-source');
+      if (source) {
+        source.setData({
+          type: 'FeatureCollection',
+          features: []
+        });
+      }
+    }
+
     /**
-     * Update UI State Overlay (Loading, Permission Denied, Stale, Offline)
+     * Update UI State Overlay (Loading, Permission Denied, Stale, Offline, Off-Route)
      */
     showState(state, customMessage) {
       if (!this.stateOverlay) return;
@@ -399,6 +418,10 @@
         case 'offline':
           icon.textContent = '🌐';
           msg.textContent = customMessage || 'Device offline. Reconnecting...';
+          break;
+        case 'off-route':
+          icon.textContent = '⚠️';
+          msg.textContent = customMessage || 'Off scheduled route! Alerting contact.';
           break;
         case 'ended':
           icon.textContent = '✓';

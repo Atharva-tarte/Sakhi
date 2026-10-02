@@ -32,7 +32,7 @@
     custom: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>`
   };
 
-  // 1. Saved Places (The 4 core places from design)
+  // 1. Saved Places (The 4 core places from design) with Pune coordinates [lng, lat]
   const SAVED_PLACES = [
     {
       id: 'saved_sunrise',
@@ -42,6 +42,7 @@
       category: 'residential',
       time: '32 min',
       eta: '18 min',
+      coordinates: [73.8824, 18.5362], // Kalyani Nagar/Viman Nagar area
       isSaved: true
     },
     {
@@ -52,6 +53,7 @@
       category: 'home',
       time: '24 min',
       eta: '14 min',
+      coordinates: [73.8291, 18.5089], // Kothrud/Hill area
       isSaved: true
     },
     {
@@ -62,6 +64,7 @@
       category: 'library',
       time: '15 min',
       eta: '9 min',
+      coordinates: [73.8340, 18.5410], // SPPU / University Road
       isSaved: true
     },
     {
@@ -72,6 +75,7 @@
       category: 'metro',
       time: '18 min',
       eta: '11 min',
+      coordinates: [73.8560, 18.5300], // Civil Court Interchange
       isSaved: true
     }
   ];
@@ -86,6 +90,7 @@
       category: 'mall',
       time: '38 min',
       eta: '22 min',
+      coordinates: [73.9168, 18.5621],
       isRecent: true
     },
     {
@@ -96,6 +101,7 @@
       category: 'college',
       time: '19 min',
       eta: '12 min',
+      coordinates: [73.8322, 18.5284],
       isRecent: true
     },
     {
@@ -106,6 +112,7 @@
       category: 'hospital',
       time: '20 min',
       eta: '12 min',
+      coordinates: [73.8763, 18.5312],
       isRecent: true
     }
   ];
@@ -121,7 +128,8 @@
       distance: '2.8 km',
       category: 'police',
       time: '12 min',
-      eta: '8 min'
+      eta: '8 min',
+      coordinates: [73.8512, 18.5305]
     },
     {
       id: 'place_deccan',
@@ -130,7 +138,8 @@
       distance: '3.2 km',
       category: 'park',
       time: '14 min',
-      eta: '9 min'
+      eta: '9 min',
+      coordinates: [73.8398, 18.5165]
     },
     {
       id: 'place_amanora',
@@ -139,7 +148,8 @@
       distance: '14.2 km',
       category: 'mall',
       time: '45 min',
-      eta: '28 min'
+      eta: '28 min',
+      coordinates: [73.9317, 18.5083]
     },
     {
       id: 'place_railway',
@@ -148,7 +158,8 @@
       distance: '6.0 km',
       category: 'station',
       time: '22 min',
-      eta: '13 min'
+      eta: '13 min',
+      coordinates: [73.8744, 18.5289]
     },
     {
       id: 'place_fc_college',
@@ -157,7 +168,8 @@
       distance: '3.0 km',
       category: 'college',
       time: '13 min',
-      eta: '8 min'
+      eta: '8 min',
+      coordinates: [73.8427, 18.5236]
     },
     {
       id: 'place_koregaon_park',
@@ -166,7 +178,8 @@
       distance: '7.5 km',
       category: 'restaurant',
       time: '26 min',
-      eta: '16 min'
+      eta: '16 min',
+      coordinates: [73.8943, 18.5381]
     },
     {
       id: 'place_kothrud',
@@ -175,7 +188,8 @@
       distance: '5.8 km',
       category: 'station',
       time: '22 min',
-      eta: '14 min'
+      eta: '14 min',
+      coordinates: [73.8122, 18.5042]
     },
     {
       id: 'place_jehangir',
@@ -184,7 +198,8 @@
       distance: '5.9 km',
       category: 'hospital',
       time: '21 min',
-      eta: '13 min'
+      eta: '13 min',
+      coordinates: [73.8748, 18.5301]
     },
     {
       id: 'place_sarasbaug',
@@ -193,7 +208,8 @@
       distance: '4.4 km',
       category: 'park',
       time: '17 min',
-      eta: '10 min'
+      eta: '10 min',
+      coordinates: [73.8540, 18.5015]
     },
     {
       id: 'place_social',
@@ -202,7 +218,8 @@
       distance: '3.1 km',
       category: 'restaurant',
       time: '14 min',
-      eta: '9 min'
+      eta: '9 min',
+      coordinates: [73.8435, 18.5222]
     }
   ];
 
@@ -464,6 +481,7 @@
                 data-time="${escapeHTML(place.time)}" 
                 data-eta="${escapeHTML(place.eta)}"
                 data-category="${escapeHTML(category)}"
+                data-coords="${place.coordinates ? JSON.stringify(place.coordinates) : ''}"
                 aria-label="${escapeHTML(place.name)}, ${escapeHTML(place.address)}"
                 role="option"
                 aria-selected="${isSelected ? 'true' : 'false'}">
@@ -483,6 +501,12 @@
       // 1. Regular Place Items
       this.listContainer.querySelectorAll('.dest-option-item:not(.dest-custom-option)').forEach(item => {
         item.addEventListener('click', () => {
+          let coords = null;
+          try {
+            const raw = item.getAttribute('data-coords');
+            if (raw) coords = JSON.parse(raw);
+          } catch (e) {}
+
           const place = {
             id: item.getAttribute('data-place-id'),
             name: item.getAttribute('data-dest'),
@@ -490,7 +514,8 @@
             distance: item.getAttribute('data-distance'),
             time: item.getAttribute('data-time'),
             eta: item.getAttribute('data-eta'),
-            category: item.getAttribute('data-category')
+            category: item.getAttribute('data-category'),
+            coordinates: coords
           };
           this.selectPlace(place);
         });
@@ -525,6 +550,7 @@
       if (!customText || !customText.trim()) return;
       const cleanName = customText.trim();
 
+      // For custom typed place, calculate an offset relative to default center
       const customPlace = {
         id: `custom_${Date.now()}`,
         name: cleanName,
@@ -532,7 +558,8 @@
         distance: '7.5 km',
         time: '25 min',
         eta: '15 min',
-        category: 'custom'
+        category: 'custom',
+        coordinates: [73.8567 + 0.025, 18.5204 + 0.018]
       };
 
       this.selectPlace(customPlace);
