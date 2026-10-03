@@ -1023,20 +1023,36 @@ document.addEventListener('DOMContentLoaded', () => {
     renderSetupContactCards();
   }
 
-  function renderActiveLocationSharing() {
-    // 1. Render chips
+  function renderActiveLocationSharing(deliveryResults = []) {
+    // 1. Render chips with WhatsApp delivery status badges
     if (activeSharedChipsContainer) {
       activeSharedChipsContainer.innerHTML = '';
       locShareContacts.forEach(contact => {
         if (selectedLocShareContacts.has(contact.id)) {
           const chip = document.createElement('span');
           chip.className = 'shared-chip';
+          chip.setAttribute('data-contact-name', contact.name);
+
+          // Find if there is delivery result
+          const deliv = deliveryResults.find(d => 
+            (d.contact_name && d.contact_name.toLowerCase() === contact.name.toLowerCase()) ||
+            (d.contact_id && d.contact_id.toLowerCase().includes(contact.id.toLowerCase()))
+          );
+
+          let badgeHtml = '';
+          if (deliv) {
+            const isSent = (deliv.status === 'sent' || deliv.status === 'SENT' || deliv.status === 'delivered');
+            chip.classList.add(isSent ? 'status-sent' : 'status-failed');
+            badgeHtml = `<span class="shared-chip-badge">${isSent ? 'WA Sent' : 'Failed'}</span>`;
+          }
+
           chip.innerHTML = `
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
               <circle cx="12" cy="7" r="4"></circle>
             </svg>
             <span>${contact.name}</span>
+            ${badgeHtml}
           `;
           activeSharedChipsContainer.appendChild(chip);
         }
@@ -1063,6 +1079,12 @@ document.addEventListener('DOMContentLoaded', () => {
       locShareDurationText.textContent = `Sharing for ${locSharingElapsedMinutes} min`;
     }
   }
+
+  // Global callback for live delivery status updates from backend
+  window.updateSharedChipsDeliveryStatus = function (deliveryResults) {
+    if (!activeSharedChipsContainer || !Array.isArray(deliveryResults)) return;
+    renderActiveLocationSharing(deliveryResults);
+  };
 
   // Contact list click listeners
   if (locShareContactsList) {

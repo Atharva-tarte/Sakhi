@@ -195,6 +195,14 @@ try {
     }
 
     // Live Location Ingestion & Sharing
+    if ($method === 'POST' && $path === '/location/share/start') {
+        (new LocationSharingController())->start($user, $body);
+        exit;
+    }
+    if ($method === 'POST' && $path === '/location/share/stop') {
+        (new LocationSharingController())->stop($user, $body);
+        exit;
+    }
     if ($method === 'POST' && $path === '/location/update') {
         (new LocationSharingController())->ingestLocation($user, $body);
         exit;

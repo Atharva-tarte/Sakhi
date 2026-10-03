@@ -6,10 +6,18 @@
  */
 
 window.SafetyApi = (function () {
-  // Determine base API url dynamically
-  const isDirectApi = window.location.pathname.includes('/api');
-  const basePath = window.location.pathname.substring(0, window.location.pathname.lastIndexOf('/'));
-  const BASE_URL = '/api';
+  // Determine base API url dynamically for root or subfolder deployments (e.g., http://localhost/Gavali App/)
+  const currentPath = window.location.pathname;
+  let computedBase = '/api';
+  if (currentPath.includes('/Gavali App')) {
+    computedBase = '/Gavali%20App/api';
+  } else {
+    const segments = currentPath.split('/').filter(Boolean);
+    if (segments.length > 0 && segments[0] !== 'api' && !segments[0].includes('.')) {
+      computedBase = `/${encodeURIComponent(decodeURIComponent(segments[0]))}/api`;
+    }
+  }
+  const BASE_URL = computedBase;
 
   const DEFAULT_TOKEN = 'token_atharva_safety_session_2026';
 
@@ -108,6 +116,24 @@ window.SafetyApi = (function () {
       });
     },
     getLiveByToken: (token) => request(`/location/live?token=${encodeURIComponent(token)}`, { method: 'GET' }),
+    startLocationSharing: (contacts, initialLocation = null) => {
+      return request('/location/share/start', {
+        method: 'POST',
+        body: JSON.stringify({
+          contacts,
+          initial_location: initialLocation
+        })
+      });
+    },
+    stopLocationSharing: (sessionId, authSecret) => {
+      return request('/location/share/stop', {
+        method: 'POST',
+        body: JSON.stringify({
+          session_id: sessionId,
+          auth_secret: authSecret
+        })
+      });
+    },
     createShareToken: (contactName, contactId = null, channel = 'WHATSAPP') => {
       return request('/location/share/token', {
         method: 'POST',

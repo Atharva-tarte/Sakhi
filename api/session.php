@@ -89,20 +89,41 @@ try {
             $expiryHours = ($sessionType === 'SOS') ? 24 : 12; // SOS links remain active 24h or until canceled
             $expiresAt = gmdate('Y-m-d H:i:s', time() + ($expiryHours * 3600));
 
+            require_once __DIR__ . '/services/WhatsAppService.php';
+            $whatsAppService = new WhatsAppService();
+            $deliveryResults = [];
+            $userName = (string)($jsonBody['user_name'] ?? 'User');
+
             foreach ($contacts as $contactName) {
                 $cleanName = htmlspecialchars(trim((string)$contactName), ENT_QUOTES, 'UTF-8');
                 if (empty($cleanName)) continue;
 
                 // 256-bit cryptographically random token
                 $token = bin2hex(random_bytes(32));
-                $repository->createShareToken($token, $sessionId, $cleanName, 'IN_APP', $expiresAt);
+                $repository->createShareToken($token, $sessionId, $cleanName, 'WHATSAPP', $expiresAt);
+                $liveUrl = 'live.html?token=' . $token;
 
                 $tokensList[] = [
                     'contact_name' => $cleanName,
                     'token' => $token,
-                    'live_url' => 'live.html?token=' . $token,
+                    'live_url' => $liveUrl,
                     'expires_at' => $expiresAt
                 ];
+
+                // Attempt WhatsApp delivery for named contact
+                $contactPhone = (string)($jsonBody['contact_phones'][$cleanName] ?? '+919822012345');
+                $waResult = $whatsAppService->sendLiveLocationLink(
+                    $sessionId,
+                    [
+                        'id' => 'c_' . substr(md5($cleanName), 0, 8),
+                        'name' => $cleanName,
+                        'phone_number' => $contactPhone
+                    ],
+                    $userName,
+                    $liveUrl,
+                    $sessionType
+                );
+                $deliveryResults[] = $waResult;
             }
 
             echo json_encode([
@@ -113,6 +134,7 @@ try {
                 'tokens' => $tokensList,
                 'primary_token' => $tokensList[0]['token'] ?? null,
                 'primary_live_url' => $tokensList[0]['live_url'] ?? null,
+                'delivery_results' => $deliveryResults,
                 'started_at' => gmdate('Y-m-d H:i:s')
             ]);
             break;

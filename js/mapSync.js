@@ -335,8 +335,14 @@
               sessionId: data.session_id,
               authSecret: data.auth_secret,
               primaryToken: data.primary_token,
-              liveUrl: data.primary_live_url
+              liveUrl: data.primary_live_url,
+              deliveryResults: data.delivery_results || []
             };
+
+            // Update UI chips with WhatsApp delivery feedback
+            if (typeof window.updateSharedChipsDeliveryStatus === 'function') {
+              window.updateSharedChipsDeliveryStatus(data.delivery_results || []);
+            }
           }
         }
       } catch (err) {

@@ -34,7 +34,12 @@ class Environment
             'RATE_LIMIT_MAX_REQUESTS' => '120',
             'TELEPHONY_PROVIDER' => 'mock',
             'SMS_PROVIDER' => 'mock',
-            'WHATSAPP_PROVIDER' => 'mock',
+            'WHATSAPP_PROVIDER' => 'mock', // 'mock', 'cloud_api', 'meta_graph'
+            'WHATSAPP_PHONE_NUMBER_ID' => '',
+            'WHATSAPP_ACCESS_TOKEN' => '',
+            'WHATSAPP_TEMPLATE_NAME' => 'location_share_alert',
+            'WHATSAPP_TEMPLATE_LANG' => 'en_US',
+            'WHATSAPP_TEST_MODE' => 'true',
             'MAP_STYLE_URL' => 'https://tiles.openfreemap.org/styles/dark',
             'MAP_TILE_URL' => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             'MAP_ATTRIBUTION' => '&copy; OpenStreetMap contributors',

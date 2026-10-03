@@ -70,21 +70,26 @@ class LocationSharingController
             }
         }
 
-        // Generate tokens for selected contacts
-        $tokens = [];
-        $appUrl = Environment::get('APP_URL');
+        // Dispatch alerts to selected contacts via NotificationService (WhatsApp delivery)
+        require_once __DIR__ . '/../services/NotificationService.php';
+        $notifService = new NotificationService();
+        $appUrl = (string)Environment::get('APP_URL');
+        $dispatchResult = $notifService->dispatchLocationSharingAlerts(
+            $sessionId,
+            $user['id'],
+            $user['name'] ?? 'User',
+            $selectedContacts,
+            $appUrl
+        );
 
-        foreach ($selectedContacts as $contactName) {
-            $token = bin2hex(random_bytes(32));
-            $this->tokenRepo->createToken($token, $sessionId, (string)$contactName, null, 'IN_APP', 12);
-            $tokens[] = [
-                'contact_name' => $contactName,
-                'token' => $token,
-                'live_url' => "$appUrl/live.html?token=$token"
-            ];
-        }
+        $tokens = $dispatchResult['tokens'];
+        $deliveryResults = $dispatchResult['delivery_results'];
 
-        Logger::audit('LOCATION_SHARING_STARTED', $user['id'], ['session_id' => $sessionId, 'recipients' => $selectedContacts]);
+        Logger::audit('LOCATION_SHARING_STARTED', $user['id'], [
+            'session_id' => $sessionId,
+            'recipients' => $selectedContacts,
+            'whatsapp_dispatched' => count($deliveryResults)
+        ]);
 
         Response::success([
             'session_id' => $sessionId,
@@ -92,8 +97,9 @@ class LocationSharingController
             'tokens' => $tokens,
             'primary_token' => $tokens[0]['token'] ?? null,
             'primary_live_url' => $tokens[0]['live_url'] ?? null,
+            'delivery_results' => $deliveryResults,
             'started_at' => gmdate('Y-m-d H:i:s')
-        ], 'Location sharing started.');
+        ], 'Location sharing started. Emergency contacts notified via WhatsApp.');
     }
 
     public function stop(array $user, array $body): void

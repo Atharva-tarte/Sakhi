@@ -3,40 +3,91 @@
  * WhatsApp Delivery Service
  * AI-Based Women Safety & Security Alert System
  * 
- * Delivers secure live-location URL through WhatsApp.
- * Does NOT send messages for every GPS update.
+ * Central coordinator for WhatsApp delivery to emergency contacts.
+ * Pluggable provider architecture supporting WhatsAppCloudProvider or Mock.
+ * Records every message attempt in SQLite alert_deliveries.
+ * Does NOT send messages for continuous GPS updates (URL vehicle only).
  */
 
 declare(strict_types=1);
 
 require_once __DIR__ . '/../repositories/AlertDeliveryRepository.php';
+require_once __DIR__ . '/WhatsAppProviderInterface.php';
+require_once __DIR__ . '/WhatsAppCloudProvider.php';
+require_once __DIR__ . '/../config/whatsapp.php';
 
 class WhatsAppService
 {
     private AlertDeliveryRepository $alertRepo;
+    private WhatsAppProviderInterface $provider;
 
-    public function __construct(?AlertDeliveryRepository $alertRepo = null)
-    {
+    public function __construct(
+        ?AlertDeliveryRepository $alertRepo = null,
+        ?WhatsAppProviderInterface $provider = null
+    ) {
         $this->alertRepo = $alertRepo ?? new AlertDeliveryRepository();
+        $this->provider = $provider ?? new WhatsAppCloudProvider();
     }
 
-    public function sendLiveLocationLink(string $sessionId, array $contact, string $userName, string $liveUrl): array
-    {
-        $contactId = $contact['id'];
-        $phone = $contact['phone_number'];
+    /**
+     * Dispatches secure live location link via WhatsApp to an emergency contact.
+     * 
+     * @param string $sessionId Emergency or Location Share session ID
+     * @param array $contact Contact data array [id, name, phone_number, ...]
+     * @param string $userName User name initiating the share
+     * @param string $liveUrl Cryptographically secure live tracking link
+     * @param string $sessionType 'LOCATION_SHARE' or 'SOS'
+     */
+    public function sendLiveLocationLink(
+        string $sessionId,
+        array $contact,
+        string $userName,
+        string $liveUrl,
+        string $sessionType = 'LOCATION_SHARE'
+    ): array {
+        $contactId = (string)($contact['id'] ?? 'contact_temp');
+        $contactName = (string)($contact['name'] ?? 'Emergency Contact');
+        $phone = (string)($contact['phone_number'] ?? '');
 
-        $body = "🚨 *URGENT SAFETY ALERT*\n\n$userName has activated SOS Emergency Mode and shared their real-time location with you.\n\n📍 *View Live Map:* $liveUrl\n\n_This link is active only while the emergency session is in progress._";
+        // Delegate to configured WhatsApp Provider
+        $result = $this->provider->sendLocationShareMessage(
+            $phone,
+            $contactName,
+            $userName,
+            $liveUrl,
+            $sessionType
+        );
 
-        $providerMsgId = 'wa_mock_' . bin2hex(random_bytes(8));
-        $this->alertRepo->recordDelivery($sessionId, $contactId, 'whatsapp', 'delivered', $body, $providerMsgId);
+        $status = $result['success'] ? 'sent' : 'failed';
+        $providerMsgId = $result['provider_message_id'] ?? null;
+        $body = $result['message_body'] ?? "Live location: $liveUrl";
+
+        // Persist delivery audit log in database
+        try {
+            $this->alertRepo->recordDelivery(
+                $sessionId,
+                $contactId,
+                'whatsapp',
+                $status,
+                $body,
+                $providerMsgId
+            );
+        } catch (Throwable $e) {
+            // Non-blocking log warning if foreign key or table mismatch
+            error_log('[WhatsAppService] Alert record delivery notice: ' . $e->getMessage());
+        }
 
         return [
-            'success' => true,
+            'success' => $result['success'],
             'channel' => 'whatsapp',
-            'contact_name' => $contact['name'],
+            'contact_id' => $contactId,
+            'contact_name' => $contactName,
             'phone' => $phone,
-            'live_url' => $liveUrl,
-            'status' => 'delivered'
+            'status' => $result['status'],
+            'provider_message_id' => $providerMsgId,
+            'error' => $result['error'] ?? null,
+            'details' => $result['details'] ?? null,
+            'live_url' => $liveUrl
         ];
     }
 }
