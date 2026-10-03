@@ -1116,19 +1116,10 @@
               <div class="details-channel-group">
                 <div class="details-channel-title-row">
                   <div class="channel-badge teal">📞 Calls</div>
-                  <span class="channel-sub">2 of 4 contacts selected</span>
+                  <span class="channel-sub" id="subCallsCount">0 contacts selected</span>
                 </div>
                 <div class="details-contact-pill-list">
-                  <div class="details-contact-chip">
-                    <span class="check-mark teal">✓</span>
-                    <span class="contact-name">Mother</span>
-                    <span class="contact-phone">+91 98220 12345</span>
-                  </div>
-                  <div class="details-contact-chip">
-                    <span class="check-mark teal">✓</span>
-                    <span class="contact-name">Father</span>
-                    <span class="contact-phone">+91 98220 54321</span>
-                  </div>
+                  <!-- Dynamically rendered in syncAppContactsState() -->
                 </div>
               </div>
 
@@ -1136,24 +1127,10 @@
               <div class="details-channel-group">
                 <div class="details-channel-title-row">
                   <div class="channel-badge blue">💬 SMS</div>
-                  <span class="channel-sub">3 of 4 contacts selected</span>
+                  <span class="channel-sub" id="subSmsCount">0 contacts selected</span>
                 </div>
                 <div class="details-contact-pill-list">
-                  <div class="details-contact-chip">
-                    <span class="check-mark blue">✓</span>
-                    <span class="contact-name">Mother</span>
-                    <span class="contact-phone">+91 98220 12345</span>
-                  </div>
-                  <div class="details-contact-chip">
-                    <span class="check-mark blue">✓</span>
-                    <span class="contact-name">Father</span>
-                    <span class="contact-phone">+91 98220 54321</span>
-                  </div>
-                  <div class="details-contact-chip">
-                    <span class="check-mark blue">✓</span>
-                    <span class="contact-name">Friend (Priya)</span>
-                    <span class="contact-phone">+91 98220 67890</span>
-                  </div>
+                  <!-- Dynamically rendered in syncAppContactsState() -->
                 </div>
               </div>
 
@@ -1161,19 +1138,10 @@
               <div class="details-channel-group">
                 <div class="details-channel-title-row">
                   <div class="channel-badge amber">🔔 Notifications</div>
-                  <span class="channel-sub">2 of 4 contacts selected</span>
+                  <span class="channel-sub" id="subAppCount">0 contacts selected</span>
                 </div>
                 <div class="details-contact-pill-list">
-                  <div class="details-contact-chip">
-                    <span class="check-mark amber">✓</span>
-                    <span class="contact-name">Mother</span>
-                    <span class="contact-device">Push Delivered</span>
-                  </div>
-                  <div class="details-contact-chip">
-                    <span class="check-mark amber">✓</span>
-                    <span class="contact-name">Father</span>
-                    <span class="contact-device">Push Delivered</span>
-                  </div>
+                  <!-- Dynamically rendered in syncAppContactsState() -->
                 </div>
               </div>
 
@@ -1199,42 +1167,8 @@
               <button class="sheet-close-btn" id="btnCloseCallDrawer">&times;</button>
             </div>
 
-            <div class="quick-call-list">
-              <button class="quick-call-option teal-outline" data-call="Mother">
-                <div class="call-avatar">M</div>
-                <div class="call-meta">
-                  <strong>Mother (Primary)</strong>
-                  <span>+91 98220 12345</span>
-                </div>
-                <span class="call-action-label">Call Now 📞</span>
-              </button>
-
-              <button class="quick-call-option teal-outline" data-call="Father">
-                <div class="call-avatar">D</div>
-                <div class="call-meta">
-                  <strong>Father</strong>
-                  <span>+91 98220 54321</span>
-                </div>
-                <span class="call-action-label">Call Now 📞</span>
-              </button>
-
-              <button class="quick-call-option red-outline" data-call="Police Control Room (112)">
-                <div class="call-avatar red">🚨</div>
-                <div class="call-meta">
-                  <strong>Emergency Control Room</strong>
-                  <span>Dial 112 (National Emergency)</span>
-                </div>
-                <span class="call-action-label red">Dial 112 🚨</span>
-              </button>
-
-              <button class="quick-call-option red-outline" data-call="Women Helpline (1091)">
-                <div class="call-avatar red">🛡️</div>
-                <div class="call-meta">
-                  <strong>Women Helpline India</strong>
-                  <span>Dial 1091 (Toll-Free 24x7)</span>
-                </div>
-                <span class="call-action-label red">Dial 1091 📞</span>
-              </button>
+            <div class="quick-call-list" id="drawerCallContactList">
+              <!-- Dynamically rendered from user emergency contacts + emergency services in syncAppContactsState() -->
             </div>
           </div>
         </div>
@@ -1366,7 +1300,7 @@
               <div class="journey-info-card interactive" id="btnSelectTrustedContact" role="button" tabindex="0">
                 <span class="info-card-label">Trusted contact</span>
                 <div class="trusted-contact-val-row">
-                  <span class="info-card-value-md" id="setupTrustedContactName">Mother</span>
+                  <span class="info-card-value-md" id="setupTrustedContactName">Select contact</span>
                   <div class="contact-check-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
                       <polyline points="20 6 9 17 4 12"></polyline>
@@ -1437,7 +1371,7 @@
               <!-- Sharing With Card -->
               <div class="journey-info-card">
                 <span class="info-card-label">Sharing with</span>
-                <span class="info-card-value-md" id="activeSharingWithName">Mother</span>
+                <span class="info-card-value-md" id="activeSharingWithName">Emergency contacts</span>
               </div>
             </div>
 
@@ -1494,7 +1428,7 @@
               </div>
               <div class="stats-row">
                 <span>Trusted Contact</span>
-                <strong id="completedContact">Mother (Notified)</strong>
+                <strong id="completedContact">Contacts Notified</strong>
               </div>
               <div class="stats-row">
                 <span>Safety Status</span>
@@ -1568,39 +1502,8 @@
               </div>
               <button class="sheet-close-btn" id="btnCloseContactSheet">&times;</button>
             </div>
-            <div class="contact-options-list">
-              <button class="contact-select-item active" data-name="Mother" data-phone="+91 98220 12345">
-                <div class="contact-select-avatar">M</div>
-                <div class="contact-select-meta">
-                  <strong>Mother (Primary Guardian)</strong>
-                  <span>+91 98220 12345 • SMS & App</span>
-                </div>
-                <span class="contact-select-radio">●</span>
-              </button>
-              <button class="contact-select-item" data-name="Father" data-phone="+91 98220 54321">
-                <div class="contact-select-avatar">F</div>
-                <div class="contact-select-meta">
-                  <strong>Father</strong>
-                  <span>+91 98220 54321 • SMS & App</span>
-                </div>
-                <span class="contact-select-radio">○</span>
-              </button>
-              <button class="contact-select-item" data-name="Friend (Priya)" data-phone="+91 98220 67890">
-                <div class="contact-select-avatar">P</div>
-                <div class="contact-select-meta">
-                  <strong>Friend (Priya)</strong>
-                  <span>+91 98220 67890 • Live Link</span>
-                </div>
-                <span class="contact-select-radio">○</span>
-              </button>
-              <button class="contact-select-item" data-name="Sister (Ananya)" data-phone="+91 98220 98765">
-                <div class="contact-select-avatar">A</div>
-                <div class="contact-select-meta">
-                  <strong>Sister (Ananya)</strong>
-                  <span>+91 98220 98765 • Live Link</span>
-                </div>
-                <span class="contact-select-radio">○</span>
-              </button>
+            <div class="contact-options-list" id="journeyContactOptionsList">
+              <!-- Dynamically populated from authenticated user emergency contacts in renderJourneyContactSheet() -->
             </div>
           </div>
         </div>
@@ -1678,50 +1581,7 @@
 
               <!-- Selectable Contacts List -->
               <div class="locshare-contacts-list" id="locShareContactsList">
-                <!-- Contact 1: Mother (Selected by default) -->
-                <div class="locshare-contact-card selected" data-contact-id="mother" data-contact-name="Mother" role="button" tabindex="0">
-                  <div class="locshare-contact-left">
-                    <div class="locshare-contact-avatar avatar-m">
-                      <span>M</span>
-                    </div>
-                    <span class="locshare-contact-name">Mother</span>
-                  </div>
-                  <div class="locshare-checkbox checked">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                  </div>
-                </div>
-
-                <!-- Contact 2: Father (Selected by default) -->
-                <div class="locshare-contact-card selected" data-contact-id="father" data-contact-name="Father" role="button" tabindex="0">
-                  <div class="locshare-contact-left">
-                    <div class="locshare-contact-avatar avatar-f">
-                      <span>F</span>
-                    </div>
-                    <span class="locshare-contact-name">Father</span>
-                  </div>
-                  <div class="locshare-checkbox checked">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                  </div>
-                </div>
-
-                <!-- Contact 3: Best friend (Unselected by default) -->
-                <div class="locshare-contact-card" data-contact-id="bestfriend" data-contact-name="Best friend" role="button" tabindex="0">
-                  <div class="locshare-contact-left">
-                    <div class="locshare-contact-avatar avatar-b">
-                      <span>B</span>
-                    </div>
-                    <span class="locshare-contact-name">Best friend</span>
-                  </div>
-                  <div class="locshare-checkbox">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="20 6 9 17 4 12"></polyline>
-                    </svg>
-                  </div>
-                </div>
+                <!-- Dynamically rendered from authenticated user emergency contacts in renderLocShareContacts() -->
               </div>
 
               <!-- Frontend-only Validation Warning Banner -->
@@ -1796,20 +1656,7 @@
 
               <!-- Dynamic Pills Container -->
               <div class="shared-contacts-chips" id="activeSharedChipsContainer">
-                <span class="shared-chip">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </svg>
-                  <span>Mother</span>
-                </span>
-                <span class="shared-chip">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                    <circle cx="12" cy="7" r="4"></circle>
-                  </svg>
-                  <span>Father</span>
-                </span>
+                <!-- Dynamically rendered when sharing begins in updateSharingScreen() -->
               </div>
 
               <!-- Sharing Duration -->
@@ -2294,6 +2141,16 @@
               <p class="contacts-subtitle">
                 You choose who gets each alert. Drag to set the order.
               </p>
+              <!-- First-Run Onboarding Banner (displayed when new user has 0 contacts) -->
+              <div id="onboardingBanner" style="display: none; margin-top: 12px; padding: 12px 14px; background: linear-gradient(135deg, rgba(45, 212, 191, 0.15), rgba(6, 182, 212, 0.15)); border: 1.2px solid rgba(45, 212, 191, 0.4); border-radius: 12px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
+                  <span style="font-size: 16px;">🛡️</span>
+                  <strong style="color: #2DD4BF; font-size: 13px;">First-Time Setup: Add Emergency Contacts</strong>
+                </div>
+                <p style="color: #E2E8F0; font-size: 11.5px; line-height: 1.45; margin: 0;">
+                  Gavali needs at least one trusted guardian to notify and call in an emergency. Add your contact below to complete setup.
+                </p>
+              </div>
             </div>
 
             <!-- Contacts Cards Draggable List -->
@@ -3023,7 +2880,7 @@
       </div>
       <h3 class="dialog-title">Delete contact?</h3>
       <p class="dialog-message" id="deleteContactDialogMsg">
-        Are you sure you want to remove Mother from your emergency contacts? They will no longer receive calls, SMS, or notifications.
+        Are you sure you want to remove this contact from your emergency contacts? They will no longer receive calls, SMS, or notifications.
       </p>
       <div class="dialog-buttons-row">
         <button class="btn-dialog-cancel" id="btnCancelDeleteContact">Cancel</button>
@@ -3163,15 +3020,35 @@
         <button id="tabAuthRegister" style="flex: 1; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 700; border: none; background: transparent; color: #94A3B8; cursor: pointer;">Create Account</button>
       </div>
 
+      <!-- Google Sign-In Options (Free Official Google Identity Services / OAuth 2.0) -->
+      <div style="margin-bottom: 16px;">
+        <button type="button" id="btnGoogleSignIn" style="width: 100%; padding: 11px 16px; border-radius: 12px; background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.2); color: #FFF; font-size: 13.5px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px; transition: all 0.2s ease;">
+          <svg width="18" height="18" viewBox="0 0 24 24">
+            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
+            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
+          </svg>
+          <span id="txtGoogleSignInLabel">Continue with Google</span>
+        </button>
+        <div id="googleIdentitySignInContainer" style="display: none; justify-content: center; margin-top: 8px;"></div>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 16px;">
+        <div style="flex: 1; height: 1px; background: rgba(255, 255, 255, 0.1);"></div>
+        <span style="font-size: 11px; font-weight: 600; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px;">or with email</span>
+        <div style="flex: 1; height: 1px; background: rgba(255, 255, 255, 0.1);"></div>
+      </div>
+
       <!-- Form: Login -->
       <form id="formAuthLogin" style="display: block;">
         <div style="margin-bottom: 12px;">
           <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 6px;">Email Address</label>
-          <input type="email" id="authLoginEmail" required placeholder="atharva@safety.app" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #FFF; outline: none;" value="atharva@safety.app" />
+          <input type="email" id="authLoginEmail" required placeholder="name@domain.com" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #FFF; outline: none;" value="" />
         </div>
         <div style="margin-bottom: 16px;">
           <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 6px;">Password</label>
-          <input type="password" id="authLoginPassword" required placeholder="••••••••" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #FFF; outline: none;" value="guardian2026" />
+          <input type="password" id="authLoginPassword" required placeholder="••••••••" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #FFF; outline: none;" value="" />
         </div>
         <button type="submit" id="btnSubmitLogin" style="width: 100%; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, #2DD4BF 0%, #06B6D4 100%); color: #070B14; font-size: 14px; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
           <span>Enter Protected Zone</span>
@@ -3208,6 +3085,9 @@
     <span class="toast-message" id="toastMessage">Notification</span>
 
   </div>
+
+  <!-- Google Identity Services (Zero paid auth libraries, official Google OAuth 2.0 Web Client) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
 
   <!-- MapLibre GL JS (Zero Google Maps dependencies) -->
   <script src="assets/vendor/maplibre/maplibre-gl.js"></script>

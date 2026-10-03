@@ -32,8 +32,29 @@ class RuleBasedSafetyAdvisor implements AIProviderInterface
         $followUp = "Are you currently in a secure location or travelling?";
         $suggestions = [];
 
+        // 0. Emergency Contacts inquiries: Who are my contacts / Who will be contacted / Do I have contacts
+        if (str_contains($lower, 'contact') && (str_contains($lower, 'who') || str_contains($lower, 'what') || str_contains($lower, 'list') || str_contains($lower, 'do i have') || str_contains($lower, 'my contact') || str_contains($lower, 'alerted') || str_contains($lower, 'how many'))) {
+            $urgency = 'low';
+            $scenario = 'contacts_inquiry';
+            $contactCount = (int)($safeContext['contacts_count'] ?? 0);
+            if ($contactCount === 0) {
+                $message = "You currently have 0 emergency contacts configured in Gavali. In an emergency or SOS alert, our system can only connect you to official services (112 / 1091). Please add trusted family or friends in the Emergency Contacts tab right away.";
+                $followUp = "Would you like to add your primary emergency contacts now?";
+                $suggestions = [
+                    ['type' => 'open_contacts', 'label' => 'Add Emergency Contacts', 'action' => 'open_contacts'],
+                    ['type' => 'call_police', 'label' => 'National Emergency (112)', 'action' => 'call_112', 'isSos' => true]
+                ];
+            } else {
+                $message = "You have {$contactCount} trusted emergency contact(s) saved in Gavali. During an SOS or safety alert, they will receive priority sequential phone calls, SMS alerts, and encrypted WhatsApp tracking links according to your priority ranking.";
+                $followUp = "Would you like to review or update your contact priorities?";
+                $suggestions = [
+                    ['type' => 'open_contacts', 'label' => 'Manage Contacts', 'action' => 'open_contacts'],
+                    ['type' => 'share_location', 'label' => 'Share Live Location', 'action' => 'open_share_location']
+                ];
+            }
+        }
         // 1. Immediate Danger / Emergency distress (highest priority)
-        if (str_contains($lower, 'emergency') || str_contains($lower, 'help me') || str_contains($lower, 'danger') || str_contains($lower, 'attack') || str_contains($lower, 'hurt') || str_contains($lower, 'save me')) {
+        elseif (str_contains($lower, 'emergency') || str_contains($lower, 'help me') || str_contains($lower, 'danger') || str_contains($lower, 'attack') || str_contains($lower, 'hurt') || str_contains($lower, 'save me')) {
             $urgency = 'immediate';
             $scenario = 'imminent_danger';
             $message = "If you are in immediate danger, use the Gavali SOS button right now or call official emergency services (112 / 1091). Your emergency contacts will receive your live GPS and automated priority phone calls.";
@@ -136,7 +157,7 @@ class RuleBasedSafetyAdvisor implements AIProviderInterface
             ];
         }
         // 7. Questions about app features (How to share location, how to set timer, journey mode, etc.)
-        elseif (str_contains($lower, 'how to') || str_contains($lower, 'how do i') || str_contains($lower, 'how can i') || str_contains($lower, 'what does') || str_contains($lower, 'journey mode') || str_contains($lower, 'share location') || str_contains($lower, 'share my location') || str_contains($lower, 'timer') || str_contains($lower, 'contacts') || str_contains($lower, 'silent sos')) {
+        elseif (str_contains($lower, 'how to') || str_contains($lower, 'how do i') || str_contains($lower, 'how can i') || str_contains($lower, 'what does') || str_contains($lower, 'journey mode') || str_contains($lower, 'share location') || str_contains($lower, 'share my location') || str_contains($lower, 'timer') || str_contains($lower, 'silent sos')) {
             $urgency = 'low';
             $scenario = 'app_capabilities_guidance';
             if (str_contains($lower, 'journey')) {

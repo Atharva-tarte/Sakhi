@@ -169,9 +169,13 @@ class EmergencyContactRepository
         $stmt = $this->pdo->prepare("
             DELETE FROM emergency_contacts WHERE id = :id AND user_id = :user_id
         ");
-        $res = $stmt->execute([':id' => $id, ':user_id' => $userId]);
-        $this->normalizePriorities($userId);
-        return $res;
+        $stmt->execute([':id' => $id, ':user_id' => $userId]);
+        $affected = $stmt->rowCount();
+        if ($affected > 0) {
+            $this->normalizePriorities($userId);
+            return true;
+        }
+        return false;
     }
 
     /**

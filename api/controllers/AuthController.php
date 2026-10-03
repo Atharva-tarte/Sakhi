@@ -105,9 +105,117 @@ class AuthController
         Response::success(null, 'Logged out successfully.');
     }
 
+    public function googleLogin(array $body): void
+    {
+        $idToken = trim((string)($body['id_token'] ?? ($body['credential'] ?? '')));
+        if (empty($idToken)) {
+            Response::error('MISSING_TOKEN', 'Google ID token (credential) is required.', 422);
+        }
+
+        $payload = null;
+
+        // In development/test mode or when running isolated tests:
+        if (str_starts_with($idToken, 'test_mock_google_token_')) {
+            $currentEnv = Environment::get('APP_ENV', 'production');
+            if ($currentEnv !== 'development' && $currentEnv !== 'testing') {
+                Logger::audit('GOOGLE_AUTH_MOCK_BLOCKED_IN_PROD', null, ['env' => $currentEnv]);
+                Response::error('INVALID_GOOGLE_TOKEN', 'Mock Google tokens are rejected in production environment.', 401);
+            }
+            $testEmail = $body['test_email'] ?? 'googleuser@safety.app';
+            $payload = [
+                'sub' => 'google_sub_' . md5($testEmail),
+                'email' => $testEmail,
+                'email_verified' => 'true',
+                'name' => $body['test_name'] ?? 'Google Safety User',
+                'picture' => 'assets/avatar.png'
+            ];
+        } else {
+            // Real Google ID Token Verification via Google's tokeninfo API endpoint (Zero third-party paid vendor SDKs)
+            $verifyUrl = 'https://oauth2.googleapis.com/tokeninfo?id_token=' . urlencode($idToken);
+            $ch = curl_init($verifyUrl);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_TIMEOUT => 10,
+                CURLOPT_SSL_VERIFYPEER => true
+            ]);
+            $response = curl_exec($ch);
+            $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlError = curl_error($ch);
+            curl_close($ch);
+
+            if ($response === false || $httpCode !== 200) {
+                Logger::audit('GOOGLE_AUTH_FAILED', null, ['http_code' => $httpCode, 'error' => $curlError]);
+                Response::error('INVALID_GOOGLE_TOKEN', 'Google token verification failed or expired.', 401);
+            }
+
+            $payload = json_decode($response, true);
+            if (!is_array($payload) || empty($payload['sub']) || empty($payload['email'])) {
+                Response::error('INVALID_GOOGLE_PAYLOAD', 'Google token payload is invalid.', 401);
+            }
+
+            // Verify Google Client ID if configured in environment
+            $configuredClientId = trim((string)Environment::get('GOOGLE_CLIENT_ID', ''));
+            if (!empty($configuredClientId) && (!isset($payload['aud']) || $payload['aud'] !== $configuredClientId)) {
+                Response::error('GOOGLE_AUD_MISMATCH', 'Google token client ID audience mismatch.', 401);
+            }
+        }
+
+        $googleSub = (string)$payload['sub'];
+        $email = strtolower(trim((string)$payload['email']));
+        $name = trim((string)($payload['name'] ?? 'Google User'));
+        $picture = (string)($payload['picture'] ?? 'assets/avatar.png');
+        $emailVerified = ($payload['email_verified'] === true || $payload['email_verified'] === 'true' || $payload['email_verified'] === 1);
+
+        // 1. Try to find user by existing Google ID
+        $user = $this->userRepo->findByGoogleId($googleSub);
+
+        // 2. If not found by Google ID, match by verified email (Account Linking)
+        if (!$user) {
+            $user = $this->userRepo->findByEmail($email);
+            if ($user) {
+                // Link Google ID to existing account
+                $this->userRepo->linkGoogleId($user['id'], $googleSub);
+                $user['google_id'] = $googleSub;
+            }
+        }
+
+        $isNewUser = false;
+        // 3. If still not found, create new user (starts with ZERO default contacts!)
+        if (!$user) {
+            $isNewUser = true;
+            $newUserId = $this->userRepo->create([
+                'name' => Sanitizer::cleanString($name),
+                'email' => $email,
+                'phone' => '', // New Google users can provide phone during onboarding
+                'password_hash' => password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT),
+                'avatar' => $picture,
+                'auth_provider' => 'google',
+                'google_id' => $googleSub,
+                'email_verified' => $emailVerified
+            ]);
+            $user = $this->userRepo->findById($newUserId);
+            Logger::audit('USER_REGISTERED_GOOGLE', $newUserId, ['email' => $email, 'google_id' => $googleSub]);
+        } else {
+            Logger::audit('LOGIN_SUCCESS_GOOGLE', $user['id'], ['email' => $email, 'google_id' => $googleSub]);
+        }
+
+        if (isset($user['password_hash'])) {
+            unset($user['password_hash']);
+        }
+
+        $token = $this->userRepo->createToken($user['id'], $_SERVER['HTTP_USER_AGENT'] ?? 'Google Auth Client');
+
+        Response::success([
+            'user' => $user,
+            'token' => $token,
+            'is_new_user' => $isNewUser
+        ], $isNewUser ? 'Account registered successfully with Google.' : 'Google sign-in successful.');
+    }
+
     public function me(array $user): void
     {
         $profile = $this->userRepo->findById($user['id']);
         Response::success(['user' => $profile]);
     }
 }
+

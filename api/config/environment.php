@@ -46,7 +46,8 @@ class Environment
             'MAP_STYLE_URL' => 'https://tiles.openfreemap.org/styles/dark',
             'MAP_TILE_URL' => 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
             'MAP_ATTRIBUTION' => '&copy; OpenStreetMap contributors',
-            'DATA_RETENTION_DAYS' => '30'
+            'DATA_RETENTION_DAYS' => '30',
+            'GOOGLE_CLIENT_ID' => ''
         ];
 
         // Parse .env if exists

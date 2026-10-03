@@ -255,11 +255,20 @@ document.addEventListener('DOMContentLoaded', () => {
     startElapsedTimer();
 
     // Trigger Real GPS & MapLibre Live Ingestion via safetyLiveSync
-    if (window.safetyLiveSync) {
-      window.safetyLiveSync.startSosEmergency(['Mother', 'Father', 'Emergency Services']);
+    const contactNames = emergencyContactsList.map(c => c.name);
+    if (contactNames.length === 0) {
+      contactNames.push('National Police 112');
     }
 
-    showToast("🚨 SOS ACTIVE: Live location & alerts dispatched to chosen contacts");
+    if (window.safetyLiveSync) {
+      window.safetyLiveSync.startSosEmergency(contactNames);
+    }
+
+    if (emergencyContactsList.length === 0) {
+      showToast("🚨 SOS ACTIVE: No contacts configured. Emergency beacon broadcasting locally. Dial 112!");
+    } else {
+      showToast("🚨 SOS ACTIVE: Live location & alerts dispatched to chosen contacts");
+    }
   }
 
   function startElapsedTimer() {
@@ -503,21 +512,25 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentDestinationCoords = [73.8824, 18.5362]; // Default Sunrise apartments
   let currentEstimatedTime = "32 min";
   let currentEtaTime = "18 min";
-  let currentTrustedContact = "Mother";
+  let currentTrustedContact = "";
 
   function updateJourneyUI(selectedPlace = null) {
     if (selectedPlace && selectedPlace.coordinates) {
       currentDestinationCoords = selectedPlace.coordinates;
     }
+    if (!currentTrustedContact && emergencyContactsList.length > 0) {
+      currentTrustedContact = emergencyContactsList[0].name;
+    }
+    const displayContact = currentTrustedContact || "None selected";
     if (journeyDestVal) journeyDestVal.textContent = currentDestination;
     if (setupEstimatedDuration) setupEstimatedDuration.textContent = currentEstimatedTime;
-    if (setupTrustedContactName) setupTrustedContactName.textContent = currentTrustedContact;
+    if (setupTrustedContactName) setupTrustedContactName.textContent = displayContact;
     if (activeEtaDuration) activeEtaDuration.textContent = currentEtaTime;
-    if (activeSharingWithName) activeSharingWithName.textContent = currentTrustedContact;
+    if (activeSharingWithName) activeSharingWithName.textContent = displayContact;
     if (activeDestinationName) activeDestinationName.textContent = currentDestination;
     if (completedDuration) completedDuration.textContent = currentEstimatedTime;
     if (completedDestination) completedDestination.textContent = currentDestination;
-    if (completedContact) completedContact.textContent = `${currentTrustedContact} (Notified)`;
+    if (completedContact) completedContact.textContent = currentTrustedContact ? `${currentTrustedContact} (Notified)` : "Emergency contacts notified";
 
     // Route Preview Redraw Animation
     const routeCard = document.querySelector('.journey-route-preview-card');
@@ -631,9 +644,73 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function renderJourneyContactSheet() {
+    if (!sheetSelectContact) return;
+    const optionsList = sheetSelectContact.querySelector('.contact-options-list');
+    if (!optionsList) return;
+
+    if (emergencyContactsList.length === 0) {
+      optionsList.innerHTML = `
+        <div style="padding: 20px; text-align: center; color: #94A3B8;">
+          <p style="font-size: 13px; margin-bottom: 12px;">No emergency contacts added yet.</p>
+          <button type="button" id="btnJourneyAddContact" style="padding: 8px 16px; background: #2DD4BF; color: #070B14; font-weight: 700; font-size: 12px; border: none; border-radius: 8px; cursor: pointer;">Add Contact</button>
+        </div>
+      `;
+      const btnAdd = document.getElementById('btnJourneyAddContact');
+      if (btnAdd) {
+        btnAdd.addEventListener('click', () => {
+          sheetSelectContact.classList.remove('active');
+          closeJourneyFlow();
+          openEmergencyContactsFlow('list');
+        });
+      }
+      return;
+    }
+
+    optionsList.innerHTML = '';
+    emergencyContactsList.forEach((c, idx) => {
+      const isSelected = (currentTrustedContact === c.name || (!currentTrustedContact && idx === 0));
+      if (isSelected && !currentTrustedContact) {
+        currentTrustedContact = c.name;
+      }
+      const item = document.createElement('button');
+      item.type = 'button';
+      item.className = `contact-select-item ${isSelected ? 'active' : ''}`;
+      item.setAttribute('data-name', c.name);
+      item.setAttribute('data-phone', c.phone);
+
+      item.innerHTML = `
+        <div class="contact-select-avatar">${escapeHtml(c.avatarLetter || c.name.charAt(0).toUpperCase())}</div>
+        <div class="contact-select-meta">
+          <strong>${escapeHtml(c.name)} (${escapeHtml(c.relation)})</strong>
+          <span>${escapeHtml(c.phone)} &bull; ${c.app ? 'WhatsApp & App' : 'SMS'}</span>
+        </div>
+        <span class="contact-select-radio">${isSelected ? '●' : '○'}</span>
+      `;
+
+      item.addEventListener('click', () => {
+        optionsList.querySelectorAll('.contact-select-item').forEach(b => {
+          b.classList.remove('active');
+          const radio = b.querySelector('.contact-select-radio');
+          if (radio) radio.textContent = '○';
+        });
+        item.classList.add('active');
+        const radio = item.querySelector('.contact-select-radio');
+        if (radio) radio.textContent = '●';
+        currentTrustedContact = c.name;
+        updateJourneyUI();
+        sheetSelectContact.classList.remove('active');
+        showToast(`🛡️ Journey sharing contact set to ${currentTrustedContact}`);
+      });
+
+      optionsList.appendChild(item);
+    });
+  }
+
   // Trusted Contact Selector Drawer
   if (btnSelectTrustedContact) {
     btnSelectTrustedContact.addEventListener('click', () => {
+      renderJourneyContactSheet();
       if (sheetSelectContact) sheetSelectContact.classList.add('active');
     });
   }
@@ -649,23 +726,6 @@ document.addEventListener('DOMContentLoaded', () => {
       if (e.target === sheetSelectContact) {
         sheetSelectContact.classList.remove('active');
       }
-    });
-
-    sheetSelectContact.querySelectorAll('.contact-select-item').forEach(btn => {
-      btn.addEventListener('click', () => {
-        sheetSelectContact.querySelectorAll('.contact-select-item').forEach(b => {
-          b.classList.remove('active');
-          const radio = b.querySelector('.contact-select-radio');
-          if (radio) radio.textContent = '○';
-        });
-        btn.classList.add('active');
-        const radio = btn.querySelector('.contact-select-radio');
-        if (radio) radio.textContent = '●';
-        currentTrustedContact = btn.getAttribute('data-name');
-        updateJourneyUI();
-        sheetSelectContact.classList.remove('active');
-        showToast(`🛡️ Journey sharing contact set to ${currentTrustedContact}`);
-      });
     });
   }
 
@@ -975,14 +1035,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const markerContactFather = document.getElementById('markerContactFather');
   const markerContactBestFriend = document.getElementById('markerContactBestFriend');
 
-  // Contact dictionary and initial selection (Mother + Father selected, Best friend unselected)
-  const locShareContacts = [
-    { id: 'mother', name: 'Mother', initial: 'M' },
-    { id: 'father', name: 'Father', initial: 'F' },
-    { id: 'bestfriend', name: 'Best friend', initial: 'B' }
-  ];
+  // Contact dictionary dynamically driven by authenticated user's emergencyContactsList
+  function getLocShareContacts() {
+    if (emergencyContactsList.length > 0) {
+      return emergencyContactsList.map(c => ({
+        id: c.id,
+        name: c.name,
+        initial: c.avatarLetter || c.name.charAt(0).toUpperCase()
+      }));
+    }
+    return [];
+  }
 
-  let selectedLocShareContacts = new Set(['mother', 'father']);
+  let selectedLocShareContacts = new Set();
   let locSharingElapsedMinutes = 12; // Reference: "Sharing for 12 min"
 
   function openLocationSharingFlow(state = 'setup') {
@@ -997,6 +1062,12 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       if (screenLocShareActive) screenLocShareActive.classList.remove('active');
       if (screenLocShareSetup) screenLocShareSetup.classList.add('active');
+      
+      // Initialize selection to all available contacts if none selected
+      const currentContacts = getLocShareContacts();
+      if (selectedLocShareContacts.size === 0 && currentContacts.length > 0) {
+        currentContacts.forEach(c => selectedLocShareContacts.add(c.id));
+      }
       renderSetupContactCards();
 
       // Initialize real MapLibre map inside setup map box
@@ -1020,13 +1091,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function renderSetupContactCards() {
     if (!locShareContactsList) return;
-    const cards = locShareContactsList.querySelectorAll('.locshare-contact-card');
-    cards.forEach(card => {
-      const contactId = card.getAttribute('data-contact-id');
-      const isSelected = selectedLocShareContacts.has(contactId);
-      card.classList.toggle('selected', isSelected);
-      const checkbox = card.querySelector('.locshare-checkbox');
-      if (checkbox) checkbox.classList.toggle('checked', isSelected);
+    const currentContacts = getLocShareContacts();
+
+    if (currentContacts.length === 0) {
+      locShareContactsList.innerHTML = `
+        <div style="padding: 18px; text-align: center; background: rgba(255,255,255,0.03); border: 1px dashed rgba(255,255,255,0.15); border-radius: 12px; margin-bottom: 8px;">
+          <p style="color: #94A3B8; font-size: 12.5px; margin: 0 0 10px 0;">No emergency contacts added yet.</p>
+          <button type="button" id="btnLocShareAddFirstContact" style="padding: 8px 14px; background: #2DD4BF; color: #070B14; font-size: 12px; font-weight: 700; border: none; border-radius: 8px; cursor: pointer;">Add Contact First</button>
+        </div>
+      `;
+      const btnAdd = document.getElementById('btnLocShareAddFirstContact');
+      if (btnAdd) {
+        btnAdd.addEventListener('click', () => {
+          closeLocationSharingFlow();
+          openEmergencyContactsFlow('list');
+        });
+      }
+      return;
+    }
+
+    locShareContactsList.innerHTML = '';
+    currentContacts.forEach(contact => {
+      const isSelected = selectedLocShareContacts.has(contact.id);
+      const card = document.createElement('div');
+      card.className = `locshare-contact-card ${isSelected ? 'selected' : ''}`;
+      card.setAttribute('data-contact-id', contact.id);
+      card.setAttribute('data-contact-name', contact.name);
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+
+      card.innerHTML = `
+        <div class="locshare-contact-left">
+          <div class="locshare-contact-avatar">
+            <span>${escapeHtml(contact.initial)}</span>
+          </div>
+          <span class="locshare-contact-name">${escapeHtml(contact.name)}</span>
+        </div>
+        <div class="locshare-checkbox ${isSelected ? 'checked' : ''}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </div>
+      `;
+
+      card.addEventListener('click', () => {
+        toggleLocShareContact(contact.id);
+      });
+
+      locShareContactsList.appendChild(card);
     });
 
     if (locShareValidationMsg && selectedLocShareContacts.size > 0) {
@@ -1044,10 +1156,11 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function renderActiveLocationSharing(deliveryResults = []) {
+    const currentContacts = getLocShareContacts();
     // 1. Render chips with WhatsApp delivery status badges
     if (activeSharedChipsContainer) {
       activeSharedChipsContainer.innerHTML = '';
-      locShareContacts.forEach(contact => {
+      currentContacts.forEach(contact => {
         if (selectedLocShareContacts.has(contact.id)) {
           const chip = document.createElement('span');
           chip.className = 'shared-chip';
@@ -1071,7 +1184,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
               <circle cx="12" cy="7" r="4"></circle>
             </svg>
-            <span>${contact.name}</span>
+            <span>${escapeHtml(contact.name)}</span>
             ${badgeHtml}
           `;
           activeSharedChipsContainer.appendChild(chip);
@@ -1079,20 +1192,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     }
 
-    // 2. Update map markers (Per Section 12: Mother is primary visible contact marker matching reference image)
-    const showMother = selectedLocShareContacts.has('mother');
-    const showFather = !showMother && selectedLocShareContacts.has('father');
-    const showBestFriend = !showMother && !showFather && selectedLocShareContacts.has('bestfriend');
-
-    if (markerContactMother) {
-      markerContactMother.style.display = showMother ? 'flex' : 'none';
-    }
-    if (markerContactFather) {
-      markerContactFather.style.display = showFather ? 'flex' : 'none';
-    }
-    if (markerContactBestFriend) {
-      markerContactBestFriend.style.display = showBestFriend ? 'flex' : 'none';
-    }
+    // 2. Update map markers if default pins exist
+    if (markerContactMother) markerContactMother.style.display = selectedLocShareContacts.size > 0 ? 'flex' : 'none';
 
     // 3. Update duration
     if (locShareDurationText) {
@@ -1105,16 +1206,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!activeSharedChipsContainer || !Array.isArray(deliveryResults)) return;
     renderActiveLocationSharing(deliveryResults);
   };
-
-  // Contact list click listeners
-  if (locShareContactsList) {
-    locShareContactsList.querySelectorAll('.locshare-contact-card').forEach(card => {
-      card.addEventListener('click', () => {
-        const contactId = card.getAttribute('data-contact-id');
-        if (contactId) toggleLocShareContact(contactId);
-      });
-    });
-  }
 
   // Close Setup
   if (btnCloseLocShareSetup) {
@@ -1139,8 +1230,9 @@ document.addEventListener('DOMContentLoaded', () => {
       if (screenLocShareActive) screenLocShareActive.classList.add('active');
       renderActiveLocationSharing();
 
+      const currentContacts = getLocShareContacts();
       const contactNames = Array.from(selectedLocShareContacts).map(id => {
-        const c = locShareContacts.find(item => item.id === id);
+        const c = currentContacts.find(item => item.id === id);
         return c ? c.name : id;
       });
 
@@ -2064,56 +2156,18 @@ document.addEventListener('DOMContentLoaded', () => {
             app: Boolean(c.push_enabled || c.whatsapp_location_enabled)
           }));
           renderContactsCardsList();
+          syncAppContactsState();
           return;
         }
       }
     } catch (e) {
-      console.warn('[Contacts] Failed to fetch from backend, using default fallback:', e);
+      console.warn('[Contacts] Failed to fetch from backend:', e);
     }
 
-    // Fallback default contacts if backend unreached
-    emergencyContactsList = [
-      {
-        id: 'contact_mother',
-        name: 'Mother',
-        relation: 'Primary contact',
-        phone: '+91 98220 12345',
-        avatarLetter: 'M',
-        avatarClass: 'avatar-purple',
-        badgeClass: 'badge-purple',
-        priority: 1,
-        call: true,
-        sms: true,
-        app: true
-      },
-      {
-        id: 'contact_father',
-        name: 'Father',
-        relation: 'Family',
-        phone: '+91 98220 54321',
-        avatarLetter: 'F',
-        avatarClass: 'avatar-blue',
-        badgeClass: 'badge-blue',
-        priority: 2,
-        call: true,
-        sms: false,
-        app: true
-      },
-      {
-        id: 'contact_bestfriend',
-        name: 'Best friend',
-        relation: 'Friend',
-        phone: '+91 98220 99887',
-        avatarLetter: 'B',
-        avatarClass: 'avatar-magenta',
-        badgeClass: 'badge-magenta',
-        priority: 3,
-        call: false,
-        sms: true,
-        app: false
-      }
-    ];
+    // New/unconfigured accounts start with zero contacts
+    emergencyContactsList = [];
     renderContactsCardsList();
+    syncAppContactsState();
   }
 
   let currentEditingContactId = null;
@@ -2417,6 +2471,7 @@ document.addEventListener('DOMContentLoaded', () => {
       // Recalculate priorities
       emergencyContactsList.forEach((c, i) => c.priority = i + 1);
       showContactsListScreen();
+      syncAppContactsState();
       showToast("🗑️ Contact removed from emergency alerts.");
 
       if (window.SafetyApi && deletedId) {
@@ -2501,6 +2556,7 @@ document.addEventListener('DOMContentLoaded', () => {
       emergencyContactsList.push(newContact);
       if (modalAddContact) modalAddContact.classList.remove('active');
       renderContactsCardsList();
+      syncAppContactsState();
       showToast(`✅ Added ${name} to Emergency Contacts (Priority #${newContact.priority})`);
 
       if (window.SafetyApi) {
@@ -2555,6 +2611,172 @@ document.addEventListener('DOMContentLoaded', () => {
 
       modalPreviewAlerts.classList.add('active');
     });
+  }
+
+  // =========================================================================
+  // APP CONTACTS SYNCHRONIZATION & FIRST-RUN ONBOARDING
+  // =========================================================================
+  function syncAppContactsState() {
+    const onboardingBanner = document.getElementById('onboardingBanner');
+    const contactsEmptyState = document.getElementById('contactsEmptyState');
+
+    // 1. Update onboarding banner visibility if user has 0 contacts
+    if (onboardingBanner) {
+      onboardingBanner.style.display = (emergencyContactsList.length === 0) ? 'block' : 'none';
+    }
+
+    // 2. Update empty state in emergency contacts view
+    if (contactsEmptyState) {
+      contactsEmptyState.style.display = (emergencyContactsList.length === 0) ? 'flex' : 'none';
+    }
+
+    // 3. Sync quick call list in drawerContacts / drawerCallContact
+    const quickCallList = document.getElementById('drawerQuickCallList');
+    const drawerCallContactList = document.getElementById('drawerCallContactList');
+
+    if (quickCallList) {
+      quickCallList.innerHTML = '';
+      if (emergencyContactsList.length === 0) {
+        quickCallList.innerHTML = `
+          <div style="padding: 16px; text-align: center; color: #94A3B8;">
+            <p style="font-size: 13px; margin-bottom: 8px;">No emergency contacts saved.</p>
+            <span style="font-size: 11.5px; color: #64748B;">Add contacts in Safety Center to enable quick dialing.</span>
+          </div>
+        `;
+      } else {
+        emergencyContactsList.forEach(c => {
+          const item = document.createElement('div');
+          item.className = 'contact-item';
+          item.innerHTML = `
+            <div class="contact-avatar ${c.avatarClass || ''}">${escapeHtml(c.avatarLetter || c.name.charAt(0).toUpperCase())}</div>
+            <div class="contact-info">
+              <strong>${escapeHtml(c.name)}</strong>
+              <span>${escapeHtml(c.phone)} &bull; Priority #${c.priority}</span>
+            </div>
+            <a href="tel:${escapeHtml(c.phone)}" class="contact-call-btn" title="Call ${escapeHtml(c.name)}" style="text-decoration: none; display: flex; align-items: center; justify-content: center;">📞</a>
+          `;
+          quickCallList.appendChild(item);
+        });
+      }
+
+      // Always include National Emergency 112
+      const hotlineItem = document.createElement('div');
+      hotlineItem.className = 'contact-item';
+      hotlineItem.innerHTML = `
+        <div class="contact-avatar red">🚨</div>
+        <div class="contact-info">
+          <strong>National Emergency (India)</strong>
+          <span>112 &bull; 24x7 Emergency Police</span>
+        </div>
+        <a href="tel:112" class="contact-call-btn red" title="Call 112" style="text-decoration: none; display: flex; align-items: center; justify-content: center;">📞</a>
+      `;
+      quickCallList.appendChild(hotlineItem);
+    }
+
+    if (drawerCallContactList) {
+      drawerCallContactList.innerHTML = '';
+      if (emergencyContactsList.length === 0) {
+        drawerCallContactList.innerHTML = `
+          <div style="padding: 16px; text-align: center; color: #94A3B8;">
+            <p style="font-size: 13px; margin-bottom: 4px; font-weight: 600;">No personal contacts saved</p>
+            <span style="font-size: 11.5px; color: #64748B;">Use official emergency helplines below or add contacts in Safety Center.</span>
+          </div>
+        `;
+      } else {
+        emergencyContactsList.forEach(c => {
+          const btn = document.createElement('button');
+          btn.className = 'quick-call-option teal-outline';
+          btn.setAttribute('data-call', c.name);
+          btn.innerHTML = `
+            <div class="call-avatar">${escapeHtml(c.avatarLetter || c.name.charAt(0).toUpperCase())}</div>
+            <div class="call-meta">
+              <strong>${escapeHtml(c.name)}${c.priority === 1 ? ' (Primary)' : ''}</strong>
+              <span>${escapeHtml(c.phone)}</span>
+            </div>
+            <a href="tel:${escapeHtml(c.phone)}" class="call-action-label" style="text-decoration:none; color:inherit;">Call Now 📞</a>
+          `;
+          drawerCallContactList.appendChild(btn);
+        });
+      }
+
+      // National Emergency 112
+      const pcrBtn = document.createElement('button');
+      pcrBtn.className = 'quick-call-option red-outline';
+      pcrBtn.setAttribute('data-call', 'Police Control Room (112)');
+      pcrBtn.innerHTML = `
+        <div class="call-avatar red">🚨</div>
+        <div class="call-meta">
+          <strong>Emergency Control Room</strong>
+          <span>Dial 112 (National Emergency)</span>
+        </div>
+        <a href="tel:112" class="call-action-label red" style="text-decoration:none;">Dial 112 🚨</a>
+      `;
+      drawerCallContactList.appendChild(pcrBtn);
+
+      // Women Helpline 1091
+      const whBtn = document.createElement('button');
+      whBtn.className = 'quick-call-option red-outline';
+      whBtn.setAttribute('data-call', 'Women Helpline (1091)');
+      whBtn.innerHTML = `
+        <div class="call-avatar red">🛡️</div>
+        <div class="call-meta">
+          <strong>Women Helpline India</strong>
+          <span>Dial 1091 (Toll-Free 24x7)</span>
+        </div>
+        <a href="tel:1091" class="call-action-label red" style="text-decoration:none;">Dial 1091 📞</a>
+      `;
+      drawerCallContactList.appendChild(whBtn);
+    }
+
+    // 4. Update Emergency Details Drawer Chips (drawerEmergencyDetails)
+    const callChips = document.querySelector('#drawerEmergencyDetails .details-channel-group:nth-of-type(1) .details-contact-pill-list');
+    const smsChips = document.querySelector('#drawerEmergencyDetails .details-channel-group:nth-of-type(2) .details-contact-pill-list');
+    const appChips = document.querySelector('#drawerEmergencyDetails .details-channel-group:nth-of-type(3) .details-contact-pill-list');
+
+    if (callChips) {
+      callChips.innerHTML = '';
+      const enabledCalls = emergencyContactsList.filter(c => c.call);
+      if (enabledCalls.length === 0) {
+        callChips.innerHTML = '<span style="font-size: 11.5px; color: #64748B; padding: 4px 8px;">No contacts set for call</span>';
+      } else {
+        enabledCalls.forEach(c => {
+          const chip = document.createElement('div');
+          chip.className = 'details-contact-chip';
+          chip.innerHTML = `<span class="check-mark teal">✓</span><span class="contact-name">${escapeHtml(c.name)}</span><span class="contact-phone">${escapeHtml(c.phone)}</span>`;
+          callChips.appendChild(chip);
+        });
+      }
+    }
+
+    if (smsChips) {
+      smsChips.innerHTML = '';
+      const enabledSms = emergencyContactsList.filter(c => c.sms);
+      if (enabledSms.length === 0) {
+        smsChips.innerHTML = '<span style="font-size: 11.5px; color: #64748B; padding: 4px 8px;">No contacts set for SMS</span>';
+      } else {
+        enabledSms.forEach(c => {
+          const chip = document.createElement('div');
+          chip.className = 'details-contact-chip';
+          chip.innerHTML = `<span class="check-mark blue">✓</span><span class="contact-name">${escapeHtml(c.name)}</span><span class="contact-phone">${escapeHtml(c.phone)}</span>`;
+          smsChips.appendChild(chip);
+        });
+      }
+    }
+
+    if (appChips) {
+      appChips.innerHTML = '';
+      const enabledApp = emergencyContactsList.filter(c => c.app);
+      if (enabledApp.length === 0) {
+        appChips.innerHTML = '<span style="font-size: 11.5px; color: #64748B; padding: 4px 8px;">No contacts set for App/WhatsApp</span>';
+      } else {
+        enabledApp.forEach(c => {
+          const chip = document.createElement('div');
+          chip.className = 'details-contact-chip';
+          chip.innerHTML = `<span class="check-mark amber">✓</span><span class="contact-name">${escapeHtml(c.name)}</span><span class="contact-device">Live Link</span>`;
+          appChips.appendChild(chip);
+        });
+      }
+    }
   }
 
   if (btnClosePreviewAlerts) {
@@ -2718,6 +2940,86 @@ document.addEventListener('DOMContentLoaded', () => {
   if (tabAuthLogin) tabAuthLogin.addEventListener('click', () => showAuthModal(false));
   if (tabAuthRegister) tabAuthRegister.addEventListener('click', () => showAuthModal(true));
 
+  async function checkOnboardingAndEnterApp(userName = 'Guardian', isNewUser = false) {
+    hideAuthModal();
+    await loadEmergencyContactsFromBackend();
+    renderHistoryFromBackend();
+    restoreActiveBackendSessions();
+
+    if (emergencyContactsList.length === 0) {
+      showToast(`👋 Welcome, ${userName}! Please configure your emergency contacts.`);
+      openEmergencyContactsFlow('list');
+    } else {
+      showToast(isNewUser ? `🎉 Welcome to Guardian, ${userName}!` : `✅ Welcome back, ${userName}!`);
+    }
+  }
+
+  // Google Sign-In Handler
+  const btnGoogleSignIn = document.getElementById('btnGoogleSignIn');
+  if (btnGoogleSignIn) {
+    btnGoogleSignIn.addEventListener('click', () => {
+      // 1. If Google Identity Services library is loaded, prompt Google One Tap / Sign In
+      if (typeof google !== 'undefined' && google.accounts && google.accounts.id) {
+        try {
+          google.accounts.id.initialize({
+            client_id: '725381831411-placeholder.apps.googleusercontent.com', // Overrideable in .env GOOGLE_CLIENT_ID
+            callback: async (response) => {
+              if (response && response.credential) {
+                btnGoogleSignIn.disabled = true;
+                const txtLabel = document.getElementById('txtGoogleSignInLabel');
+                if (txtLabel) txtLabel.textContent = 'Verifying Google ID...';
+                try {
+                  const res = await window.SafetyApi.googleLogin(response.credential);
+                  if (res && res.success && res.data?.token) {
+                    window.SafetyApi.setToken(res.data.token);
+                    await checkOnboardingAndEnterApp(res.data.user?.name || 'Google Guardian', Boolean(res.data.is_new_user));
+                  } else {
+                    showToast(`❌ Google Sign-In: ${res?.message || 'Verification failed'}`);
+                  }
+                } catch (err) {
+                  showToast(`❌ Network error during Google login: ${err.message}`);
+                } finally {
+                  btnGoogleSignIn.disabled = false;
+                  if (txtLabel) txtLabel.textContent = 'Continue with Google';
+                }
+              }
+            }
+          });
+          google.accounts.id.prompt();
+          return;
+        } catch (gErr) {
+          console.warn('[GoogleAuth] Google Identity prompt error:', gErr);
+        }
+      }
+
+      // 2. Fallback / Test Sandbox Mode for offline, localhost, or unconfigured OAuth environments
+      const userEmail = prompt("Enter Google Account Email for Free Google Sign-In (Official standard test mode):", "guardian.user@gmail.com");
+      if (!userEmail) return;
+      const userName = prompt("Enter your Name for Google Account:", "Guardian Safety User") || "Guardian User";
+
+      btnGoogleSignIn.disabled = true;
+      const txtLabel = document.getElementById('txtGoogleSignInLabel');
+      if (txtLabel) txtLabel.textContent = 'Signing in with Google...';
+
+      window.SafetyApi.googleLogin('test_mock_google_token_' + Date.now(), { test_email: userEmail, test_name: userName })
+        .then(async (res) => {
+          if (res && res.success && res.data?.token) {
+            window.SafetyApi.setToken(res.data.token);
+            await checkOnboardingAndEnterApp(res.data.user?.name || userName, Boolean(res.data.is_new_user));
+          } else {
+            showToast(`❌ Google Sign-In: ${res?.message || 'Failed'}`);
+          }
+        })
+        .catch((err) => {
+          showToast(`❌ Network error during Google sign in: ${err.message}`);
+        })
+        .finally(() => {
+          btnGoogleSignIn.disabled = false;
+          if (txtLabel) txtLabel.textContent = 'Continue with Google';
+        });
+    });
+  }
+
   if (formAuthLogin) {
     formAuthLogin.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -2731,11 +3033,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const res = await window.SafetyApi.login(email, password);
         if (res && res.success && res.data?.token) {
           window.SafetyApi.setToken(res.data.token);
-          hideAuthModal();
-          showToast(`✅ Welcome back, ${res.data.user?.name || 'Guardian'}!`);
-          loadEmergencyContactsFromBackend();
-          renderHistoryFromBackend();
-          restoreActiveBackendSessions();
+          await checkOnboardingAndEnterApp(res.data.user?.name || 'Guardian', false);
         } else {
           showToast(`❌ Login failed: ${res.message || 'Invalid credentials'}`);
         }
@@ -2762,11 +3060,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const res = await window.SafetyApi.register({ name, email, phone, password });
         if (res && res.success && res.data?.token) {
           window.SafetyApi.setToken(res.data.token);
-          hideAuthModal();
-          showToast(`🎉 Account created! Welcome, ${name}!`);
-          loadEmergencyContactsFromBackend();
-          renderHistoryFromBackend();
-          restoreActiveBackendSessions();
+          await checkOnboardingAndEnterApp(name, true);
         } else {
           showToast(`❌ Registration error: ${res.message || 'Could not register'}`);
         }
@@ -2790,6 +3084,8 @@ document.addEventListener('DOMContentLoaded', () => {
     btnLogout.addEventListener('click', async () => {
       await window.SafetyApi.logout();
       window.SafetyApi.setToken(null);
+      emergencyContactsList = [];
+      syncAppContactsState();
       showToast("🔒 Logged out safely.");
       showAuthModal(false);
     });
@@ -2852,7 +3148,11 @@ document.addEventListener('DOMContentLoaded', () => {
     showAuthModal(false);
   } else {
     // Initial render of contacts list, history, and active sessions
-    loadEmergencyContactsFromBackend();
+    loadEmergencyContactsFromBackend().then(() => {
+      if (emergencyContactsList.length === 0) {
+        openEmergencyContactsFlow('list');
+      }
+    });
     renderHistoryFromBackend();
     restoreActiveBackendSessions();
   }

@@ -82,6 +82,13 @@ class Migrator
                     $pdo->exec("ALTER TABLE location_share_tokens ADD COLUMN $name $def");
                 }
             }
+            $userCols = array_column($pdo->query("PRAGMA table_info(users)")->fetchAll(PDO::FETCH_ASSOC), 'name');
+            if (!in_array('google_id', $userCols, true)) {
+                $pdo->exec("ALTER TABLE users ADD COLUMN google_id VARCHAR(128) NULL");
+            }
+            if (!in_array('auth_provider', $userCols, true)) {
+                $pdo->exec("ALTER TABLE users ADD COLUMN auth_provider VARCHAR(32) DEFAULT 'email'");
+            }
         } catch (Throwable $e) {
             // Ignore in environments where columns already exist
         }

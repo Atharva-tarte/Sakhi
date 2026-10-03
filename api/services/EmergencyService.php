@@ -133,8 +133,11 @@ class EmergencyService
             'primary_token' => $tokens[0]['token'] ?? null,
             'primary_live_url' => $tokens[0]['live_url'] ?? null,
             'call_escalation' => $callResult,
+            'contacts_count' => count($contacts),
             'started_at' => gmdate('Y-m-d H:i:s'),
-            'message' => 'SOS Emergency Mode activated. Contacts alerted according to priority.'
+            'message' => count($contacts) > 0 
+                ? 'SOS Emergency Mode activated. Contacts alerted according to priority.'
+                : 'SOS Emergency Mode activated. No contacts configured; local emergency beacon active. Dial 112 directly if needed.'
         ];
     }
 

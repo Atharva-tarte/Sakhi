@@ -89,6 +89,7 @@ window.SafetyApi = (function () {
     checkHealth: () => request('/health', { method: 'GET' }),
     login: (email, password) => request('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
     register: (userData) => request('/auth/register', { method: 'POST', body: JSON.stringify(userData) }),
+    googleLogin: (idToken, extraPayload = {}) => request('/auth/google', { method: 'POST', body: JSON.stringify({ id_token: idToken, ...extraPayload }) }),
     logout: () => request('/auth/logout', { method: 'POST' }),
 
     // User Profile

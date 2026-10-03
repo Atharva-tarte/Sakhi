@@ -10,6 +10,8 @@ CREATE TABLE IF NOT EXISTS users (
     password_hash VARCHAR(255) NOT NULL,
     avatar VARCHAR(255) DEFAULT 'assets/avatar.png',
     status VARCHAR(32) DEFAULT 'active',
+    auth_provider VARCHAR(32) DEFAULT 'email',
+    google_id VARCHAR(128) NULL,
     email_verified_at DATETIME NULL,
     phone_verified_at DATETIME NULL,
     created_at DATETIME NOT NULL,

@@ -20,7 +20,7 @@ class UserRepository
     public function findById(string $id): ?array
     {
         $stmt = $this->pdo->prepare("
-            SELECT id, name, email, phone, avatar, status, email_verified_at, phone_verified_at, created_at, updated_at, last_login_at
+            SELECT id, name, email, phone, avatar, status, auth_provider, google_id, email_verified_at, phone_verified_at, created_at, updated_at, last_login_at
             FROM users WHERE id = :id LIMIT 1
         ");
         $stmt->execute([':id' => $id]);
@@ -31,12 +31,35 @@ class UserRepository
     public function findByEmail(string $email): ?array
     {
         $stmt = $this->pdo->prepare("
-            SELECT id, name, email, phone, password_hash, avatar, status
+            SELECT id, name, email, phone, password_hash, avatar, status, auth_provider, google_id
             FROM users WHERE email = :email LIMIT 1
         ");
         $stmt->execute([':email' => strtolower(trim($email))]);
         $res = $stmt->fetch();
         return $res ?: null;
+    }
+
+    public function findByGoogleId(string $googleId): ?array
+    {
+        $stmt = $this->pdo->prepare("
+            SELECT id, name, email, phone, password_hash, avatar, status, auth_provider, google_id
+            FROM users WHERE google_id = :google_id LIMIT 1
+        ");
+        $stmt->execute([':google_id' => trim($googleId)]);
+        $res = $stmt->fetch();
+        return $res ?: null;
+    }
+
+    public function linkGoogleId(string $userId, string $googleId): bool
+    {
+        $stmt = $this->pdo->prepare("
+            UPDATE users SET google_id = :google_id, updated_at = :now WHERE id = :id
+        ");
+        return $stmt->execute([
+            ':google_id' => trim($googleId),
+            ':now' => gmdate('Y-m-d H:i:s'),
+            ':id' => $userId
+        ]);
     }
 
     public function create(array $data): string
@@ -45,16 +68,19 @@ class UserRepository
         $now = gmdate('Y-m-d H:i:s');
 
         $stmt = $this->pdo->prepare("
-            INSERT INTO users (id, name, email, phone, password_hash, avatar, status, created_at, updated_at)
-            VALUES (:id, :name, :email, :phone, :password_hash, :avatar, 'active', :created_at, :updated_at)
+            INSERT INTO users (id, name, email, phone, password_hash, avatar, status, auth_provider, google_id, email_verified_at, created_at, updated_at)
+            VALUES (:id, :name, :email, :phone, :password_hash, :avatar, 'active', :auth_provider, :google_id, :email_verified_at, :created_at, :updated_at)
         ");
         $stmt->execute([
             ':id' => $id,
             ':name' => $data['name'],
             ':email' => strtolower(trim($data['email'])),
-            ':phone' => $data['phone'],
-            ':password_hash' => $data['password_hash'],
+            ':phone' => $data['phone'] ?? '',
+            ':password_hash' => $data['password_hash'] ?? password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT),
             ':avatar' => $data['avatar'] ?? 'assets/avatar.png',
+            ':auth_provider' => $data['auth_provider'] ?? 'email',
+            ':google_id' => $data['google_id'] ?? null,
+            ':email_verified_at' => !empty($data['email_verified']) ? $now : null,
             ':created_at' => $now,
             ':updated_at' => $now
         ]);
