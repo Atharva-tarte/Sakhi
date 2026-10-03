@@ -721,6 +721,29 @@
             </div>
           </div>
 
+          <!-- Section 3: Account Actions -->
+          <div class="settings-group-section" style="margin-top: 4px;">
+            <div class="settings-group-card">
+              <div class="settings-row-item profile-logout-row" id="rowProfileLogout" role="button" tabindex="0">
+                <div class="settings-row-left">
+                  <div class="settings-row-icon icon-red" style="color: #EF4444;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+                      <polyline points="16 17 21 12 16 7"></polyline>
+                      <line x1="21" y1="12" x2="9" y2="12"></line>
+                    </svg>
+                  </div>
+                  <span class="settings-row-label" style="color: #EF4444; font-weight: 600;">Log out</span>
+                </div>
+                <div class="settings-row-chevron" style="color: #EF4444;">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
           <div class="bottom-scroll-spacer"></div>
         </section>
 
@@ -2748,6 +2771,241 @@
 
       <button class="btn-action-primary magenta" id="btnSavePreferences">
         <span>Save Preferences</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 8A. Profile Details Edit Drawer -->
+  <div class="bottom-sheet-backdrop" id="drawerProfileEdit">
+    <div class="bottom-sheet-container">
+      <div class="sheet-drag-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <div class="action-icon-circle teal-icon-circle small">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+          </div>
+          <div>
+            <h3>Edit Profile Details</h3>
+            <p>Update your personal guardian profile</p>
+          </div>
+        </div>
+        <button class="sheet-close-btn" data-close="drawerProfileEdit">&times;</button>
+      </div>
+
+      <div class="add-contact-form-body">
+        <div class="form-group">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-input" id="inputProfileName" placeholder="e.g. Atharva" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone Number (+91)</label>
+          <input type="tel" class="form-input" id="inputProfilePhone" placeholder="+91 98220 12345" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Email Address (Verified Account ID)</label>
+          <input type="email" class="form-input" id="inputProfileEmail" readonly style="opacity: 0.7; cursor: not-allowed; background: rgba(255, 255, 255, 0.03);" />
+          <p style="font-size: 11px; color: #64748B; margin-top: 4px;">Email is tied to your cryptographic security credential.</p>
+        </div>
+
+        <button class="btn-action-primary teal" id="btnSaveProfileDetails">
+          <span>Save Profile Changes</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8B. SOS Settings Drawer -->
+  <div class="bottom-sheet-backdrop" id="drawerSosSettings">
+    <div class="bottom-sheet-container">
+      <div class="sheet-drag-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <div class="action-icon-circle cyan-icon-circle small">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <div>
+            <h3>SOS Activation Settings</h3>
+            <p>Customize emergency countdown and capture</p>
+          </div>
+        </div>
+        <button class="sheet-close-btn" data-close="drawerSosSettings">&times;</button>
+      </div>
+
+      <div class="preferences-toggles-list">
+        <div class="pref-toggle-row">
+          <div>
+            <strong>SOS Countdown Hold Duration</strong>
+            <p>Hold time required before dispatching emergency sirens</p>
+          </div>
+          <select id="selectSosCountdown" style="background: #0E1626; border: 1px solid rgba(255,255,255,0.15); color: #FFF; border-radius: 8px; padding: 6px 10px; font-size: 13px; outline: none; cursor: pointer;">
+            <option value="2">2.0 seconds (Fast)</option>
+            <option value="3" selected>3.0 seconds (Standard)</option>
+            <option value="5">5.0 seconds (Deliberate)</option>
+          </select>
+        </div>
+
+        <div class="pref-toggle-row">
+          <div>
+            <strong>Automatic Audio Recording</strong>
+            <p>Capture surrounding audio evidence upon SOS trigger</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" checked id="prefAutoAudio">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="pref-toggle-row">
+          <div>
+            <strong>Discreet SOS Mode</strong>
+            <p>Mute audible siren; send silent GPS alerts</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="prefSosSilent">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <button class="btn-action-primary cyan" id="btnSaveSosSettings" style="background: linear-gradient(135deg, #06B6D4, #0891B2);">
+        <span>Save SOS Settings</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 8C. Notification Preferences Drawer -->
+  <div class="bottom-sheet-backdrop" id="drawerNotifications">
+    <div class="bottom-sheet-container">
+      <div class="sheet-drag-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <div class="action-icon-circle cyan-icon-circle small">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+          </div>
+          <div>
+            <h3>Notifications & Alerts</h3>
+            <p>Control what notifications you receive</p>
+          </div>
+        </div>
+        <button class="sheet-close-btn" data-close="drawerNotifications">&times;</button>
+      </div>
+
+      <div class="preferences-toggles-list">
+        <div class="pref-toggle-row">
+          <div>
+            <strong>SOS Escalation Alerts</strong>
+            <p>Urgent alerts when a contact is called or notified</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" checked id="prefNotifSos">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="pref-toggle-row">
+          <div>
+            <strong>Safety Timer Check-in Reminders</strong>
+            <p>Sound alert 2 minutes before timer expires</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" checked id="prefNotifTimer">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+
+        <div class="pref-toggle-row">
+          <div>
+            <strong>Journey Deviation Alerts</strong>
+            <p>Alert if route deviates significantly from destination</p>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" checked id="prefNotifJourney">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="sheet-info-pill-row" style="margin-bottom: 16px;">
+        <div class="info-pill" style="width: 100%;">
+          <span class="label">System Permission</span>
+          <span class="val text-cyan" id="systemNotifPermission">Granted (Active)</span>
+        </div>
+      </div>
+
+      <button class="btn-action-primary cyan" id="btnSaveNotificationSettings" style="background: linear-gradient(135deg, #06B6D4, #0891B2);">
+        <span>Save Notification Preferences</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- 8D. Help and Support Drawer -->
+  <div class="bottom-sheet-backdrop" id="drawerHelpSupport">
+    <div class="bottom-sheet-container" style="max-height: 85vh; overflow-y: auto;">
+      <div class="sheet-drag-handle"></div>
+      <div class="sheet-header">
+        <div class="sheet-title-group">
+          <div class="action-icon-circle magenta-icon-circle small" style="background: rgba(244, 63, 94, 0.15); color: #F43F5E;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <div>
+            <h3>Help & Support</h3>
+            <p>24/7 National Emergency & App Guide</p>
+          </div>
+        </div>
+        <button class="sheet-close-btn" data-close="drawerHelpSupport">&times;</button>
+      </div>
+
+      <!-- Emergency Hotlines Direct Dial -->
+      <div style="margin-bottom: 18px;">
+        <span style="font-size: 11.5px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 8px;">Direct Emergency Hotlines</span>
+        <div style="display: flex; gap: 8px;">
+          <a href="tel:112" style="flex: 1; padding: 12px; background: rgba(239, 51, 64, 0.15); border: 1.2px solid rgba(239, 51, 64, 0.35); border-radius: 12px; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;">
+            <span style="font-size: 18px; font-weight: 800; color: #EF4444;">🚨 112</span>
+            <span style="font-size: 11px; color: #E2E8F0; font-weight: 600;">National Emergency</span>
+          </a>
+          <a href="tel:1091" style="flex: 1; padding: 12px; background: rgba(236, 72, 153, 0.15); border: 1.2px solid rgba(236, 72, 153, 0.35); border-radius: 12px; text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;">
+            <span style="font-size: 18px; font-weight: 800; color: #F43F5E;">🛡️ 1091</span>
+            <span style="font-size: 11px; color: #E2E8F0; font-weight: 600;">Women Helpline</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Feature Guide Accordion / Explanations -->
+      <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+        <span style="font-size: 11.5px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px; display: block; margin-bottom: 2px;">App Features & Capabilities</span>
+        
+        <div style="background: #0E1626; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 14px;">
+          <strong style="color: #F8FAFC; font-size: 13px; display: block; margin-bottom: 4px;">⚡ How does Sequential SOS Calling work?</strong>
+          <p style="color: #94A3B8; font-size: 11.5px; line-height: 1.45; margin: 0;">When SOS activates, Gavali calls your highest-priority emergency contact first. If unanswered, it seamlessly escalates to Priority #2 and #3 contacts while dispatching live GPS tracking links via WhatsApp & SMS.</p>
+        </div>
+
+        <div style="background: #0E1626; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 14px;">
+          <strong style="color: #F8FAFC; font-size: 13px; display: block; margin-bottom: 4px;">🎙️ How does Voice Safety operate?</strong>
+          <p style="color: #94A3B8; font-size: 11.5px; line-height: 1.45; margin: 0;">Gavali uses the device's Web Speech API to listen for hands-free distress keywords like "Help Me Guardian". Recognition runs strictly on-device without continuous cloud audio uploads.</p>
+        </div>
+
+        <div style="background: #0E1626; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 14px;">
+          <strong style="color: #F8FAFC; font-size: 13px; display: block; margin-bottom: 4px;">🔒 Privacy & Zero-Knowledge Architecture</strong>
+          <p style="color: #94A3B8; font-size: 11.5px; line-height: 1.45; margin: 0;">Gavali only stores telemetry when actively requested (during an SOS, shared session, or journey). You can permanently wipe all records at any time from the Privacy tab.</p>
+        </div>
+      </div>
+
+      <button class="btn-action-primary" id="btnCloseHelpSupport" data-close="drawerHelpSupport" style="background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: #FFF;">
+        <span>Close Support</span>
       </button>
     </div>
   </div>

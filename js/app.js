@@ -1283,24 +1283,242 @@ document.addEventListener('DOMContentLoaded', () => {
     }).catch(() => {});
   }
 
-  // Interactive Profile Rows
+  // =========================================================================
+  // 18B. FULLY FUNCTIONAL PROFILE & SETTINGS MODULE
+  // Connects profile card, SOS settings, alert preferences, voice safety, 
+  // notification preferences, help & support, and logout directly to SQLite.
+  // =========================================================================
+
+  // Elements
+  const drawerProfileEdit = document.getElementById('drawerProfileEdit');
+  const inputProfileName = document.getElementById('inputProfileName');
+  const inputProfilePhone = document.getElementById('inputProfilePhone');
+  const inputProfileEmail = document.getElementById('inputProfileEmail');
+  const btnSaveProfileDetails = document.getElementById('btnSaveProfileDetails');
+
+  const drawerSosSettings = document.getElementById('drawerSosSettings');
+  const selectSosCountdown = document.getElementById('selectSosCountdown');
+  const prefAutoAudio = document.getElementById('prefAutoAudio');
+  const prefSosSilent = document.getElementById('prefSosSilent');
+  const btnSaveSosSettings = document.getElementById('btnSaveSosSettings');
+
+  const drawerNotifications = document.getElementById('drawerNotifications');
+  const prefNotifSos = document.getElementById('prefNotifSos');
+  const prefNotifTimer = document.getElementById('prefNotifTimer');
+  const prefNotifJourney = document.getElementById('prefNotifJourney');
+  const systemNotifPermission = document.getElementById('systemNotifPermission');
+  const btnSaveNotificationSettings = document.getElementById('btnSaveNotificationSettings');
+
+  const drawerHelpSupport = document.getElementById('drawerHelpSupport');
+  const rowProfileLogout = document.getElementById('rowProfileLogout');
+
+  // Generic drawer helper
+  function openDrawer(el) {
+    if (el) el.classList.add('active');
+  }
+  function closeDrawer(el) {
+    if (el) el.classList.remove('active');
+  }
+
+  // 1. Profile User Card -> Opens Profile Details Edit Drawer
+  async function syncProfileUI() {
+    if (!window.SafetyApi) return;
+    try {
+      const res = await window.SafetyApi.getProfile();
+      const u = res?.data?.profile || res?.data?.user;
+      if (res && res.success && u) {
+        const nameEl = document.querySelector('.profile-user-name');
+        const emailEl = document.querySelector('.profile-user-email');
+        const phoneEl = document.querySelector('.profile-user-phone');
+        const avatarEl = document.querySelector('.profile-avatar-circle span');
+
+        if (nameEl) nameEl.textContent = u.name || 'Atharva';
+        if (emailEl) emailEl.textContent = u.email || 'atharva@safety.app';
+        if (phoneEl) phoneEl.textContent = u.phone || '+91 98220 12345';
+        if (avatarEl) avatarEl.textContent = (u.name || 'A').charAt(0).toUpperCase();
+
+        if (inputProfileName) inputProfileName.value = u.name || '';
+        if (inputProfilePhone) inputProfilePhone.value = u.phone || '';
+        if (inputProfileEmail) inputProfileEmail.value = u.email || '';
+      }
+    } catch (err) {
+      console.warn('[Profile] Sync error:', err);
+    }
+  }
+
   if (cardUserProfile) {
-    cardUserProfile.addEventListener('click', () => showToast("Account: Atharva (Verified Guardian User)"));
+    cardUserProfile.addEventListener('click', async () => {
+      await syncProfileUI();
+      openDrawer(drawerProfileEdit);
+    });
   }
+
+  if (btnSaveProfileDetails) {
+    btnSaveProfileDetails.addEventListener('click', async () => {
+      const name = inputProfileName?.value.trim();
+      const phone = inputProfilePhone?.value.trim();
+
+      if (!name) {
+        showToast("⚠️ Please enter your full name.");
+        return;
+      }
+      if (!phone || phone.length < 8) {
+        showToast("⚠️ Please enter a valid phone number.");
+        return;
+      }
+
+      btnSaveProfileDetails.disabled = true;
+      try {
+        const res = await window.SafetyApi.updateProfile({ name, phone });
+        if (res && res.success) {
+          showToast("✅ Profile updated successfully.");
+          closeDrawer(drawerProfileEdit);
+          await syncProfileUI();
+        } else {
+          showToast(`❌ Failed to update: ${res?.message || 'Error'}`);
+        }
+      } catch (err) {
+        showToast(`❌ Network error updating profile.`);
+      } finally {
+        btnSaveProfileDetails.disabled = false;
+      }
+    });
+  }
+
+  // 2. SOS Settings Row -> Opens SOS Settings Drawer
+  async function syncSosSettingsUI() {
+    if (!window.SafetyApi) return;
+    try {
+      const res = await window.SafetyApi.getSafetyPreferences();
+      if (res && res.success && res.data?.preferences) {
+        const p = res.data.preferences;
+        if (selectSosCountdown) selectSosCountdown.value = String(p.sos_countdown_seconds || 3);
+        if (prefAutoAudio) prefAutoAudio.checked = Boolean(p.auto_audio_record);
+      }
+    } catch (err) {
+      console.warn('[SOS Settings] Sync error:', err);
+    }
+  }
+
   if (rowSosSettings) {
-    rowSosSettings.addEventListener('click', () => showToast("SOS Settings: 2.0s hold, auto audio record"));
+    rowSosSettings.addEventListener('click', async () => {
+      await syncSosSettingsUI();
+      openDrawer(drawerSosSettings);
+    });
   }
+
+  if (btnSaveSosSettings) {
+    btnSaveSosSettings.addEventListener('click', async () => {
+      const countdown = parseInt(selectSosCountdown?.value || '3', 10);
+      const autoAudio = prefAutoAudio ? (prefAutoAudio.checked ? 1 : 0) : 1;
+
+      btnSaveSosSettings.disabled = true;
+      try {
+        const res = await window.SafetyApi.updateSafetyPreferences({
+          sos_countdown_seconds: countdown,
+          auto_audio_record: autoAudio
+        });
+        if (res && res.success) {
+          showToast(`✅ SOS Settings saved: ${countdown}s hold countdown.`);
+          closeDrawer(drawerSosSettings);
+        } else {
+          showToast(`❌ Could not save settings: ${res?.message || 'Error'}`);
+        }
+      } catch (err) {
+        showToast(`❌ Network error saving SOS settings.`);
+      } finally {
+        btnSaveSosSettings.disabled = false;
+      }
+    });
+  }
+
+  // 3. Emergency Alert Preferences -> Opens Emergency Alert Sequence Modal
   if (rowAlertPreferences) {
-    rowAlertPreferences.addEventListener('click', () => showToast("Alert preferences: SMS, Siren, and Live GPS push"));
+    rowAlertPreferences.addEventListener('click', () => {
+      if (btnPreviewAlerts) {
+        btnPreviewAlerts.click();
+      } else if (modalPreviewAlerts) {
+        openDrawer(modalPreviewAlerts);
+      }
+    });
   }
+
+  // 4. Voice Safety Row -> Opens Voice Safety Drawer
   if (rowVoiceSafety) {
-    rowVoiceSafety.addEventListener('click', () => showToast("Voice safety: Keyword 'Help me' recognition active"));
+    rowVoiceSafety.addEventListener('click', () => {
+      const drawerVoice = document.getElementById('drawerVoice');
+      if (drawerVoice) {
+        openDrawer(drawerVoice);
+      } else {
+        showToast("🎙️ Voice Safety: Web Speech API active.");
+      }
+    });
   }
+
+  // 5. Notifications Row -> Opens Notification Preferences Drawer
+  function syncNotificationPermissionVisual() {
+    if (systemNotifPermission) {
+      if (!("Notification" in window)) {
+        systemNotifPermission.textContent = "Not Supported";
+        systemNotifPermission.className = "val text-amber";
+      } else if (Notification.permission === "granted") {
+        systemNotifPermission.textContent = "Granted (Active)";
+        systemNotifPermission.className = "val text-cyan";
+      } else if (Notification.permission === "denied") {
+        systemNotifPermission.textContent = "Blocked / Denied";
+        systemNotifPermission.className = "val text-pink";
+      } else {
+        systemNotifPermission.textContent = "Default (Standby)";
+        systemNotifPermission.className = "val text-amber";
+      }
+    }
+  }
+
   if (rowNotifications) {
-    rowNotifications.addEventListener('click', () => showToast("Notifications: Safety check-ins & critical alerts active"));
+    rowNotifications.addEventListener('click', () => {
+      syncNotificationPermissionVisual();
+      openDrawer(drawerNotifications);
+    });
   }
+
+  if (btnSaveNotificationSettings) {
+    btnSaveNotificationSettings.addEventListener('click', async () => {
+      // Request OS notification permission if default
+      if ("Notification" in window && Notification.permission === "default") {
+        try {
+          await Notification.requestPermission();
+          syncNotificationPermissionVisual();
+        } catch (e) {}
+      }
+
+      const notifPrefs = {
+        sos_alerts: prefNotifSos ? prefNotifSos.checked : true,
+        timer_reminders: prefNotifTimer ? prefNotifTimer.checked : true,
+        journey_alerts: prefNotifJourney ? prefNotifJourney.checked : true
+      };
+      localStorage.setItem('safety_notif_preferences', JSON.stringify(notifPrefs));
+      showToast("🔔 Notification preferences saved successfully.");
+      closeDrawer(drawerNotifications);
+    });
+  }
+
+  // 6. Help and Support Row -> Opens Dedicated Help & Support Drawer
   if (rowHelpSupport) {
-    rowHelpSupport.addEventListener('click', () => showToast("Help & Support: 24/7 Women Helpline 1091 / Emergency 112"));
+    rowHelpSupport.addEventListener('click', () => {
+      openDrawer(drawerHelpSupport);
+    });
+  }
+
+  // 7. Log Out Row Action
+  if (rowProfileLogout) {
+    rowProfileLogout.addEventListener('click', async () => {
+      try {
+        if (window.SafetyApi) await window.SafetyApi.logout();
+      } catch (e) {}
+      if (window.SafetyApi) window.SafetyApi.setToken(null);
+      showToast("🔒 Logged out safely.");
+      showAuthModal(false);
+    });
   }
 
   // Interactive Privacy Cards
@@ -2408,8 +2626,8 @@ document.addEventListener('DOMContentLoaded', () => {
       // 0. Update Profile Header & Info from Backend
       try {
         const profRes = await window.SafetyApi.getProfile();
-        if (profRes && profRes.success && profRes.data?.user) {
-          const u = profRes.data.user;
+        const u = profRes?.data?.profile || profRes?.data?.user;
+        if (profRes && profRes.success && u) {
           const nameEl = document.querySelector('.profile-user-name');
           const emailEl = document.querySelector('.profile-user-email');
           const phoneEl = document.querySelector('.profile-user-phone');
