@@ -19,6 +19,8 @@ require_once __DIR__ . '/../repositories/CallAttemptRepository.php';
 require_once __DIR__ . '/../repositories/EmergencySessionRepository.php';
 require_once __DIR__ . '/TelephonyProviderInterface.php';
 require_once __DIR__ . '/MockTelephonyProvider.php';
+require_once __DIR__ . '/TwilioTelephonyProvider.php';
+require_once __DIR__ . '/../config/environment.php';
 
 class EmergencyCallService
 {
@@ -36,7 +38,13 @@ class EmergencyCallService
         $this->contactRepo = $contactRepo ?? new EmergencyContactRepository();
         $this->attemptRepo = $attemptRepo ?? new CallAttemptRepository();
         $this->sessionRepo = $sessionRepo ?? new EmergencySessionRepository();
-        $this->telephony = $telephony ?? new MockTelephonyProvider();
+        if ($telephony !== null) {
+            $this->telephony = $telephony;
+        } else {
+            Environment::load();
+            $provider = Environment::get('TELEPHONY_PROVIDER', 'mock');
+            $this->telephony = ($provider === 'twilio') ? new TwilioTelephonyProvider() : new MockTelephonyProvider();
+        }
     }
 
     /**

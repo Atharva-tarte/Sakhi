@@ -848,9 +848,29 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   const btnStartTimer = document.getElementById('btnStartTimer');
+  let currentActiveTimerId = null;
+
   if (btnStartTimer) {
-    btnStartTimer.addEventListener('click', () => {
-      showToast("⏱️ Safety countdown started! Check-in scheduled.");
+    btnStartTimer.addEventListener('click', async () => {
+      let durationSec = 900;
+      const activeChip = document.querySelector('.preset-chip.active');
+      if (activeChip) {
+        const m = parseInt(activeChip.getAttribute('data-min'), 10);
+        if (!isNaN(m)) durationSec = m * 60;
+      }
+
+      if (window.SafetyApi) {
+        try {
+          const res = await window.SafetyApi.startTimer(durationSec);
+          if (res && res.success && res.data?.timer) {
+            currentActiveTimerId = res.data.timer.id;
+          }
+        } catch (err) {
+          console.warn('[Timer] Backend timer start warning:', err);
+        }
+      }
+
+      showToast(`⏱️ Safety countdown started (${Math.round(durationSec / 60)}m)! Auto-escalates if unconfirmed.`);
       setTimeout(() => closeDrawer(drawerTimer), 800);
     });
   }
@@ -1216,26 +1236,51 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Toggle: Location Privacy (Initial ON)
+  // Toggle: Location Privacy
   if (toggleLocationPrivacy) {
-    toggleLocationPrivacy.addEventListener('click', () => {
+    toggleLocationPrivacy.addEventListener('click', async () => {
       const isNowActive = toggleLocationPrivacy.classList.toggle('active');
       toggleLocationPrivacy.setAttribute('aria-checked', isNowActive ? 'true' : 'false');
+      if (window.SafetyApi) {
+        await window.SafetyApi.updatePrivacySettings({ location_privacy: isNowActive }).catch(() => {});
+      }
       showToast(isNowActive 
         ? "🛡️ Location privacy enabled: Only during safety/emergency modes" 
         : "⚠️ Location privacy disabled: Standard continuous location tracking");
     });
   }
 
-  // Toggle: Location History (Initial OFF)
+  // Toggle: Location History
   if (toggleLocationHistory) {
-    toggleLocationHistory.addEventListener('click', () => {
+    toggleLocationHistory.addEventListener('click', async () => {
       const isNowActive = toggleLocationHistory.classList.toggle('active');
       toggleLocationHistory.setAttribute('aria-checked', isNowActive ? 'true' : 'false');
+      if (window.SafetyApi) {
+        await window.SafetyApi.updatePrivacySettings({ location_history: isNowActive }).catch(() => {});
+      }
       showToast(isNowActive 
         ? "🗺️ Route history recording enabled" 
         : "🔒 Route history cleared & disabled");
     });
+  }
+
+  // Load existing privacy settings
+  if (window.SafetyApi) {
+    window.SafetyApi.getPrivacySettings().then(res => {
+      if (res && res.success && res.data?.settings) {
+        const s = res.data.settings;
+        if (toggleLocationPrivacy && typeof s.location_privacy !== 'undefined') {
+          const act = Boolean(s.location_privacy);
+          toggleLocationPrivacy.classList.toggle('active', act);
+          toggleLocationPrivacy.setAttribute('aria-checked', act ? 'true' : 'false');
+        }
+        if (toggleLocationHistory && typeof s.location_history !== 'undefined') {
+          const act = Boolean(s.location_history);
+          toggleLocationHistory.classList.toggle('active', act);
+          toggleLocationHistory.setAttribute('aria-checked', act ? 'true' : 'false');
+        }
+      }
+    }).catch(() => {});
   }
 
   // Interactive Profile Rows
@@ -1283,8 +1328,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (btnConfirmDeleteData) {
-    btnConfirmDeleteData.addEventListener('click', () => {
+    btnConfirmDeleteData.addEventListener('click', async () => {
       if (modalDeleteDataConfirm) modalDeleteDataConfirm.classList.remove('active');
+      if (window.SafetyApi) {
+        try {
+          await window.SafetyApi.deleteAllData();
+        } catch (e) {
+          console.warn('[Privacy] Delete all data warning:', e);
+        }
+      }
       closePrivacyScreen();
       showToast("🗑️ All local cache and telemetry records purged successfully.");
     });
@@ -1621,7 +1673,7 @@ document.addEventListener('DOMContentLoaded', () => {
     aiCard.className = 'ai-response-card';
     aiCard.innerHTML = `
       <p class="ai-response-text">
-        Understood. Please stay in a well-lit location, keep your phone unlocked, and reach out to someone you trust if you feel uneasy.
+        Analyzing situation...
       </p>
     `;
 
@@ -1632,6 +1684,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     inputAiChat.value = '';
+
+    if (window.SafetyApi) {
+      window.SafetyApi.sendAssistantMessage(text).then(res => {
+        const p = aiCard.querySelector('.ai-response-text');
+        if (res && res.success && res.data?.response) {
+          if (p) p.textContent = res.data.response;
+        } else {
+          if (p) p.textContent = "Understood. Please stay in a well-lit location, keep your phone unlocked, and reach out to someone you trust if you feel uneasy.";
+        }
+      }).catch(() => {
+        const p = aiCard.querySelector('.ai-response-text');
+        if (p) p.textContent = "Understood. Please stay in a well-lit location, keep your phone unlocked, and reach out to someone you trust if you feel uneasy.";
+      });
+    }
+
     showToast("Safety guidance updated.");
   }
 
@@ -1697,48 +1764,79 @@ document.addEventListener('DOMContentLoaded', () => {
   const previewSequenceList = document.getElementById('previewSequenceList');
   const btnClosePreviewAlerts = document.getElementById('btnClosePreviewAlerts');
 
-  // Default Mock Contacts matching reference image
-  let emergencyContactsList = [
-    {
-      id: 'contact-mother',
-      name: 'Mother',
-      relation: 'Primary contact',
-      phone: '+91 98220 12345',
-      avatarLetter: 'M',
-      avatarClass: 'avatar-purple',
-      badgeClass: 'badge-purple',
-      priority: 1,
-      call: true,
-      sms: true,
-      app: true
-    },
-    {
-      id: 'contact-father',
-      name: 'Father',
-      relation: 'Family',
-      phone: '+91 98220 54321',
-      avatarLetter: 'F',
-      avatarClass: 'avatar-blue',
-      badgeClass: 'badge-blue',
-      priority: 2,
-      call: true,
-      sms: false,
-      app: true
-    },
-    {
-      id: 'contact-bestfriend',
-      name: 'Best friend',
-      relation: 'Friend',
-      phone: '+91 98220 99887',
-      avatarLetter: 'B',
-      avatarClass: 'avatar-magenta',
-      badgeClass: 'badge-magenta',
-      priority: 3,
-      call: false,
-      sms: true,
-      app: false
+  // Default Contacts - Synchronized with Database via SafetyApi
+  let emergencyContactsList = [];
+
+  async function loadEmergencyContactsFromBackend() {
+    try {
+      if (window.SafetyApi) {
+        const res = await window.SafetyApi.getContacts();
+        if (res && res.success && Array.isArray(res.data?.contacts)) {
+          emergencyContactsList = res.data.contacts.map((c, index) => ({
+            id: c.id,
+            name: c.name,
+            relation: c.relationship || 'Emergency Contact',
+            phone: c.phone_number,
+            avatarLetter: (c.name || 'C').charAt(0).toUpperCase(),
+            avatarClass: c.avatar_class || (index === 0 ? 'avatar-purple' : index === 1 ? 'avatar-blue' : 'avatar-magenta'),
+            badgeClass: c.badge_class || (index === 0 ? 'badge-purple' : index === 1 ? 'badge-blue' : 'badge-magenta'),
+            priority: parseInt(c.priority, 10) || (index + 1),
+            call: Boolean(c.call_enabled),
+            sms: Boolean(c.sms_enabled),
+            app: Boolean(c.push_enabled || c.whatsapp_location_enabled)
+          }));
+          renderContactsCardsList();
+          return;
+        }
+      }
+    } catch (e) {
+      console.warn('[Contacts] Failed to fetch from backend, using default fallback:', e);
     }
-  ];
+
+    // Fallback default contacts if backend unreached
+    emergencyContactsList = [
+      {
+        id: 'contact_mother',
+        name: 'Mother',
+        relation: 'Primary contact',
+        phone: '+91 98220 12345',
+        avatarLetter: 'M',
+        avatarClass: 'avatar-purple',
+        badgeClass: 'badge-purple',
+        priority: 1,
+        call: true,
+        sms: true,
+        app: true
+      },
+      {
+        id: 'contact_father',
+        name: 'Father',
+        relation: 'Family',
+        phone: '+91 98220 54321',
+        avatarLetter: 'F',
+        avatarClass: 'avatar-blue',
+        badgeClass: 'badge-blue',
+        priority: 2,
+        call: true,
+        sms: false,
+        app: true
+      },
+      {
+        id: 'contact_bestfriend',
+        name: 'Best friend',
+        relation: 'Friend',
+        phone: '+91 98220 99887',
+        avatarLetter: 'B',
+        avatarClass: 'avatar-magenta',
+        badgeClass: 'badge-magenta',
+        priority: 3,
+        call: false,
+        sms: true,
+        app: false
+      }
+    ];
+    renderContactsCardsList();
+  }
 
   let currentEditingContactId = null;
   let draggedContactIndex = null;
@@ -1913,6 +2011,11 @@ document.addEventListener('DOMContentLoaded', () => {
           emergencyContactsList.forEach((c, i) => c.priority = i + 1);
           renderContactsCardsList();
           showToast(`Priority updated: ${movedContact.name} is now #${movedContact.priority}`);
+          if (window.SafetyApi) {
+            window.SafetyApi.reorderContacts(emergencyContactsList.map(c => c.id)).catch(err => {
+              console.warn('[Contacts] Failed to persist reorder to backend:', err);
+            });
+          }
         }
       });
 
@@ -1979,13 +2082,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Save Contact Changes
   if (btnSaveContact) {
-    btnSaveContact.addEventListener('click', () => {
+    btnSaveContact.addEventListener('click', async () => {
       const contact = emergencyContactsList.find(c => c.id === currentEditingContactId);
       if (contact) {
         contact.call = toggleEditCall.classList.contains('active');
         contact.sms = toggleEditSms.classList.contains('active');
         contact.app = toggleEditApp.classList.contains('active');
         showToast(`Settings saved for ${contact.name}`);
+
+        if (window.SafetyApi) {
+          try {
+            await window.SafetyApi.updateContact(contact.id, {
+              call_enabled: contact.call,
+              sms_enabled: contact.sms,
+              push_enabled: contact.app,
+              whatsapp_location_enabled: contact.app
+            });
+          } catch (err) {
+            console.warn('[Contacts] Error saving contact to backend:', err);
+          }
+        }
       }
       showContactsListScreen();
     });
@@ -2016,13 +2132,22 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (btnConfirmDeleteContact) {
-    btnConfirmDeleteContact.addEventListener('click', () => {
+    btnConfirmDeleteContact.addEventListener('click', async () => {
       if (modalDeleteContactConfirm) modalDeleteContactConfirm.classList.remove('active');
-      emergencyContactsList = emergencyContactsList.filter(c => c.id !== currentEditingContactId);
+      const deletedId = currentEditingContactId;
+      emergencyContactsList = emergencyContactsList.filter(c => c.id !== deletedId);
       // Recalculate priorities
       emergencyContactsList.forEach((c, i) => c.priority = i + 1);
       showContactsListScreen();
       showToast("🗑️ Contact removed from emergency alerts.");
+
+      if (window.SafetyApi && deletedId) {
+        try {
+          await window.SafetyApi.deleteContact(deletedId);
+        } catch (err) {
+          console.warn('[Contacts] Error deleting contact from backend:', err);
+        }
+      }
     });
   }
 
@@ -2075,7 +2200,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Confirm Add Contact
   if (btnConfirmAddContact) {
-    btnConfirmAddContact.addEventListener('click', () => {
+    btnConfirmAddContact.addEventListener('click', async () => {
       const name = inputAddContactName ? (inputAddContactName.value.trim() || 'Trusted Contact') : 'Trusted Contact';
       const relation = selectAddContactRelation ? selectAddContactRelation.value : 'Family';
       const phone = inputAddContactPhone ? (inputAddContactPhone.value.trim() || '+91 98220 00000') : '+91 98220 00000';
@@ -2099,6 +2224,27 @@ document.addEventListener('DOMContentLoaded', () => {
       if (modalAddContact) modalAddContact.classList.remove('active');
       renderContactsCardsList();
       showToast(`✅ Added ${name} to Emergency Contacts (Priority #${newContact.priority})`);
+
+      if (window.SafetyApi) {
+        try {
+          const res = await window.SafetyApi.createContact({
+            name: newContact.name,
+            phone_number: newContact.phone,
+            relationship: newContact.relation,
+            call_enabled: newContact.call,
+            sms_enabled: newContact.sms,
+            push_enabled: newContact.app,
+            whatsapp_location_enabled: newContact.app,
+            avatar_class: newContact.avatarClass,
+            badge_class: newContact.badgeClass
+          });
+          if (res && res.success && res.data?.contact) {
+            newContact.id = res.data.contact.id;
+          }
+        } catch (err) {
+          console.warn('[Contacts] Error adding contact to backend:', err);
+        }
+      }
     });
   }
 
@@ -2139,8 +2285,130 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Initial render of contacts list
-  renderContactsCardsList();
+  // =========================================================================
+  // 21. REAL ACTIVITY HISTORY DATA BINDING (BACKEND SYNCHRONIZATION)
+  // =========================================================================
+  async function renderHistoryFromBackend() {
+    const historyContainer = document.querySelector('#viewHistory .history-timeline');
+    if (!historyContainer || !window.SafetyApi) return;
+
+    try {
+      const res = await window.SafetyApi.getEmergencyHistory();
+      if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
+        historyContainer.innerHTML = '';
+        res.data.forEach(item => {
+          const itemEl = document.createElement('div');
+          itemEl.className = 'history-item';
+          const isResolved = item.status === 'RESOLVED';
+          const bulletColor = isResolved ? 'green' : (item.status === 'ACTIVE' ? 'red' : 'blue');
+          
+          let dateStr = 'Recent';
+          try {
+            const dt = new Date(item.started_at);
+            dateStr = dt.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' +
+                      dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          } catch (e) {
+            dateStr = item.started_at || 'Recent';
+          }
+
+          itemEl.innerHTML = `
+            <div class="history-bullet ${bulletColor}"></div>
+            <div class="history-content">
+              <div class="history-time-row">
+                <span class="history-time">${escapeHtml(dateStr)}</span>
+                <span class="history-tag">${escapeHtml(item.session_type || 'SOS')}</span>
+              </div>
+              <h5>${escapeHtml(item.session_type === 'SOS' ? 'SOS Emergency Alert' : (item.session_type || 'Safety Event'))}</h5>
+              <p>Status: <strong>${escapeHtml(item.status)}</strong> &bull; Calls: ${item.calls_count || 0} &bull; Alerts Dispatched: ${item.alerts_count || 0}</p>
+            </div>
+          `;
+          historyContainer.appendChild(itemEl);
+        });
+      }
+    } catch (e) {
+      console.warn('[History] Could not load backend events:', e);
+    }
+  }
+
+  // Load history when tab is clicked
+  const historyTab = document.querySelector('.nav-tab-item[data-view="viewHistory"]');
+  if (historyTab) {
+    historyTab.addEventListener('click', () => {
+      renderHistoryFromBackend();
+    });
+  }
+
+  // =========================================================================
+  // 22. ACTIVE SESSION RESTORATION (RELOAD RESILIENCE PROTOCOL)
+  // =========================================================================
+  async function restoreActiveBackendSessions() {
+    if (!window.SafetyApi) return;
+
+    try {
+      // 0. Update Profile Header & Info from Backend
+      try {
+        const profRes = await window.SafetyApi.getProfile();
+        if (profRes && profRes.success && profRes.data?.user) {
+          const u = profRes.data.user;
+          const nameEl = document.querySelector('.profile-user-name');
+          const emailEl = document.querySelector('.profile-user-email');
+          const phoneEl = document.querySelector('.profile-user-phone');
+          const avatarEl = document.querySelector('.profile-avatar-circle span');
+          if (nameEl) nameEl.textContent = u.name || 'Atharva';
+          if (emailEl) emailEl.textContent = u.email || 'atharva@safety.app';
+          if (phoneEl) phoneEl.textContent = u.phone || '+91 98220 12345';
+          if (avatarEl) avatarEl.textContent = (u.name || 'A').charAt(0).toUpperCase();
+        }
+      } catch (pe) {
+        console.warn('[Profile] Profile sync warning:', pe);
+      }
+
+      // 1. Check for active SOS emergency
+      const sosRes = await window.SafetyApi.getActiveEmergency();
+      if (sosRes && sosRes.success && sosRes.data?.session) {
+        console.log('[Restore] Active SOS session found on backend:', sosRes.data.session.id);
+        transitionToSosActive();
+        showToast("🚨 Active emergency session restored.");
+        return;
+      }
+
+      // 2. Check for active Location Sharing
+      const shareRes = await window.SafetyApi.getActiveShares();
+      if (shareRes && shareRes.success && Array.isArray(shareRes.data?.shares) && shareRes.data.shares.length > 0) {
+        console.log('[Restore] Active location shares found on backend');
+        openLocationSharingFlow('active');
+        showToast("📍 Active location sharing session restored.");
+        return;
+      }
+
+      // 3. Check for active Journey
+      const journeyRes = await window.SafetyApi.getActiveJourney();
+      if (journeyRes && journeyRes.success && journeyRes.data?.journey) {
+        const j = journeyRes.data.journey;
+        console.log('[Restore] Active journey session found on backend:', j.id);
+        currentDestination = j.destination_name || currentDestination;
+        openJourneyFlow('active');
+        showToast("🚀 Active journey restored.");
+        return;
+      }
+
+      // 4. Check for active Safety Timer
+      const timerRes = await window.SafetyApi.getActiveTimer();
+      if (timerRes && timerRes.success && timerRes.data?.timer) {
+        const t = timerRes.data.timer;
+        console.log('[Restore] Active safety timer found on backend:', t.id);
+        currentActiveTimerId = t.id;
+        showToast("⏱️ Active safety timer countdown in progress.");
+      }
+    } catch (e) {
+      console.warn('[Restore] Active session inspection warning:', e);
+    }
+  }
+
+  // Initial render of contacts list, history, and active sessions
+  loadEmergencyContactsFromBackend();
+  renderHistoryFromBackend();
+  restoreActiveBackendSessions();
 
   // Global test hooks for prototype inspection
   window.openEmergencyFlow = openEmergencyFlow;

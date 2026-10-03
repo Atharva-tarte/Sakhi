@@ -34,6 +34,9 @@ class Environment
             'RATE_LIMIT_MAX_REQUESTS' => '120',
             'TELEPHONY_PROVIDER' => 'mock',
             'SMS_PROVIDER' => 'mock',
+            'TWILIO_ACCOUNT_SID' => '',
+            'TWILIO_AUTH_TOKEN' => '',
+            'TWILIO_PHONE_NUMBER' => '',
             'WHATSAPP_PROVIDER' => 'mock', // 'mock', 'cloud_api', 'meta_graph'
             'WHATSAPP_PHONE_NUMBER_ID' => '',
             'WHATSAPP_ACCESS_TOKEN' => '',

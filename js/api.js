@@ -80,8 +80,11 @@ window.SafetyApi = (function () {
     getToken,
     setToken,
 
-    // Health
+    // Health & Auth
     checkHealth: () => request('/health', { method: 'GET' }),
+    login: (email, password) => request('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
+    register: (userData) => request('/auth/register', { method: 'POST', body: JSON.stringify(userData) }),
+    logout: () => request('/auth/logout', { method: 'POST' }),
 
     // User Profile
     getProfile: () => request('/user/profile', { method: 'GET' }),
@@ -158,7 +161,7 @@ window.SafetyApi = (function () {
     updateSafetyPreferences: (data) => request('/safety/preferences', { method: 'PUT', body: JSON.stringify(data) }),
 
     // Privacy & Data Management
-    getPrivacySettings: () => request('/api/privacy', { method: 'GET' }),
+    getPrivacySettings: () => request('/privacy', { method: 'GET' }),
     updatePrivacySettings: (data) => request('/privacy', { method: 'PUT', body: JSON.stringify(data) }),
     deleteAllData: () => request('/privacy/delete-all', { method: 'POST', body: JSON.stringify({ confirm: true }) }),
     pruneLocations: () => request('/privacy/prune-locations', { method: 'POST' }),

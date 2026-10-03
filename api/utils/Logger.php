@@ -48,4 +48,16 @@ class Logger
         $uid = $userId ?? ($details['user_id'] ?? null);
         self::audit($eventType, $uid, $details);
     }
+
+    public static function warn(string $message, ?array $context = null): void
+    {
+        error_log("[WARNING] $message" . ($context ? ' ' . json_encode($context) : ''));
+        self::audit('WARNING_LOG', null, ['message' => $message, 'context' => $context]);
+    }
+
+    public static function error(string $message, ?array $context = null): void
+    {
+        error_log("[ERROR] $message" . ($context ? ' ' . json_encode($context) : ''));
+        self::audit('ERROR_LOG', null, ['message' => $message, 'context' => $context]);
+    }
 }

@@ -55,6 +55,11 @@ class SafetyController
         Response::success(null, 'Safety check confirmed. You are safe.');
     }
 
+    public function checkin(array $user, string $timerId): void
+    {
+        $this->confirmTimer($user, $timerId);
+    }
+
     public function cancelTimer(array $user, string $timerId): void
     {
         $this->timerRepo->updateStatus($timerId, $user['id'], 'cancelled');
