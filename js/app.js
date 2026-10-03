@@ -1649,8 +1649,43 @@ document.addEventListener('DOMContentLoaded', () => {
   function customAiQuery(queryText) {
     showAiStateB('followed');
     if (chatUserMsgText) chatUserMsgText.textContent = queryText;
-    if (chatAiResponseText) {
-      chatAiResponseText.textContent = "I hear you. Remember you are in control. Here are recommended safety measures:";
+    if (chatAiResponseText) chatAiResponseText.textContent = "Analyzing safety context...";
+
+    if (window.SafetyApi) {
+      window.SafetyApi.sendAssistantMessage(queryText).then(res => {
+        if (res && res.success && res.data) {
+          const d = res.data;
+          if (chatAiResponseText) chatAiResponseText.textContent = d.message;
+          if (d.recommendations && aiRecommendationsList) {
+            aiRecommendationsList.innerHTML = '';
+            d.recommendations.forEach(rec => {
+              const card = document.createElement('div');
+              card.className = `ai-recommendation-card ${rec.isSos ? 'rec-sos-card' : ''}`;
+              card.id = rec.id;
+              card.setAttribute('role', 'button');
+              card.setAttribute('tabindex', '0');
+              card.innerHTML = `
+                <div class="rec-icon-box ${rec.isSos ? 'red' : 'teal'}">
+                  <span style="font-size: 16px;">${rec.isSos ? '🚨' : '🛡️'}</span>
+                </div>
+                <span class="rec-card-text">${escapeHtml(rec.text)}</span>
+                ${rec.isSos ? '<div class="rec-card-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></div>' : ''}
+              `;
+              card.addEventListener('click', () => handleRecClick(rec));
+              aiRecommendationsList.appendChild(card);
+            });
+          }
+          if (d.follow_up_question) {
+            const followUpEl = document.createElement('div');
+            followUpEl.className = 'ai-followup-box';
+            followUpEl.style.cssText = 'padding: 10px 14px; background: rgba(45, 212, 191, 0.08); border-left: 3px solid #2DD4BF; border-radius: 8px; margin-top: 12px; font-size: 12px; color: #E2E8F0;';
+            followUpEl.textContent = `💡 ${d.follow_up_question}`;
+            aiRecommendationsList.appendChild(followUpEl);
+          }
+        }
+      }).catch(err => {
+        console.warn('[AI] Error querying safety assistant:', err);
+      });
     }
   }
 
@@ -1660,7 +1695,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const text = inputAiChat.value.trim();
     if (!text) return;
 
-    // Append new bubble row
+    // Append new user bubble row
     const userRow = document.createElement('div');
     userRow.className = 'ai-user-bubble-row';
     userRow.innerHTML = `
@@ -1673,8 +1708,9 @@ document.addEventListener('DOMContentLoaded', () => {
     aiCard.className = 'ai-response-card';
     aiCard.innerHTML = `
       <p class="ai-response-text">
-        Analyzing situation...
+        Thinking through your situation...
       </p>
+      <div class="ai-dynamic-actions-row" style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;"></div>
     `;
 
     if (aiChatThreadContainer) {
@@ -1688,19 +1724,43 @@ document.addEventListener('DOMContentLoaded', () => {
     if (window.SafetyApi) {
       window.SafetyApi.sendAssistantMessage(text).then(res => {
         const p = aiCard.querySelector('.ai-response-text');
-        if (res && res.success && res.data?.response) {
-          if (p) p.textContent = res.data.response;
+        const actionsRow = aiCard.querySelector('.ai-dynamic-actions-row');
+        if (res && res.success && res.data) {
+          const d = res.data;
+          if (p) p.textContent = d.message;
+
+          if (d.recommendations && actionsRow) {
+            actionsRow.innerHTML = '';
+            d.recommendations.forEach(rec => {
+              const btn = document.createElement('button');
+              btn.className = `btn-action-primary ${rec.isSos ? 'red' : 'teal'}`;
+              btn.style.cssText = 'padding: 8px 12px; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; border-radius: 8px; border: none; display: flex; align-items: center; gap: 8px;';
+              btn.innerHTML = `<span>${rec.isSos ? '🚨' : '👉'}</span> <span>${escapeHtml(rec.text)}</span>`;
+              btn.addEventListener('click', () => handleRecClick(rec));
+              actionsRow.appendChild(btn);
+            });
+          }
+
+          if (d.follow_up_question) {
+            const followEl = document.createElement('div');
+            followEl.style.cssText = 'padding: 8px 12px; background: rgba(45, 212, 191, 0.08); border-left: 3px solid #2DD4BF; border-radius: 6px; font-size: 11px; color: #CBD5E1; margin-top: 8px;';
+            followEl.textContent = `💡 ${d.follow_up_question}`;
+            aiCard.appendChild(followEl);
+          }
         } else {
           if (p) p.textContent = "Understood. Please stay in a well-lit location, keep your phone unlocked, and reach out to someone you trust if you feel uneasy.";
         }
+        if (aiChatThreadContainer) aiChatThreadContainer.scrollTop = aiChatThreadContainer.scrollHeight;
       }).catch(() => {
         const p = aiCard.querySelector('.ai-response-text');
         if (p) p.textContent = "Understood. Please stay in a well-lit location, keep your phone unlocked, and reach out to someone you trust if you feel uneasy.";
+        if (aiChatThreadContainer) aiChatThreadContainer.scrollTop = aiChatThreadContainer.scrollHeight;
       });
     }
 
     showToast("Safety guidance updated.");
   }
+
 
   function escapeHtml(string) {
     const div = document.createElement('div');
@@ -2405,10 +2465,179 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Initial render of contacts list, history, and active sessions
-  loadEmergencyContactsFromBackend();
-  renderHistoryFromBackend();
-  restoreActiveBackendSessions();
+  // =========================================================================
+  // 23. REAL AUTHENTICATION & LOGIN/REGISTER MODAL CONTROLLER
+  // =========================================================================
+  const modalAuth = document.getElementById('modalAuth');
+  const tabAuthLogin = document.getElementById('tabAuthLogin');
+  const tabAuthRegister = document.getElementById('tabAuthRegister');
+  const formAuthLogin = document.getElementById('formAuthLogin');
+  const formAuthRegister = document.getElementById('formAuthRegister');
+  const authModalTitle = document.getElementById('authModalTitle');
+
+  function showAuthModal(isRegister = false) {
+    if (!modalAuth) return;
+    modalAuth.classList.add('active');
+    if (isRegister) {
+      if (tabAuthLogin) { tabAuthLogin.style.background = 'transparent'; tabAuthLogin.style.color = '#94A3B8'; }
+      if (tabAuthRegister) { tabAuthRegister.style.background = '#2DD4BF'; tabAuthRegister.style.color = '#070B14'; }
+      if (formAuthLogin) formAuthLogin.style.display = 'none';
+      if (formAuthRegister) formAuthRegister.style.display = 'block';
+      if (authModalTitle) authModalTitle.textContent = 'Create Safety Profile';
+    } else {
+      if (tabAuthLogin) { tabAuthLogin.style.background = '#2DD4BF'; tabAuthLogin.style.color = '#070B14'; }
+      if (tabAuthRegister) { tabAuthRegister.style.background = 'transparent'; tabAuthRegister.style.color = '#94A3B8'; }
+      if (formAuthLogin) formAuthLogin.style.display = 'block';
+      if (formAuthRegister) formAuthRegister.style.display = 'none';
+      if (authModalTitle) authModalTitle.textContent = 'Sign In to Guardian';
+    }
+  }
+
+  function hideAuthModal() {
+    if (modalAuth) modalAuth.classList.remove('active');
+  }
+
+  if (tabAuthLogin) tabAuthLogin.addEventListener('click', () => showAuthModal(false));
+  if (tabAuthRegister) tabAuthRegister.addEventListener('click', () => showAuthModal(true));
+
+  if (formAuthLogin) {
+    formAuthLogin.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('authLoginEmail')?.value.trim();
+      const password = document.getElementById('authLoginPassword')?.value;
+      if (!email || !password) return;
+
+      const btn = document.getElementById('btnSubmitLogin');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await window.SafetyApi.login(email, password);
+        if (res && res.success && res.data?.token) {
+          window.SafetyApi.setToken(res.data.token);
+          hideAuthModal();
+          showToast(`✅ Welcome back, ${res.data.user?.name || 'Guardian'}!`);
+          loadEmergencyContactsFromBackend();
+          renderHistoryFromBackend();
+          restoreActiveBackendSessions();
+        } else {
+          showToast(`❌ Login failed: ${res.message || 'Invalid credentials'}`);
+        }
+      } catch (err) {
+        showToast(`❌ Network error: ${err.message}`);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
+
+  if (formAuthRegister) {
+    formAuthRegister.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const name = document.getElementById('authRegName')?.value.trim();
+      const email = document.getElementById('authRegEmail')?.value.trim();
+      const phone = document.getElementById('authRegPhone')?.value.trim();
+      const password = document.getElementById('authRegPassword')?.value;
+      if (!name || !email || !phone || !password) return;
+
+      const btn = document.getElementById('btnSubmitRegister');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await window.SafetyApi.register({ name, email, phone, password });
+        if (res && res.success && res.data?.token) {
+          window.SafetyApi.setToken(res.data.token);
+          hideAuthModal();
+          showToast(`🎉 Account created! Welcome, ${name}!`);
+          loadEmergencyContactsFromBackend();
+          renderHistoryFromBackend();
+          restoreActiveBackendSessions();
+        } else {
+          showToast(`❌ Registration error: ${res.message || 'Could not register'}`);
+        }
+      } catch (err) {
+        showToast(`❌ Network error: ${err.message}`);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    });
+  }
+
+  // Listen for unauthorized 401 events from SafetyApi
+  window.addEventListener('auth:unauthorized', () => {
+    showToast("⚠️ Session expired. Please sign in.");
+    showAuthModal(false);
+  });
+
+  // Profile Logout button wiring
+  const btnLogout = document.querySelector('.profile-logout-btn, #btnLogout');
+  if (btnLogout) {
+    btnLogout.addEventListener('click', async () => {
+      await window.SafetyApi.logout();
+      window.SafetyApi.setToken(null);
+      showToast("🔒 Logged out safely.");
+      showAuthModal(false);
+    });
+  }
+
+  // =========================================================================
+  // 24. VOICE SAFETY WEB SPEECH API WIRING
+  // =========================================================================
+  const btnToggleVoiceListen = document.getElementById('btnToggleVoiceListen');
+  const btnToggleVoiceListenText = document.getElementById('btnToggleVoiceListenText');
+  const voiceMicStatus = document.getElementById('voiceMicStatus');
+  const voiceMicVisual = document.getElementById('voiceMicVisual');
+
+  if (btnToggleVoiceListen && window.VoiceSafetyController) {
+    btnToggleVoiceListen.addEventListener('click', () => {
+      if (!window.VoiceSafetyController.isSupported()) {
+        showToast("⚠️ Web Speech API not supported on this browser.");
+        return;
+      }
+
+      if (window.VoiceSafetyController.isListening()) {
+        window.VoiceSafetyController.stopListening();
+        if (btnToggleVoiceListenText) btnToggleVoiceListenText.textContent = "Start Voice Guardian";
+        if (voiceMicStatus) {
+          voiceMicStatus.textContent = "Standby / Inactive";
+          voiceMicStatus.className = "val text-amber";
+        }
+        if (voiceMicVisual) voiceMicVisual.classList.remove('active');
+        showToast("🎙️ Voice listening stopped.");
+      } else {
+        const started = window.VoiceSafetyController.startListening();
+        if (started) {
+          if (btnToggleVoiceListenText) btnToggleVoiceListenText.textContent = "Stop Voice Guardian";
+          if (voiceMicStatus) {
+            voiceMicStatus.textContent = "Active & Listening";
+            voiceMicStatus.className = "val text-emerald";
+          }
+          if (voiceMicVisual) voiceMicVisual.classList.add('active');
+          showToast("🎙️ Voice Guardian active: say 'Help Me Guardian' to trigger SOS");
+        } else {
+          showToast("❌ Microphone permission denied or unavailable");
+        }
+      }
+    });
+
+    window.addEventListener('voice-safety:trigger-detected', (e) => {
+      showToast(`🚨 Distress phrase detected: "${e.detail.phrase}"! Opening SOS.`);
+      openEmergencyFlow('activation');
+    });
+
+    window.addEventListener('voice-safety:permission-denied', () => {
+      showToast("❌ Microphone access was denied in browser permissions.");
+      if (voiceMicStatus) voiceMicStatus.textContent = "Permission Denied";
+      if (voiceMicVisual) voiceMicVisual.classList.remove('active');
+    });
+  }
+
+  // Initial check: if no auth token is present, present auth modal
+  if (!window.SafetyApi.getToken()) {
+    showAuthModal(false);
+  } else {
+    // Initial render of contacts list, history, and active sessions
+    loadEmergencyContactsFromBackend();
+    renderHistoryFromBackend();
+    restoreActiveBackendSessions();
+  }
 
   // Global test hooks for prototype inspection
   window.openEmergencyFlow = openEmergencyFlow;
@@ -2424,4 +2653,6 @@ document.addEventListener('DOMContentLoaded', () => {
   window.openEmergencyContactsFlow = openEmergencyContactsFlow;
   window.closeEmergencyContactsFlow = closeEmergencyContactsFlow;
   window.openEditContactScreen = openEditContactScreen;
+  window.showAuthModal = showAuthModal;
 });
+

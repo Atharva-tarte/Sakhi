@@ -1,0 +1,10 @@
+#!/bin/bash
+# ================================================================
+# Gavali App Safety Timer Worker Linux Crontab Configuration
+# ================================================================
+# Runs the Safety Timer background worker every minute to inspect
+# active timers and auto-trigger SOS emergency escalation if expired.
+
+# Run: crontab -e
+# Add the following line:
+* * * * * /usr/bin/php /var/www/html/api/workers/timer_worker.php >> /var/log/gavali_timer_worker.log 2>&1

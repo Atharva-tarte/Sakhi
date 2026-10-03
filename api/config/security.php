@@ -23,12 +23,33 @@ class SecurityConfig
         // Content-Type default
         header('Content-Type: application/json; charset=utf-8');
 
-        // CORS Handling
-        $allowedOrigin = Environment::get('APP_URL', '*');
-        header('Access-Control-Allow-Origin: ' . $allowedOrigin);
+        // CORS Handling: Explicit origin validation
+        $httpOrigin = $_SERVER['HTTP_ORIGIN'] ?? '';
+        $appUrl = (string)Environment::get('APP_URL', 'http://localhost');
+        $parsedApp = parse_url($appUrl, PHP_URL_HOST);
+
+        $allowedOrigins = [
+            'http://localhost',
+            'http://127.0.0.1',
+            $appUrl
+        ];
+
+        $matchedOrigin = '*';
+        if (!empty($httpOrigin)) {
+            $originHost = parse_url($httpOrigin, PHP_URL_HOST);
+            if ($originHost === 'localhost' || $originHost === '127.0.0.1' || $originHost === $parsedApp) {
+                $matchedOrigin = $httpOrigin;
+            } else {
+                $matchedOrigin = $appUrl;
+            }
+        }
+
+        header('Access-Control-Allow-Origin: ' . $matchedOrigin);
+        header('Access-Control-Allow-Credentials: true');
         header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
         header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With, X-Session-Token');
         header('Access-Control-Max-Age: 86400');
+
 
         if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
             http_response_code(200);

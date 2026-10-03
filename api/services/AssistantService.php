@@ -1,117 +1,146 @@
 <?php
 /**
- * AI Safety Assistant Service
+ * AI Safety Assistant Service (Refactored & Upgraded)
  * AI-Based Women Safety & Security Alert System
  * 
- * Strict Safety Guardrail:
- * The AI assistant advises on practical de-escalation & safety steps.
- * It NEVER claims to detect danger, identify persons, or activate emergencies automatically.
+ * Manages conversational safety reasoning with multi-turn bounded memory,
+ * sanitized application context injection, external LLM provider delegation,
+ * and deterministic instant fallback with zero loss of functionality.
  */
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/AIProviderInterface.php';
+require_once __DIR__ . '/RuleBasedSafetyAdvisor.php';
+require_once __DIR__ . '/ExternalLLMProvider.php';
 require_once __DIR__ . '/../repositories/AssistantRepository.php';
+require_once __DIR__ . '/../repositories/EmergencySessionRepository.php';
+require_once __DIR__ . '/../repositories/EmergencyContactRepository.php';
+require_once __DIR__ . '/../repositories/SafetyTimerRepository.php';
+require_once __DIR__ . '/../repositories/JourneyRepository.php';
+require_once __DIR__ . '/../config/environment.php';
+require_once __DIR__ . '/../utils/Logger.php';
 
 class AssistantService
 {
     private AssistantRepository $assistantRepo;
+    private EmergencySessionRepository $sessionRepo;
+    private EmergencyContactRepository $contactRepo;
+    private SafetyTimerRepository $timerRepo;
+    private JourneyRepository $journeyRepo;
+    private AIProviderInterface $primaryProvider;
+    private RuleBasedSafetyAdvisor $fallbackAdvisor;
 
-    public function __construct(?AssistantRepository $assistantRepo = null)
-    {
+    public function __construct(
+        ?AssistantRepository $assistantRepo = null,
+        ?AIProviderInterface $primaryProvider = null
+    ) {
+        Environment::load();
         $this->assistantRepo = $assistantRepo ?? new AssistantRepository();
+        $this->sessionRepo = new EmergencySessionRepository();
+        $this->contactRepo = new EmergencyContactRepository();
+        $this->timerRepo = new SafetyTimerRepository();
+        $this->journeyRepo = new JourneyRepository();
+
+        $this->fallbackAdvisor = new RuleBasedSafetyAdvisor();
+
+        if ($primaryProvider !== null) {
+            $this->primaryProvider = $primaryProvider;
+        } else {
+            $apiKey = (string)Environment::get('AI_API_KEY', '');
+            if (!empty($apiKey) && Environment::get('AI_PROVIDER') !== 'mock' && Environment::get('AI_PROVIDER') !== 'rule_based') {
+                $this->primaryProvider = new ExternalLLMProvider();
+            } else {
+                $this->primaryProvider = $this->fallbackAdvisor;
+            }
+        }
     }
 
     public function processMessage(string $userId, string $userMessage): array
     {
         $cleanMsg = trim($userMessage);
-        $lower = strtolower($cleanMsg);
-
-        // Scenario Detection & Safe Advice
-        if (str_contains($lower, 'follow') || str_contains($lower, 'behind me') || str_contains($lower, 'stalk')) {
-            $scenario = 'followed';
-            $aiText = "That sounds stressful. Trust your instincts. Here are steps that may help keep you safe right now:";
-            $recs = [
-                [
-                    'id' => 'rec_public',
-                    'type' => 'public',
-                    'text' => 'Move toward a well-lit, public place (store, cafe, or open station)',
-                    'isSos' => false
-                ],
-                [
-                    'id' => 'rec_contact',
-                    'type' => 'contact',
-                    'text' => 'Call or message a trusted contact (let them know your route)',
-                    'isSos' => false
-                ],
-                [
-                    'id' => 'rec_sos',
-                    'type' => 'sos',
-                    'text' => 'Consider activating SOS if you feel immediately threatened',
-                    'isSos' => true
-                ]
-            ];
-        } elseif (str_contains($lower, 'alone') || str_contains($lower, 'night') || str_contains($lower, 'dark') || str_contains($lower, 'walking')) {
-            $scenario = 'walking_alone';
-            $aiText = "Stay alert and aware of your surroundings. Here are steps to keep you safe on your journey:";
-            $recs = [
-                [
-                    'id' => 'rec_share',
-                    'type' => 'share_loc',
-                    'text' => 'Share your live location with trusted contacts',
-                    'isSos' => false
-                ],
-                [
-                    'id' => 'rec_timer',
-                    'type' => 'timer',
-                    'text' => 'Start a Safety Timer until you reach home',
-                    'isSos' => false
-                ],
-                [
-                    'id' => 'rec_route',
-                    'type' => 'route',
-                    'text' => 'Stay on main roads with good lighting and CCTV coverage',
-                    'isSos' => false
-                ]
-            ];
-        } else {
-            $scenario = 'general_safety';
-            $aiText = "Your safety is always top priority. How can I assist you right now?";
-            $recs = [
-                [
-                    'id' => 'rec_share',
-                    'type' => 'share_loc',
-                    'text' => 'Share live location with emergency contacts',
-                    'isSos' => false
-                ],
-                [
-                    'id' => 'rec_contacts',
-                    'type' => 'contacts',
-                    'text' => 'Review emergency contacts & call escalation order',
-                    'isSos' => false
-                ],
-                [
-                    'id' => 'rec_sos',
-                    'type' => 'sos',
-                    'text' => 'Hold the central SOS button if you need immediate assistance',
-                    'isSos' => true
-                ]
-            ];
+        if (empty($cleanMsg)) {
+            throw new InvalidArgumentException("Message cannot be empty.");
         }
 
-        // Record in database
+        // 1. Collect safe, sanitized application context (Never expose tokens, secrets, or raw DB)
+        $safeContext = $this->buildSafeContext($userId);
+
+        // 2. Fetch recent conversation history (bounded to last 10 turns)
+        $recentHistory = $this->assistantRepo->getHistory($userId, 10);
+
+        // 3. Generate response via primary provider with safe fallback
+        $response = null;
+        try {
+            $response = $this->primaryProvider->generateResponse($cleanMsg, $safeContext, $recentHistory);
+        } catch (Throwable $e) {
+            Logger::warn("Primary AI provider failed: " . $e->getMessage() . ". Engaging deterministic safety fallback.");
+            $response = $this->fallbackAdvisor->generateResponse($cleanMsg, $safeContext, $recentHistory);
+            $response['fallback_engaged'] = true;
+        }
+
+        // Ensure normalized recommendations for backwards compatibility
+        $recs = [];
+        if (!empty($response['suggestions']) && is_array($response['suggestions'])) {
+            foreach ($response['suggestions'] as $idx => $s) {
+                $recs[] = [
+                    'id' => 'rec_' . ($idx + 1),
+                    'type' => $s['type'] ?? 'guidance',
+                    'text' => $s['label'] ?? ($s['text'] ?? 'Safety Guidance'),
+                    'action' => $s['action'] ?? ($s['type'] ?? 'open'),
+                    'isSos' => !empty($s['isSos'])
+                ];
+            }
+        }
+        $response['recommendations'] = $recs;
+
+        // 4. Persist to SQLite conversation history
         $this->assistantRepo->recordMessage($userId, 'user', $cleanMsg);
-        $this->assistantRepo->recordMessage($userId, 'assistant', $aiText, $scenario, $recs);
+        $this->assistantRepo->recordMessage(
+            $userId,
+            'assistant',
+            $response['message'],
+            $response['scenario'] ?? 'general_safety',
+            $recs
+        );
 
         return [
             'role' => 'assistant',
-            'message' => $aiText,
-            'scenario' => $scenario,
-            'recommendations' => $recs
+            'message' => $response['message'],
+            'scenario' => $response['scenario'] ?? 'general_safety',
+            'urgency' => $response['urgency'] ?? 'moderate',
+            'suggestions' => $response['suggestions'] ?? [],
+            'recommendations' => $recs,
+            'follow_up_question' => $response['follow_up_question'] ?? null,
+            'disclaimer' => $response['disclaimer'] ?? 'AI guidance is advisory only.',
+            'provider' => $response['provider'] ?? 'gavali_safety_agent'
         ];
     }
 
-    public function getHistory(string $userId): array
+    private function buildSafeContext(string $userId): array
     {
-        return $this->assistantRepo->getHistory($userId);
+        $activeSos = $this->sessionRepo->getActiveSessionForUser($userId, 'SOS');
+        $activeShare = $this->sessionRepo->getActiveSessionForUser($userId, 'LOCATION_SHARE');
+        $activeJourney = $this->journeyRepo->getActiveJourney($userId);
+        $activeTimer = $this->timerRepo->getActiveTimer($userId);
+        $contacts = $this->contactRepo->getByUserId($userId);
+
+        return [
+            'is_sos_active' => ($activeSos !== null),
+            'is_sharing_active' => ($activeShare !== null),
+            'is_journey_active' => ($activeJourney !== null),
+            'is_timer_active' => ($activeTimer !== null),
+            'contacts_count' => count($contacts)
+        ];
+    }
+
+    public function getHistory(string $userId, int $limit = 30): array
+    {
+        return $this->assistantRepo->getHistory($userId, $limit);
+    }
+
+    public function clearHistory(string $userId): void
+    {
+        $this->assistantRepo->clearHistory($userId);
     }
 }

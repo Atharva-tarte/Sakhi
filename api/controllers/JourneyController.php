@@ -68,4 +68,18 @@ class JourneyController
         Logger::audit('JOURNEY_ENDED', $user['id'], ['journey_id' => $journeyId, 'status' => $status]);
         Response::success(['journey_id' => $journeyId, 'status' => $status], 'Journey completed.');
     }
+
+    public function reportDeviation(array $user, string $journeyId, array $body): void
+    {
+        $journey = $this->journeyRepo->getById($journeyId, $user['id']);
+        if (!$journey) {
+            Response::error('JOURNEY_NOT_FOUND', 'Journey not found.', 404);
+            return;
+        }
+
+        $distance = (float)($body['deviation_meters'] ?? 0.0);
+        Logger::warn("Journey {$journeyId} deviation reported: {$distance}m from expected route.");
+        Response::success(['journey_id' => $journeyId, 'deviation_acknowledged' => true]);
+    }
 }
+

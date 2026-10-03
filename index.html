@@ -2577,23 +2577,23 @@
         <button class="sheet-close-btn" data-close="drawerContacts">&times;</button>
       </div>
 
-      <div class="contact-list-modal">
+      <div class="contact-list-modal" id="drawerQuickCallList">
         <div class="contact-item">
           <div class="contact-avatar">M</div>
           <div class="contact-info">
             <strong>Mom (Primary)</strong>
-            <span>+91 98220 12345 • SMS & Call</span>
+            <span>+91 98220 12345 • Priority 1</span>
           </div>
-          <button class="contact-call-btn" title="Simulated Quick Call">📞</button>
+          <a href="tel:+919822012345" class="contact-call-btn" title="Call Mom" style="text-decoration: none; display: flex; align-items: center; justify-content: center;">📞</a>
         </div>
 
         <div class="contact-item">
           <div class="contact-avatar">D</div>
           <div class="contact-info">
             <strong>Dad</strong>
-            <span>+91 98220 54321 • SMS & Call</span>
+            <span>+91 98220 54321 • Priority 2</span>
           </div>
-          <button class="contact-call-btn" title="Simulated Quick Call">📞</button>
+          <a href="tel:+919822054321" class="contact-call-btn" title="Call Dad" style="text-decoration: none; display: flex; align-items: center; justify-content: center;">📞</a>
         </div>
 
         <div class="contact-item">
@@ -2602,7 +2602,7 @@
             <strong>Women Helpline (India)</strong>
             <span>1091 / 181 • 24x7 Emergency</span>
           </div>
-          <button class="contact-call-btn red" title="Simulated Hotline">📞</button>
+          <a href="tel:1091" class="contact-call-btn red" title="Call Women Helpline 1091" style="text-decoration: none; display: flex; align-items: center; justify-content: center;">📞</a>
         </div>
       </div>
     </div>
@@ -2667,28 +2667,30 @@
       </div>
 
       <div class="voice-status-box">
-        <div class="voice-mic-indicator">
+        <div class="voice-mic-indicator" id="voiceMicVisual">
           <div class="mic-wave-pulse"></div>
           <span class="mic-icon-glyph">🎙️</span>
         </div>
-        <h4 class="voice-state-title">Trigger Phrase: "Help Me Guardian"</h4>
-        <p class="voice-state-sub">Always listening locally in battery-efficient background loop (Mock mode)</p>
+        <h4 class="voice-state-title" id="voiceTriggerTitle">Trigger Phrase: "Help Me Guardian"</h4>
+        <p class="voice-state-sub" id="voiceTriggerSub">Hands-free emergency voice trigger powered by Web Speech API</p>
       </div>
 
       <div class="sheet-info-pill-row">
         <div class="info-pill">
           <span class="label">Microphone State</span>
-          <span class="val text-amber">Standby Ready</span>
+          <span class="val text-amber" id="voiceMicStatus">Standby / Inactive</span>
         </div>
         <div class="info-pill">
-          <span class="label">Confidence Gate</span>
-          <span class="val text-cyan">94% Precision</span>
+          <span class="label">Speech Engine</span>
+          <span class="val text-cyan" id="voiceEngineStatus">Web Speech API</span>
         </div>
       </div>
 
-      <button class="btn-action-primary amber" id="btnTestVoiceTrigger">
-        <span>Simulate Voice Keyword Test</span>
-      </button>
+      <div style="display: flex; gap: 8px;">
+        <button class="btn-action-primary amber" id="btnToggleVoiceListen" style="flex: 1;">
+          <span id="btnToggleVoiceListenText">Start Voice Guardian</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -2880,9 +2882,73 @@
     </div>
   </div>
 
+  <!-- 12. Secure Authentication Modal (Login / Sign Up) -->
+  <div class="contacts-dialog-backdrop" id="modalAuth" role="dialog" aria-modal="true" style="z-index: 99999;">
+    <div class="contacts-dialog-box auth-dialog-box" style="max-width: 360px; text-align: left; background: #0B111E; border: 1px solid rgba(45, 212, 191, 0.3); border-radius: 20px; padding: 24px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(45, 212, 191, 0.15); display: flex; align-items: center; justify-content: center; color: #2DD4BF;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="20" height="20">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+          </div>
+          <div>
+            <h3 id="authModalTitle" style="margin: 0; font-size: 17px; font-weight: 700; color: #F8FAFC;">Sign In to Guardian</h3>
+            <p style="margin: 2px 0 0 0; font-size: 11px; color: #94A3B8;">AI Women Safety & Security</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Auth Tabs: Login vs Register -->
+      <div style="display: flex; background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 3px; margin-bottom: 16px;">
+        <button id="tabAuthLogin" style="flex: 1; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 700; border: none; background: #2DD4BF; color: #070B14; cursor: pointer;">Sign In</button>
+        <button id="tabAuthRegister" style="flex: 1; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 700; border: none; background: transparent; color: #94A3B8; cursor: pointer;">Create Account</button>
+      </div>
+
+      <!-- Form: Login -->
+      <form id="formAuthLogin" style="display: block;">
+        <div style="margin-bottom: 12px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 6px;">Email Address</label>
+          <input type="email" id="authLoginEmail" required placeholder="atharva@safety.app" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #FFF; outline: none;" value="atharva@safety.app" />
+        </div>
+        <div style="margin-bottom: 16px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 6px;">Password</label>
+          <input type="password" id="authLoginPassword" required placeholder="••••••••" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #FFF; outline: none;" value="guardian2026" />
+        </div>
+        <button type="submit" id="btnSubmitLogin" style="width: 100%; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, #2DD4BF 0%, #06B6D4 100%); color: #070B14; font-size: 14px; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <span>Enter Protected Zone</span>
+        </button>
+      </form>
+
+      <!-- Form: Register -->
+      <form id="formAuthRegister" style="display: none;">
+        <div style="margin-bottom: 10px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 4px;">Full Name</label>
+          <input type="text" id="authRegName" placeholder="Your Name" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none;" />
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 4px;">Email</label>
+          <input type="email" id="authRegEmail" placeholder="you@domain.com" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none;" />
+        </div>
+        <div style="margin-bottom: 10px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 4px;">Mobile Phone (+91)</label>
+          <input type="tel" id="authRegPhone" placeholder="+91 98220 12345" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none;" />
+        </div>
+        <div style="margin-bottom: 14px;">
+          <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 4px;">Password (Min 6 chars)</label>
+          <input type="password" id="authRegPassword" placeholder="••••••••" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none;" />
+        </div>
+        <button type="submit" id="btnSubmitRegister" style="width: 100%; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, #2DD4BF 0%, #06B6D4 100%); color: #070B14; font-size: 14px; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
+          <span>Create Safety Profile</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- Notification Toast Container -->
   <div class="toast-notification" id="toastNotification">
     <span class="toast-message" id="toastMessage">Notification</span>
+
   </div>
 
   <!-- MapLibre GL JS (Zero Google Maps dependencies) -->
@@ -2908,6 +2974,9 @@
 
   <!-- Safety REST API Client -->
   <script src="js/api.js"></script>
+
+  <!-- Voice Safety Recognition Controller -->
+  <script src="js/voiceSafety.js"></script>
 
   <!-- Application Logic -->
   <script src="js/app.js"></script>

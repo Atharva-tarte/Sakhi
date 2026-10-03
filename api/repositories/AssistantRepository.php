@@ -55,4 +55,11 @@ class AssistantRepository
             return $r;
         }, $rows);
     }
+
+    public function clearHistory(string $userId): bool
+    {
+        $stmt = $this->pdo->prepare("DELETE FROM assistant_messages WHERE user_id = :uid");
+        return $stmt->execute([':uid' => $userId]);
+    }
 }
+

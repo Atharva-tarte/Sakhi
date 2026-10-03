@@ -440,9 +440,53 @@
         errorSubtitle.textContent = msg;
       }
 
-      // Initial query & 3-second continuous polling
+      // Initial query & SSE connection with polling fallback
       fetchLiveLocation();
-      pollInterval = setInterval(fetchLiveLocation, 3000);
+
+      // Check if EventSource is supported
+      if (window.EventSource) {
+        try {
+          const sseSource = new EventSource(`api/stream.php?token=${encodeURIComponent(token)}`);
+          sseSource.addEventListener('location', (event) => {
+            try {
+              const streamData = JSON.parse(event.data);
+              if (streamData && streamData.location) {
+                const loc = streamData.location;
+                if (mapController) {
+                  mapController.updateUserPosition({
+                    latitude: loc.latitude,
+                    longitude: loc.longitude,
+                    accuracy: loc.accuracy || 15,
+                    heading: loc.heading,
+                    speed: loc.speed
+                  }, true);
+                }
+                metricLastUpdated.textContent = 'Streaming live (SSE)';
+                metricLastUpdated.className = 'metric-data';
+                if (mapController) mapController.hideState();
+              }
+            } catch (pe) {
+              console.warn('[LiveViewer] SSE parse error:', pe);
+            }
+          });
+
+          sseSource.addEventListener('session_ended', () => {
+            sseSource.close();
+            fetchLiveLocation();
+          });
+
+          sseSource.onerror = () => {
+            // Revert smoothly to polling if SSE encounters a proxy bottleneck
+            if (!pollInterval) {
+              pollInterval = setInterval(fetchLiveLocation, 3000);
+            }
+          };
+        } catch (e) {
+          pollInterval = setInterval(fetchLiveLocation, 3000);
+        }
+      } else {
+        pollInterval = setInterval(fetchLiveLocation, 3000);
+      }
     })();
   </script>
 </body>

@@ -19,17 +19,17 @@ window.SafetyApi = (function () {
   }
   const BASE_URL = computedBase;
 
-  const DEFAULT_TOKEN = 'token_atharva_safety_session_2026';
-
   function getToken() {
-    return localStorage.getItem('safety_auth_token') || DEFAULT_TOKEN;
+    return localStorage.getItem('safety_auth_token') || sessionStorage.getItem('safety_auth_token') || '';
   }
 
   function setToken(token) {
     if (token) {
       localStorage.setItem('safety_auth_token', token);
+      sessionStorage.setItem('safety_auth_token', token);
     } else {
       localStorage.removeItem('safety_auth_token');
+      sessionStorage.removeItem('safety_auth_token');
     }
   }
 
@@ -57,6 +57,10 @@ window.SafetyApi = (function () {
       const data = await response.json().catch(() => null);
 
       if (!response.ok) {
+        if (response.status === 401 && !endpoint.startsWith('/auth/login') && !endpoint.startsWith('/auth/register')) {
+          setToken(null);
+          window.dispatchEvent(new CustomEvent('auth:unauthorized', { detail: { endpoint } }));
+        }
         return {
           success: false,
           status: response.status,
@@ -64,6 +68,7 @@ window.SafetyApi = (function () {
           message: data?.message || `HTTP ${response.status} error`
         };
       }
+
 
       return data || { success: true };
     } catch (err) {

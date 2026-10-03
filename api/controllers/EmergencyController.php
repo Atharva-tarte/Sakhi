@@ -31,10 +31,35 @@ class EmergencyController
         $this->attemptRepo = new CallAttemptRepository();
     }
 
+    public function getActive(array $user): void
+    {
+        $session = $this->sessionRepo->getActiveSessionForUser($user['id'], 'SOS');
+        if (!$session) {
+            Response::success(['session' => null]);
+            return;
+        }
+
+        unset($session['auth_secret']);
+        $latestLoc = $this->locationRepo->getLatest($session['id']);
+        $calls = $this->attemptRepo->getAttemptsForSession($session['id']);
+
+        Response::success([
+            'session' => $session,
+            'latest_location' => $latestLoc,
+            'call_attempts' => $calls
+        ]);
+    }
+
+    public function escalate(array $user, string $sessionId): void
+    {
+        $this->callNext($user, $sessionId);
+    }
+
     public function start(array $user, array $body): void
     {
         $initialLoc = $body['initial_location'] ?? [];
         $triggerType = (string)($body['trigger_type'] ?? 'HOLD_BUTTON');
+
 
         $result = $this->emergencyService->startEmergency(
             $user['id'],
@@ -164,4 +189,53 @@ class EmergencyController
             Response::error('CALL_RESULT_FAILED', $e->getMessage(), 400);
         }
     }
+
+    /**
+     * Webhook callback handler for telephony providers (e.g. Twilio status callbacks).
+     * Public endpoint verified via Call SID or session binding.
+     */
+    public function handleCallCallback(string $sessionId, array $payload): void
+    {
+        $session = $this->sessionRepo->getById($sessionId);
+        if (!$session) {
+            Response::error('SESSION_NOT_FOUND', 'Emergency session not found.', 404);
+            return;
+        }
+
+        $callSid = $payload['CallSid'] ?? ($payload['call_sid'] ?? null);
+        $callStatus = strtolower((string)($payload['CallStatus'] ?? ($payload['status'] ?? 'in-progress')));
+
+        Logger::audit('TELEPHONY_CALLBACK_RECEIVED', $session['user_id'], [
+            'session_id' => $sessionId,
+            'call_sid' => $callSid,
+            'status' => $callStatus
+        ]);
+
+        // Map Twilio statuses to internal state machine
+        $mappedStatus = match ($callStatus) {
+            'completed', 'in-progress' => 'answered',
+            'busy', 'rejected' => 'rejected',
+            'no-answer' => 'no_answer',
+            'failed', 'canceled' => 'failed',
+            default => 'dialing'
+        };
+
+        // Find matching attempt by provider_call_id
+        if ($callSid) {
+            $stmt = Database::getConnection()->prepare("
+                SELECT id FROM call_attempts 
+                WHERE emergency_session_id = :sid AND provider_call_id = :pcid
+                LIMIT 1
+            ");
+            $stmt->execute([':sid' => $sessionId, ':pcid' => $callSid]);
+            $attemptId = (int)$stmt->fetchColumn();
+
+            if ($attemptId > 0 && in_array($mappedStatus, ['answered', 'rejected', 'no_answer', 'failed'], true)) {
+                $this->callService->updateCallResult($attemptId, $mappedStatus, "Twilio callback: $callStatus");
+            }
+        }
+
+        Response::success(['status' => 'received', 'mapped_status' => $mappedStatus], 'Callback processed successfully.');
+    }
 }
+

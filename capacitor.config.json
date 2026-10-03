@@ -1,0 +1,24 @@
+{
+  "appId": "com.gavali.safetyapp",
+  "appName": "Gavali Guardian",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "server": {
+    "cleartext": true,
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 2000,
+      "backgroundColor": "#070B14",
+      "showSpinner": false
+    },
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    },
+    "BackgroundGeolocation": {
+      "notificationTitle": "Gavali Guardian Active",
+      "notificationText": "Your real-time location is being monitored for your safety."
+    }
+  }
+}

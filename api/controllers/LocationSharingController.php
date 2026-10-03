@@ -162,4 +162,88 @@ class LocationSharingController
 
         Response::success(['server_time' => gmdate('Y-m-d H:i:s')]);
     }
+
+    public function ingestLocation(array $user, array $body): void
+    {
+        $sessionId = (string)($body['session_id'] ?? '');
+        $this->recordLocation($user, $sessionId, $body);
+    }
+
+    public function getActiveShares(array $user): void
+    {
+        $session = $this->sessionRepo->getActiveSessionForUser($user['id'], 'LOCATION_SHARE');
+        if (!$session) {
+            Response::success(['shares' => []]);
+            return;
+        }
+
+        $tokens = $this->tokenRepo->getTokensForSession($session['id']);
+        Response::success(['shares' => [$session], 'tokens' => $tokens]);
+    }
+
+    public function generateToken(array $user, array $body): void
+    {
+        $session = $this->sessionRepo->getActiveSessionForUser($user['id'], 'LOCATION_SHARE');
+        if (!$session) {
+            Response::error('NO_ACTIVE_SESSION', 'No active location sharing session.', 404);
+            return;
+        }
+
+        $contactName = Sanitizer::cleanString((string)($body['contact_name'] ?? 'Trusted Contact'));
+        $contactId = $body['contact_id'] ?? null;
+        $channel = (string)($body['channel'] ?? 'WHATSAPP');
+
+        $token = bin2hex(random_bytes(32));
+        $this->tokenRepo->createToken($token, $session['id'], $contactName, $contactId, $channel);
+
+        Response::success([
+            'token' => $token,
+            'live_url' => Environment::get('APP_URL') . "/live.html?token=" . $token
+        ], 'Token created successfully.', 201);
+    }
+
+    public function revokeToken(array $user, array $body): void
+    {
+        $token = (string)($body['token'] ?? '');
+        if (empty($token)) {
+            Response::error('MISSING_TOKEN', 'Token is required.', 422);
+            return;
+        }
+
+        $this->tokenRepo->revokeToken($token);
+        Response::success(['revoked' => true], 'Token revoked.');
+    }
+
+    public function getLiveByToken(array $queryParams): void
+    {
+        $token = (string)($queryParams['token'] ?? '');
+        if (empty($token)) {
+            Response::error('MISSING_TOKEN', 'Token required', 400);
+            return;
+        }
+
+        $details = $this->tokenRepo->getTokenDetails($token);
+        if (!$details || !empty($details['is_revoked'])) {
+            Response::error('TOKEN_INVALID', 'Emergency link has been revoked or expired.', 403);
+            return;
+        }
+
+        $sessionId = $details['session_id'];
+        $session = $this->sessionRepo->getById($sessionId);
+        if (!$session) {
+            Response::error('SESSION_NOT_FOUND', 'Session not found.', 404);
+            return;
+        }
+
+        $latestLoc = $this->locationRepo->getLatest($sessionId);
+
+        Response::success([
+            'session_id' => $sessionId,
+            'session_type' => $session['session_type'],
+            'session_status' => $session['status'],
+            'contact_name' => $details['contact_name'],
+            'location' => $latestLoc
+        ]);
+    }
 }
+

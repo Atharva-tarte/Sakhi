@@ -127,6 +127,37 @@ try {
         exit;
     }
 
+    // Public Telephony Webhook Callback (Twilio Status Callback)
+    if ($method === 'POST' && preg_match('#^/emergencies/([a-zA-Z0-9_\-]+)/calls/callback$#', $path, $matches)) {
+        (new EmergencyController())->handleCallCallback($matches[1], $body);
+        exit;
+    }
+
+    // Public WhatsApp Webhook (Meta Graph API verification & delivery status)
+    if ($path === '/webhooks/whatsapp') {
+        if ($method === 'GET') {
+            // Webhook challenge verification from Meta
+            $verifyToken = (string)Environment::get('WHATSAPP_WEBHOOK_VERIFY_TOKEN', 'gavali_safe_verify_token_2026');
+            $mode = $queryParams['hub_mode'] ?? '';
+            $token = $queryParams['hub_verify_token'] ?? '';
+            $challenge = $queryParams['hub_challenge'] ?? '';
+            if ($mode === 'subscribe' && $token === $verifyToken) {
+                header('Content-Type: text/plain');
+                echo $challenge;
+                exit;
+            }
+            Response::error('VERIFICATION_FAILED', 'Invalid verify token', 403);
+            exit;
+        }
+        if ($method === 'POST') {
+            // Process delivery receipts (delivered, read, failed)
+            Logger::audit('WHATSAPP_WEBHOOK_EVENT', 'system', ['payload' => $body]);
+            Response::success(['status' => 'received'], 'Webhook processed');
+            exit;
+        }
+    }
+
+
     // -------------------------------------------------------------
     // PROTECTED ROUTES (Bearer or X-Session-Token Required)
     // -------------------------------------------------------------
