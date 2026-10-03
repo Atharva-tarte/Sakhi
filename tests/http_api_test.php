@@ -6,7 +6,7 @@
 
 declare(strict_types=1);
 
-$baseUrl = 'http://127.0.0.1:8088/api';
+$baseUrl = 'http://localhost/Gavali%20App/api';
 $token = 'token_atharva_safety_session_2026';
 
 function apiRequest(string $method, string $path, ?array $body = null, ?string $token = null): array

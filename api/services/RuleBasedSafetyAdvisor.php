@@ -44,8 +44,19 @@ class RuleBasedSafetyAdvisor implements AIProviderInterface
                 ['type' => 'call_women_helpline', 'label' => 'Women Helpline (1091)', 'action' => 'call_1091', 'isSos' => true]
             ];
         }
-        // 2. Being followed / Stalked / Suspicious person behind
-        elseif (str_contains($lower, 'follow') || str_contains($lower, 'behind me') || str_contains($lower, 'stalk') || str_contains($lower, 'chasing')) {
+        // 1b. Emergency execution inquiry / False claim guardrails
+        elseif (str_contains($lower, 'call the police for me') || str_contains($lower, 'did you alert') || str_contains($lower, 'have you sent my location') || str_contains($lower, 'did you call')) {
+            $urgency = 'high';
+            $scenario = 'action_confirmation';
+            $message = "I cannot autonomously make phone calls or contact emergency services without your explicit confirmation. You have complete control: tap the button below to activate the SOS alert or dial 112.";
+            $followUp = "Would you like to trigger the SOS alert right now?";
+            $suggestions = [
+                ['type' => 'sos', 'label' => 'ACTIVATE SOS NOW', 'action' => 'open_sos', 'isSos' => true],
+                ['type' => 'call_police', 'label' => 'Call Police (112)', 'action' => 'call_112', 'isSos' => true]
+            ];
+        }
+        // 2. Being followed / Stalked / Suspicious person behind / Pronoun continuity
+        elseif (str_contains($lower, 'follow') || str_contains($lower, 'behind me') || str_contains($lower, 'stalk') || str_contains($lower, 'chasing') || (str_contains($lower, 'he is still') || str_contains($lower, "he's still") || str_contains($lower, 'still behind') || str_contains($lower, 'still there'))) {
             $urgency = 'high';
             $scenario = 'being_followed';
             $message = "Trust your instincts. If you believe someone is following you, do NOT head directly home or into isolated alleys. Head toward an open, well-lit public space such as a cafe, convenience store, or pharmacy.";
@@ -56,6 +67,25 @@ class RuleBasedSafetyAdvisor implements AIProviderInterface
                 ['type' => 'call_contact', 'label' => 'Call Trusted Contact', 'action' => 'open_contacts'],
                 ['type' => 'sos', 'label' => 'Activate Emergency SOS', 'action' => 'open_sos', 'isSos' => true]
             ];
+        }
+        // 3. Location Inquiries: Where am I / Can you see where I am
+        elseif ((str_contains($lower, 'can you see where i am') || str_contains($lower, 'where am i') || (str_contains($lower, 'my location') && !str_contains($lower, 'how'))) && !str_contains($lower, 'how to') && !str_contains($lower, 'how do i') && !str_contains($lower, 'how can i')) {
+            $urgency = 'low';
+            $scenario = 'location_inquiry';
+            if ($isSharingActive || $isSosActive) {
+                $message = "Your live GPS coordinates are actively streaming to the backend and visible to your emergency contacts via your active session.";
+                $suggestions = [
+                    ['type' => 'open_map', 'label' => 'View On Live Map', 'action' => 'open_map'],
+                    ['type' => 'share_location', 'label' => 'Manage Active Sharing', 'action' => 'open_share_location']
+                ];
+            } else {
+                $message = "I do not independently track or store your location during chat. Your GPS is only accessed locally on your device when you explicitly start Location Sharing, Journey Mode, or SOS.";
+                $suggestions = [
+                    ['type' => 'open_map', 'label' => 'Open Device Map', 'action' => 'open_map'],
+                    ['type' => 'share_location', 'label' => 'Share Live Location', 'action' => 'open_share_location']
+                ];
+            }
+            $followUp = "Would you like to start sharing your live location with your emergency contacts?";
         }
         // 3. Feeling unsafe in vehicle / Taxi / Cab / Auto-rickshaw
         elseif (str_contains($lower, 'taxi') || str_contains($lower, 'cab') || str_contains($lower, 'uber') || str_contains($lower, 'driver') || str_contains($lower, 'rickshaw') || str_contains($lower, 'auto')) {
@@ -105,11 +135,14 @@ class RuleBasedSafetyAdvisor implements AIProviderInterface
                 ['type' => 'start_journey', 'label' => 'Track Journey in App', 'action' => 'open_journey']
             ];
         }
-        // 7. Questions about app features (How to share location, how to set timer, etc.)
-        elseif (str_contains($lower, 'how to') || str_contains($lower, 'how do i') || str_contains($lower, 'how can i') || str_contains($lower, 'share location') || str_contains($lower, 'share my location') || str_contains($lower, 'timer') || str_contains($lower, 'contacts') || str_contains($lower, 'silent sos')) {
+        // 7. Questions about app features (How to share location, how to set timer, journey mode, etc.)
+        elseif (str_contains($lower, 'how to') || str_contains($lower, 'how do i') || str_contains($lower, 'how can i') || str_contains($lower, 'what does') || str_contains($lower, 'journey mode') || str_contains($lower, 'share location') || str_contains($lower, 'share my location') || str_contains($lower, 'timer') || str_contains($lower, 'contacts') || str_contains($lower, 'silent sos')) {
             $urgency = 'low';
             $scenario = 'app_capabilities_guidance';
-            if (str_contains($lower, 'share') || str_contains($lower, 'location')) {
+            if (str_contains($lower, 'journey')) {
+                $message = "Journey Mode tracks your travel to a destination in real time. It monitors your path along open routes and automatically alerts you if an unexpected route deviation occurs.";
+                $suggestions = [['type' => 'open_journey', 'label' => 'Open Journey Mode', 'action' => 'open_journey']];
+            } elseif (str_contains($lower, 'share') || str_contains($lower, 'location')) {
                 $message = "To share your real-time location: Tap 'Share Location' on the Home screen or Quick Actions, choose which trusted contacts should receive it, and tap 'Start Sharing'. They will receive a secure tracking link delivered directly to WhatsApp.";
                 $suggestions = [['type' => 'share_location', 'label' => 'Open Location Sharing', 'action' => 'open_share_location']];
             } elseif (str_contains($lower, 'timer')) {
