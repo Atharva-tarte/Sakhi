@@ -239,6 +239,9 @@ document.addEventListener('DOMContentLoaded', () => {
   // -------------------------------------------------------------------------
   // STATE B: SOS ACTIVE / EMERGENCY IN PROGRESS LOGIC
   // -------------------------------------------------------------------------
+  let activeSosSessionId = null;
+  let deliverySyncPollInterval = null;
+
   function transitionToSosActive() {
     if (screenSosActivation) screenSosActivation.classList.remove('active');
     if (screenSosActive) screenSosActive.classList.add('active');
@@ -254,6 +257,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     startElapsedTimer();
 
+    // Reset SOS screen statuses to initial dispatch state
+    updateSosActiveScreenChannelCounters();
+
     // Trigger Real GPS & MapLibre Live Ingestion via safetyLiveSync
     const contactNames = emergencyContactsList.map(c => c.name);
     if (contactNames.length === 0) {
@@ -267,13 +273,372 @@ document.addEventListener('DOMContentLoaded', () => {
     if (emergencyContactsList.length === 0) {
       showToast("🚨 SOS ACTIVE: No contacts configured. Emergency beacon broadcasting locally. Dial 112!");
     } else {
-      showToast("🚨 SOS ACTIVE: Live location & alerts dispatched to chosen contacts");
+      showToast("🚨 SOS ACTIVE: Dispatching alerts to configured contacts...");
+    }
+
+    // Start polling delivery receipts from backend
+    startDeliverySyncPolling();
+  }
+
+  // Update card channel recipient counts from current user contact settings
+  function updateSosActiveScreenChannelCounters() {
+    const callContacts = emergencyContactsList.filter(c => c.call);
+    const smsContacts = emergencyContactsList.filter(c => c.sms);
+    const notifContacts = emergencyContactsList.filter(c => c.app);
+
+    const countCalls = document.getElementById('countActiveCalls');
+    const countSms = document.getElementById('countActiveSms');
+    const countNotifs = document.getElementById('countActiveNotifs');
+    const titleEl = document.getElementById('sosSummaryTitle');
+
+    if (countCalls) countCalls.textContent = `${callContacts.length} contact${callContacts.length === 1 ? '' : 's'}`;
+    if (countSms) countSms.textContent = `${smsContacts.length} contact${smsContacts.length === 1 ? '' : 's'}`;
+    if (countNotifs) countNotifs.textContent = `${notifContacts.length} contact${notifContacts.length === 1 ? '' : 's'}`;
+
+    if (titleEl) {
+      if (emergencyContactsList.length === 0) {
+        titleEl.textContent = 'Local beacon active (No emergency contacts configured)';
+      } else {
+        titleEl.textContent = 'Dispatching alerts to chosen contacts...';
+      }
+    }
+
+    // Initial neutral badge states
+    setChannelBadgeStatus('badgeActiveCalls', callContacts.length > 0 ? 'pending' : 'slate', callContacts.length > 0 ? '● In Progress' : 'Disabled');
+    setChannelBadgeStatus('badgeActiveSms', smsContacts.length > 0 ? 'pending' : 'slate', smsContacts.length > 0 ? '● In Progress' : 'Disabled');
+    setChannelBadgeStatus('badgeActiveNotifs', notifContacts.length > 0 ? 'pending' : 'slate', notifContacts.length > 0 ? '● In Progress' : 'Disabled');
+  }
+
+  function setChannelBadgeStatus(badgeId, state, labelText) {
+    const badge = document.getElementById(badgeId);
+    if (!badge) return;
+
+    badge.className = 'channel-check-badge';
+    if (state === 'delivered') {
+      badge.classList.add('teal');
+      badge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> <span>Delivered</span>`;
+    } else if (state === 'sent') {
+      badge.classList.add('blue');
+      badge.innerHTML = `<span>● Sent</span>`;
+    } else if (state === 'pending' || state === 'dialing') {
+      badge.classList.add('amber');
+      badge.innerHTML = `<span>⏳ ${labelText || 'Dialing'}</span>`;
+    } else if (state === 'not_configured') {
+      badge.classList.add('slate');
+      badge.innerHTML = `<span>⚠️ Unconfigured</span>`;
+    } else if (state === 'failed') {
+      badge.classList.add('red');
+      badge.innerHTML = `<span>✕ Failed</span>`;
+    } else {
+      badge.classList.add('slate');
+      badge.innerHTML = `<span>—</span>`;
+    }
+  }
+
+  // Listen for session creation from mapSync.js
+  window.addEventListener('sos:session_started', (e) => {
+    if (e.detail && e.detail.session_id) {
+      activeSosSessionId = e.detail.session_id;
+      syncLiveEmergencyDeliveries();
+    }
+  });
+
+  async function syncLiveEmergencyDeliveries() {
+    if (!activeSosSessionId && window.safetyLiveSync && window.safetyLiveSync.currentSosSession) {
+      activeSosSessionId = window.safetyLiveSync.currentSosSession.sessionId;
+    }
+
+    if (!activeSosSessionId || !window.SafetyApi) return;
+
+    try {
+      const res = await window.SafetyApi.getEmergencyDeliveries(activeSosSessionId);
+      if (res && res.success && res.data) {
+        renderTruthfulEmergencyDeliveries(res.data);
+      }
+    } catch (err) {
+      console.warn('[SOS Sync] Error fetching deliveries:', err);
+    }
+  }
+
+  function renderTruthfulEmergencyDeliveries(deliveryData) {
+    const summary = deliveryData.summary || {};
+    const deliveries = deliveryData.deliveries || [];
+    const callAttempts = deliveryData.call_attempts || [];
+    const contacts = deliveryData.contacts || emergencyContactsList;
+    const titleEl = document.getElementById('sosSummaryTitle');
+
+    // 1. Update Title based on real state
+    const hasUnconfigured = (summary.sms?.status === 'not_configured' || summary.push?.status === 'not_configured' || summary.calls?.status === 'not_configured');
+    const hasFailed = (summary.sms?.status === 'failed' || summary.calls?.status === 'failed');
+    const hasDelivered = (summary.sms?.status === 'delivered' || summary.calls?.status === 'answered');
+
+    if (titleEl) {
+      if (contacts.length === 0) {
+        titleEl.textContent = 'Local beacon active (No emergency contacts configured)';
+      } else if (hasUnconfigured || hasFailed) {
+        titleEl.textContent = 'Alert dispatch status (Live delivery audit)';
+      } else if (hasDelivered) {
+        titleEl.textContent = 'Emergency alerts delivered to contacts';
+      } else {
+        titleEl.textContent = 'Emergency alert dispatch in progress';
+      }
+    }
+
+    // 2. Update Channel 1: Calls
+    const callContacts = contacts.filter(c => c.call_enabled ?? c.call);
+    const countCalls = document.getElementById('countActiveCalls');
+    if (countCalls) countCalls.textContent = `${callContacts.length} contact${callContacts.length === 1 ? '' : 's'}`;
+
+    if (callContacts.length === 0) {
+      setChannelBadgeStatus('badgeActiveCalls', 'slate', '0 enabled');
+    } else if (summary.calls?.has_answered) {
+      setChannelBadgeStatus('badgeActiveCalls', 'delivered', 'Answered');
+    } else if (summary.calls?.status === 'dialing' || summary.calls?.status === 'ringing') {
+      setChannelBadgeStatus('badgeActiveCalls', 'pending', 'Dialing');
+    } else if (summary.calls?.status === 'not_configured') {
+      setChannelBadgeStatus('badgeActiveCalls', 'not_configured', 'Unconfigured');
+    } else if (summary.calls?.status === 'failed') {
+      setChannelBadgeStatus('badgeActiveCalls', 'failed', 'Call Failed');
+    } else {
+      setChannelBadgeStatus('badgeActiveCalls', 'pending', 'Sequencing');
+    }
+
+    // 3. Update Channel 2: SMS
+    const smsContacts = contacts.filter(c => c.sms_enabled ?? c.sms);
+    const countSms = document.getElementById('countActiveSms');
+    if (countSms) countSms.textContent = `${smsContacts.length} contact${smsContacts.length === 1 ? '' : 's'}`;
+
+    if (smsContacts.length === 0) {
+      setChannelBadgeStatus('badgeActiveSms', 'slate', '0 enabled');
+    } else if (summary.sms?.status === 'delivered') {
+      setChannelBadgeStatus('badgeActiveSms', 'delivered', 'Delivered');
+    } else if (summary.sms?.status === 'sent') {
+      setChannelBadgeStatus('badgeActiveSms', 'sent', 'Sent');
+    } else if (summary.sms?.status === 'not_configured') {
+      setChannelBadgeStatus('badgeActiveSms', 'not_configured', 'Unconfigured');
+    } else if (summary.sms?.status === 'failed') {
+      setChannelBadgeStatus('badgeActiveSms', 'failed', 'Failed');
+    } else {
+      setChannelBadgeStatus('badgeActiveSms', 'pending', 'Pending');
+    }
+
+    // 4. Update Channel 3: Notifications
+    const notifContacts = contacts.filter(c => c.push_enabled ?? c.app);
+    const countNotifs = document.getElementById('countActiveNotifs');
+    if (countNotifs) countNotifs.textContent = `${notifContacts.length} contact${notifContacts.length === 1 ? '' : 's'}`;
+
+    if (notifContacts.length === 0) {
+      setChannelBadgeStatus('badgeActiveNotifs', 'slate', '0 enabled');
+    } else if (summary.push?.status === 'sent') {
+      setChannelBadgeStatus('badgeActiveNotifs', 'sent', 'Sent');
+    } else if (summary.push?.status === 'not_configured') {
+      setChannelBadgeStatus('badgeActiveNotifs', 'not_configured', 'App Required');
+    } else {
+      setChannelBadgeStatus('badgeActiveNotifs', 'pending', 'Pending');
+    }
+
+    // 5. Update Drawer Details (drawerEmergencyDetails) with honest per-contact log
+    renderDetailsDrawerWithRealDeliveries(contacts, deliveries, callAttempts);
+  }
+
+  function renderDetailsDrawerWithRealDeliveries(contacts, deliveries, callAttempts) {
+    const callChips = document.querySelector('#drawerEmergencyDetails .details-channel-group:nth-of-type(1) .details-contact-pill-list');
+    const smsChips = document.querySelector('#drawerEmergencyDetails .details-channel-group:nth-of-type(2) .details-contact-pill-list');
+    const appChips = document.querySelector('#drawerEmergencyDetails .details-channel-group:nth-of-type(3) .details-contact-pill-list');
+
+    // Sub counts
+    const subCallsCount = document.getElementById('subCallsCount');
+    const subSmsCount = document.getElementById('subSmsCount');
+    const subAppCount = document.getElementById('subAppCount');
+
+    const enabledCalls = contacts.filter(c => c.call_enabled ?? c.call);
+    const enabledSms = contacts.filter(c => c.sms_enabled ?? c.sms);
+    const enabledApp = contacts.filter(c => c.push_enabled ?? c.app);
+
+    if (subCallsCount) subCallsCount.textContent = `${enabledCalls.length} contact${enabledCalls.length === 1 ? '' : 's'} enabled`;
+    if (subSmsCount) subSmsCount.textContent = `${enabledSms.length} contact${enabledSms.length === 1 ? '' : 's'} enabled`;
+    if (subAppCount) subAppCount.textContent = `${enabledApp.length} contact${enabledApp.length === 1 ? '' : 's'} enabled`;
+
+    // 1. Calls breakdown
+    if (callChips) {
+      callChips.innerHTML = '';
+      if (enabledCalls.length === 0) {
+        callChips.innerHTML = '<span style="font-size: 11.5px; color: #64748B; padding: 4px 8px;">No contacts enabled for voice calls</span>';
+      } else {
+        enabledCalls.forEach(c => {
+          const attempt = callAttempts.find(a => a.contact_id === c.id);
+          const chip = document.createElement('div');
+          chip.className = 'details-contact-chip';
+
+          let statusClass = 'pending';
+          let statusLabel = 'In Sequence';
+          let icon = '⏳';
+          let subText = `Priority #${c.priority} • Sequential escalation queue`;
+
+          if (attempt) {
+            if (attempt.status === 'answered') {
+              statusClass = 'delivered';
+              statusLabel = 'Answered';
+              icon = '✓';
+              subText = `Call connected & answered (Escalation stopped)`;
+            } else if (attempt.status === 'dialing' || attempt.status === 'ringing') {
+              statusClass = 'dialing';
+              statusLabel = 'Dialing';
+              icon = '📞';
+              subText = `Active call in progress...`;
+            } else if (attempt.status === 'not_configured') {
+              statusClass = 'not_configured';
+              statusLabel = 'Unconfigured';
+              icon = '⚠️';
+              subText = attempt.failure_reason || 'Carrier credentials required (Twilio SID)';
+            } else {
+              statusClass = 'failed';
+              statusLabel = attempt.status.replace('_', ' ');
+              icon = '✕';
+              subText = attempt.failure_reason || 'Call unanswered/failed';
+            }
+          }
+
+          chip.innerHTML = `
+            <div class="details-chip-top">
+              <span class="check-mark ${statusClass}">${icon}</span>
+              <span class="contact-name">${escapeHtml(c.name)}</span>
+              <span class="contact-phone">${escapeHtml(c.phone_number || c.phone)}</span>
+              <span class="details-status-badge ${statusClass}">${statusLabel}</span>
+            </div>
+            <div class="details-chip-sub ${statusClass === 'failed' ? 'error' : (statusClass === 'not_configured' ? 'warning' : '')}">
+              ${escapeHtml(subText)}
+            </div>
+          `;
+          callChips.appendChild(chip);
+        });
+      }
+    }
+
+    // 2. SMS breakdown
+    if (smsChips) {
+      smsChips.innerHTML = '';
+      if (enabledSms.length === 0) {
+        smsChips.innerHTML = '<span style="font-size: 11.5px; color: #64748B; padding: 4px 8px;">No contacts enabled for SMS</span>';
+      } else {
+        enabledSms.forEach(c => {
+          const delivery = deliveries.find(d => d.contact_id === c.id && d.channel === 'sms');
+          const chip = document.createElement('div');
+          chip.className = 'details-contact-chip';
+
+          let statusClass = 'pending';
+          let statusLabel = 'Queued';
+          let icon = '⏳';
+          let subText = `Waiting for SMS dispatch`;
+
+          if (delivery) {
+            statusClass = delivery.status;
+            if (delivery.status === 'delivered') {
+              statusLabel = 'Delivered';
+              icon = '✓';
+              subText = `Carrier delivered with tracking link`;
+            } else if (delivery.status === 'sent') {
+              statusLabel = 'Sent';
+              icon = '✓';
+              subText = `Dispatched to carrier gateway`;
+            } else if (delivery.status === 'not_configured') {
+              statusLabel = 'Unconfigured';
+              icon = '⚠️';
+              subText = delivery.failure_reason || 'Carrier credentials required (Twilio SMS)';
+            } else {
+              statusLabel = 'Failed';
+              icon = '✕';
+              subText = delivery.failure_reason || 'SMS dispatch failed';
+            }
+          }
+
+          chip.innerHTML = `
+            <div class="details-chip-top">
+              <span class="check-mark ${statusClass}">${icon}</span>
+              <span class="contact-name">${escapeHtml(c.name)}</span>
+              <span class="contact-phone">${escapeHtml(c.phone_number || c.phone)}</span>
+              <span class="details-status-badge ${statusClass}">${statusLabel}</span>
+            </div>
+            <div class="details-chip-sub ${statusClass === 'failed' ? 'error' : (statusClass === 'not_configured' ? 'warning' : '')}">
+              ${escapeHtml(subText)}
+            </div>
+          `;
+          smsChips.appendChild(chip);
+        });
+      }
+    }
+
+    // 3. App / Push / WhatsApp breakdown
+    if (appChips) {
+      appChips.innerHTML = '';
+      if (enabledApp.length === 0) {
+        appChips.innerHTML = '<span style="font-size: 11.5px; color: #64748B; padding: 4px 8px;">No contacts enabled for App/Push notifications</span>';
+      } else {
+        enabledApp.forEach(c => {
+          const delivery = deliveries.find(d => d.contact_id === c.id && d.channel === 'push');
+          const waDelivery = deliveries.find(d => d.contact_id === c.id && d.channel === 'whatsapp');
+          const chip = document.createElement('div');
+          chip.className = 'details-contact-chip';
+
+          let statusClass = 'pending';
+          let statusLabel = 'Checking';
+          let icon = '🔔';
+          let subText = `Verifying recipient device token`;
+
+          if (delivery) {
+            statusClass = delivery.status;
+            if (delivery.status === 'sent' || delivery.status === 'delivered') {
+              statusLabel = 'Delivered';
+              icon = '✓';
+              subText = `Delivered to recipient Gavali App device`;
+            } else if (delivery.status === 'not_configured') {
+              statusLabel = 'Not Registered';
+              icon = '⚠️';
+              subText = delivery.failure_reason || 'Recipient is not a Gavali App user (Requires SMS/Call)';
+            } else {
+              statusLabel = 'Failed';
+              icon = '✕';
+              subText = delivery.failure_reason || 'Push delivery failed';
+            }
+          }
+
+          chip.innerHTML = `
+            <div class="details-chip-top">
+              <span class="check-mark ${statusClass}">${icon}</span>
+              <span class="contact-name">${escapeHtml(c.name)}</span>
+              <span class="contact-device">${waDelivery ? 'WhatsApp + Push' : 'Push'}</span>
+              <span class="details-status-badge ${statusClass}">${statusLabel}</span>
+            </div>
+            <div class="details-chip-sub ${statusClass === 'failed' ? 'error' : (statusClass === 'not_configured' ? 'warning' : '')}">
+              ${escapeHtml(subText)}
+            </div>
+          `;
+          appChips.appendChild(chip);
+        });
+      }
+    }
+  }
+
+  function startDeliverySyncPolling() {
+    stopDeliverySyncPolling();
+    // Immediate fetch after initial dispatch
+    setTimeout(syncLiveEmergencyDeliveries, 300);
+    setTimeout(syncLiveEmergencyDeliveries, 1500);
+
+    // Poll every 3.5 seconds while emergency is active
+    deliverySyncPollInterval = setInterval(syncLiveEmergencyDeliveries, 3500);
+  }
+
+  function stopDeliverySyncPolling() {
+    if (deliverySyncPollInterval) {
+      clearInterval(deliverySyncPollInterval);
+      deliverySyncPollInterval = null;
     }
   }
 
   function startElapsedTimer() {
     stopElapsedTimer();
-    emergencyElapsedSeconds = 42; // Start from reference 00:42
+    emergencyElapsedSeconds = 0; // Truthful start from 00:00
     if (sosElapsedTimerDisplay) {
       sosElapsedTimerDisplay.textContent = formatTime(emergencyElapsedSeconds);
     }
@@ -366,6 +731,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnConfirmEndEmergency.addEventListener('click', () => {
       if (modalEndEmergencyConfirm) modalEndEmergencyConfirm.classList.remove('active');
       stopElapsedTimer();
+      stopDeliverySyncPolling();
 
       if (window.safetyLiveSync) {
         window.safetyLiveSync.endSosEmergency();
@@ -374,6 +740,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (resolvedDurationText) {
         resolvedDurationText.textContent = formatTime(emergencyElapsedSeconds);
       }
+
+      activeSosSessionId = null;
 
       if (screenSosActive) screenSosActive.classList.remove('active');
       if (screenSosResolved) screenSosResolved.classList.add('active');

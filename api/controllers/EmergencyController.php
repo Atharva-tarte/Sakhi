@@ -11,6 +11,8 @@ require_once __DIR__ . '/../services/EmergencyCallService.php';
 require_once __DIR__ . '/../repositories/EmergencySessionRepository.php';
 require_once __DIR__ . '/../repositories/LocationRepository.php';
 require_once __DIR__ . '/../repositories/CallAttemptRepository.php';
+require_once __DIR__ . '/../repositories/AlertDeliveryRepository.php';
+require_once __DIR__ . '/../repositories/EmergencyContactRepository.php';
 require_once __DIR__ . '/../utils/Response.php';
 require_once __DIR__ . '/../utils/Validator.php';
 
@@ -21,6 +23,8 @@ class EmergencyController
     private EmergencySessionRepository $sessionRepo;
     private LocationRepository $locationRepo;
     private CallAttemptRepository $attemptRepo;
+    private AlertDeliveryRepository $alertRepo;
+    private EmergencyContactRepository $contactRepo;
 
     public function __construct()
     {
@@ -29,6 +33,8 @@ class EmergencyController
         $this->sessionRepo = new EmergencySessionRepository();
         $this->locationRepo = new LocationRepository();
         $this->attemptRepo = new CallAttemptRepository();
+        $this->alertRepo = new AlertDeliveryRepository();
+        $this->contactRepo = new EmergencyContactRepository();
     }
 
     public function getActive(array $user): void
@@ -42,11 +48,139 @@ class EmergencyController
         unset($session['auth_secret']);
         $latestLoc = $this->locationRepo->getLatest($session['id']);
         $calls = $this->attemptRepo->getAttemptsForSession($session['id']);
+        $deliveries = $this->alertRepo->getDeliveriesForSession($session['id']);
 
         Response::success([
             'session' => $session,
             'latest_location' => $latestLoc,
-            'call_attempts' => $calls
+            'call_attempts' => $calls,
+            'deliveries' => $deliveries
+        ]);
+    }
+
+    public function getDeliveries(array $user, string $sessionId): void
+    {
+        $session = $this->sessionRepo->getById($sessionId);
+        if (!$session) {
+            Response::error('SESSION_NOT_FOUND', 'Emergency session not found.', 404);
+        }
+
+        if ($session['user_id'] !== $user['id']) {
+            Response::error('UNAUTHORIZED_SESSION', 'Session ownership check failed.', 403);
+        }
+
+        $deliveries = $this->alertRepo->getDeliveriesForSession($sessionId);
+        $calls = $this->attemptRepo->getAttemptsForSession($sessionId);
+        $contacts = $this->contactRepo->getByUserId($user['id']);
+
+        // Compute summary statistics per channel
+        $summary = [
+            'calls' => [
+                'total_contacts_enabled' => count(array_filter($contacts, fn($c) => !empty($c['call_enabled']))),
+                'attempts_count' => count($calls),
+                'has_answered' => false,
+                'status' => 'pending',
+                'active_call' => null
+            ],
+            'sms' => [
+                'total_contacts_enabled' => count(array_filter($contacts, fn($c) => !empty($c['sms_enabled']))),
+                'sent_count' => 0,
+                'delivered_count' => 0,
+                'failed_count' => 0,
+                'not_configured_count' => 0,
+                'status' => 'pending'
+            ],
+            'push' => [
+                'total_contacts_enabled' => count(array_filter($contacts, fn($c) => !empty($c['push_enabled']))),
+                'sent_count' => 0,
+                'not_configured_count' => 0,
+                'status' => 'pending'
+            ],
+            'whatsapp' => [
+                'total_contacts_enabled' => count(array_filter($contacts, fn($c) => !empty($c['whatsapp_location_enabled']))),
+                'sent_count' => 0,
+                'not_configured_count' => 0,
+                'failed_count' => 0,
+                'status' => 'pending'
+            ]
+        ];
+
+        // Process call status
+        foreach ($calls as $call) {
+            if ($call['status'] === 'answered') {
+                $summary['calls']['has_answered'] = true;
+                $summary['calls']['status'] = 'answered';
+            } elseif ($call['status'] === 'dialing' || $call['status'] === 'ringing') {
+                $summary['calls']['active_call'] = $call;
+                if ($summary['calls']['status'] !== 'answered') {
+                    $summary['calls']['status'] = 'dialing';
+                }
+            }
+        }
+        if (empty($calls) && $summary['calls']['total_contacts_enabled'] === 0) {
+            $summary['calls']['status'] = 'not_configured';
+        } elseif (empty($calls)) {
+            $summary['calls']['status'] = 'pending';
+        } elseif (!$summary['calls']['has_answered'] && empty($summary['calls']['active_call'])) {
+            $lastCall = end($calls);
+            $summary['calls']['status'] = ($lastCall['status'] === 'not_configured') ? 'not_configured' : $lastCall['status'];
+        }
+
+        // Process deliveries
+        foreach ($deliveries as $del) {
+            $ch = $del['channel'];
+            $st = $del['status'];
+            if ($ch === 'sms') {
+                if ($st === 'delivered') $summary['sms']['delivered_count']++;
+                elseif ($st === 'sent') $summary['sms']['sent_count']++;
+                elseif ($st === 'not_configured') $summary['sms']['not_configured_count']++;
+                else $summary['sms']['failed_count']++;
+            } elseif ($ch === 'push') {
+                if ($st === 'sent' || $st === 'delivered') $summary['push']['sent_count']++;
+                elseif ($st === 'not_configured') $summary['push']['not_configured_count']++;
+            } elseif ($ch === 'whatsapp') {
+                if ($st === 'sent' || $st === 'delivered') $summary['whatsapp']['sent_count']++;
+                elseif ($st === 'not_configured') $summary['whatsapp']['not_configured_count']++;
+                else $summary['whatsapp']['failed_count']++;
+            }
+        }
+
+        // Determine channel aggregate statuses
+        if ($summary['sms']['total_contacts_enabled'] === 0) {
+            $summary['sms']['status'] = 'disabled';
+        } elseif ($summary['sms']['not_configured_count'] === $summary['sms']['total_contacts_enabled']) {
+            $summary['sms']['status'] = 'not_configured';
+        } elseif ($summary['sms']['delivered_count'] > 0 || $summary['sms']['sent_count'] > 0) {
+            $summary['sms']['status'] = ($summary['sms']['delivered_count'] === $summary['sms']['total_contacts_enabled']) ? 'delivered' : 'sent';
+        } elseif ($summary['sms']['failed_count'] > 0) {
+            $summary['sms']['status'] = 'failed';
+        }
+
+        if ($summary['push']['total_contacts_enabled'] === 0) {
+            $summary['push']['status'] = 'disabled';
+        } elseif ($summary['push']['not_configured_count'] === $summary['push']['total_contacts_enabled']) {
+            $summary['push']['status'] = 'not_configured';
+        } elseif ($summary['push']['sent_count'] > 0) {
+            $summary['push']['status'] = 'sent';
+        }
+
+        Response::success([
+            'session_id' => $sessionId,
+            'summary' => $summary,
+            'deliveries' => $deliveries,
+            'call_attempts' => $calls,
+            'contacts' => array_map(function($c) {
+                return [
+                    'id' => $c['id'],
+                    'name' => $c['name'],
+                    'phone_number' => $c['phone_number'],
+                    'priority' => (int)$c['priority'],
+                    'call_enabled' => (bool)$c['call_enabled'],
+                    'sms_enabled' => (bool)$c['sms_enabled'],
+                    'push_enabled' => (bool)$c['push_enabled'],
+                    'whatsapp_location_enabled' => (bool)$c['whatsapp_location_enabled']
+                ];
+            }, $contacts)
         ]);
     }
 
@@ -59,7 +193,6 @@ class EmergencyController
     {
         $initialLoc = $body['initial_location'] ?? [];
         $triggerType = (string)($body['trigger_type'] ?? 'HOLD_BUTTON');
-
 
         $result = $this->emergencyService->startEmergency(
             $user['id'],
@@ -87,11 +220,13 @@ class EmergencyController
 
         $latestLoc = $this->locationRepo->getLatest($sessionId);
         $calls = $this->attemptRepo->getAttemptsForSession($sessionId);
+        $deliveries = $this->alertRepo->getDeliveriesForSession($sessionId);
 
         Response::success([
             'session' => $session,
             'latest_location' => $latestLoc,
-            'call_attempts' => $calls
+            'call_attempts' => $calls,
+            'deliveries' => $deliveries
         ]);
     }
 

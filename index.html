@@ -927,7 +927,7 @@
 
             <!-- Emergency Alert Summary Heading -->
             <div class="sos-alert-summary-header">
-              <h2 class="sos-summary-title">Alerts sent to your chosen contacts</h2>
+              <h2 class="sos-summary-title" id="sosSummaryTitle">Alerts sent to your chosen contacts</h2>
             </div>
 
             <!-- 3 Alert Channel Cards -->
@@ -944,8 +944,8 @@
                   <span class="channel-title">Calls</span>
                 </div>
                 <div class="channel-card-right">
-                  <span class="channel-recipient-count">2 contacts</span>
-                  <div class="channel-check-badge teal">
+                  <span class="channel-recipient-count" id="countActiveCalls">0 contacts</span>
+                  <div class="channel-check-badge teal" id="badgeActiveCalls">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
@@ -964,8 +964,8 @@
                   <span class="channel-title">SMS</span>
                 </div>
                 <div class="channel-card-right">
-                  <span class="channel-recipient-count">3 contacts</span>
-                  <div class="channel-check-badge blue">
+                  <span class="channel-recipient-count" id="countActiveSms">0 contacts</span>
+                  <div class="channel-check-badge blue" id="badgeActiveSms">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>
@@ -985,8 +985,8 @@
                   <span class="channel-title">Notifications</span>
                 </div>
                 <div class="channel-card-right">
-                  <span class="channel-recipient-count">2 contacts</span>
-                  <div class="channel-check-badge amber">
+                  <span class="channel-recipient-count" id="countActiveNotifs">0 contacts</span>
+                  <div class="channel-check-badge amber" id="badgeActiveNotifs">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                       <polyline points="20 6 9 17 4 12"></polyline>
                     </svg>

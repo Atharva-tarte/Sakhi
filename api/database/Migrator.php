@@ -89,6 +89,27 @@ class Migrator
             if (!in_array('auth_provider', $userCols, true)) {
                 $pdo->exec("ALTER TABLE users ADD COLUMN auth_provider VARCHAR(32) DEFAULT 'email'");
             }
+
+            $alertCols = array_column($pdo->query("PRAGMA table_info(alert_deliveries)")->fetchAll(PDO::FETCH_ASSOC), 'name');
+            if (!in_array('provider', $alertCols, true)) {
+                $pdo->exec("ALTER TABLE alert_deliveries ADD COLUMN provider VARCHAR(64) NULL");
+            }
+            if (!in_array('error_code', $alertCols, true)) {
+                $pdo->exec("ALTER TABLE alert_deliveries ADD COLUMN error_code VARCHAR(64) NULL");
+            }
+
+            $pdo->exec("CREATE TABLE IF NOT EXISTS device_tokens (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                user_id VARCHAR(64) NOT NULL,
+                token TEXT NOT NULL,
+                platform VARCHAR(32) NOT NULL DEFAULT 'web',
+                endpoint TEXT NULL,
+                auth_key TEXT NULL,
+                p256dh_key TEXT NULL,
+                updated_at DATETIME NOT NULL,
+                created_at DATETIME NOT NULL,
+                FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+            )");
         } catch (Throwable $e) {
             // Ignore in environments where columns already exist
         }

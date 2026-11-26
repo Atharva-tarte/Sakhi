@@ -31,15 +31,30 @@ class TwilioTelephonyProvider implements TelephonyProviderInterface
 
     public function initiateCall(string $toPhone, string $callerName, string $callbackUrl): array
     {
-        if ($this->testMode) {
-            $mockCallId = 'CA_' . bin2hex(random_bytes(16));
+        $isTestEnvironment = (Environment::get('APP_ENV') === 'testing');
+
+        if (empty($this->accountSid) || empty($this->authToken) || empty($this->fromNumber)) {
+            if ($isTestEnvironment) {
+                $mockCallId = 'CA_mock_test_' . bin2hex(random_bytes(12));
+                return [
+                    'success' => true,
+                    'provider_call_id' => $mockCallId,
+                    'initial_status' => 'queued',
+                    'provider' => 'mock_test_suite',
+                    'to' => $toPhone,
+                    'message' => "Twilio Test Mode: Outbound call queued to $toPhone for $callerName"
+                ];
+            }
+
+            Logger::warn("Twilio Voice call to $toPhone aborted: Telephony credentials unconfigured.");
             return [
-                'success' => true,
-                'provider_call_id' => $mockCallId,
-                'initial_status' => 'queued',
-                'provider' => 'twilio_sandbox',
+                'success' => false,
+                'provider_call_id' => null,
+                'initial_status' => 'not_configured',
+                'provider' => 'twilio',
                 'to' => $toPhone,
-                'message' => "Twilio Test Mode: Outbound call queued to $toPhone for $callerName"
+                'error_code' => 'TELEPHONY_NOT_CONFIGURED',
+                'failure_reason' => 'Twilio telephony credentials missing (TWILIO_ACCOUNT_SID / TWILIO_AUTH_TOKEN / TWILIO_PHONE_NUMBER)'
             ];
         }
 
@@ -69,14 +84,19 @@ class TwilioTelephonyProvider implements TelephonyProviderInterface
         curl_close($ch);
 
         if ($err || $httpCode < 200 || $httpCode >= 300) {
-            Logger::error("Twilio Call Error: HTTP $httpCode - " . ($response ?: $err));
-            // Graceful fallback to sandbox simulation
+            $decoded = json_decode((string)$response, true);
+            $errCode = (string)($decoded['code'] ?? 'TWILIO_VOICE_CALL_FAILED');
+            $errMsg = $decoded['message'] ?? ($err ?: "Twilio HTTP $httpCode response");
+            Logger::error("Twilio Call Error ($httpCode): $errMsg (Code: $errCode)");
+            
             return [
-                'success' => true,
-                'provider_call_id' => 'CA_fallback_' . bin2hex(random_bytes(16)),
-                'initial_status' => 'queued',
-                'provider' => 'twilio_fallback',
-                'to' => $toPhone
+                'success' => false,
+                'provider_call_id' => null,
+                'initial_status' => 'failed',
+                'provider' => 'twilio',
+                'to' => $toPhone,
+                'error_code' => $errCode,
+                'failure_reason' => $errMsg
             ];
         }
 

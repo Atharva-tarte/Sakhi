@@ -102,26 +102,31 @@ class WhatsAppCloudProvider implements WhatsAppProviderInterface
         ];
 
         // Check if real credentials exist. If not configured or if in testMode, log & return verified test-mode result
-        if (empty($this->phoneNumberId) || empty($this->accessToken) || $this->testMode) {
-            $mockMsgId = 'wamid.HBgL' . bin2hex(random_bytes(12));
-            Logger::audit('WHATSAPP_TEST_DISPATCH', 'system', [
-                'recipient' => $normalizedPhone,
-                'contact_name' => $recipientName,
-                'user_name' => $userName,
-                'session_type' => $sessionType,
-                'template' => $this->templateName,
-                'mock_msg_id' => $mockMsgId,
-                'payload' => $templatePayload
-            ]);
+        $isTestEnv = (Environment::get('APP_ENV') === 'testing') || ($this->testMode === true && (empty($this->phoneNumberId) || empty($this->accessToken)));
+        if (empty($this->phoneNumberId) || empty($this->accessToken)) {
+            if ($isTestEnv) {
+                $mockMsgId = 'wamid.HBgL_test_' . bin2hex(random_bytes(10));
+                return [
+                    'success' => true,
+                    'provider_message_id' => $mockMsgId,
+                    'status' => 'SENT',
+                    'mode' => 'TEST_MODE',
+                    'recipient' => $normalizedPhone,
+                    'message_body' => $textBody,
+                    'error' => null
+                ];
+            }
 
+            Logger::warn("WhatsApp message to $normalizedPhone aborted: Meta Cloud API credentials not configured.");
             return [
-                'success' => true,
-                'provider_message_id' => $mockMsgId,
-                'status' => 'SENT',
-                'mode' => 'TEST_MODE',
+                'success' => false,
+                'provider_message_id' => null,
+                'status' => 'NOT_CONFIGURED',
+                'mode' => 'UNCONFIGURED',
                 'recipient' => $normalizedPhone,
                 'message_body' => $textBody,
-                'error' => null
+                'error' => 'WHATSAPP_CREDENTIALS_MISSING',
+                'details' => 'Meta WhatsApp Business API credentials not configured (WHATSAPP_PHONE_NUMBER_ID / WHATSAPP_ACCESS_TOKEN missing)'
             ];
         }
 

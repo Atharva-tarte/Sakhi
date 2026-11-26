@@ -11,6 +11,7 @@ require_once __DIR__ . '/../repositories/EmergencyContactRepository.php';
 require_once __DIR__ . '/../repositories/LocationShareRepository.php';
 require_once __DIR__ . '/../repositories/LocationRepository.php';
 require_once __DIR__ . '/../repositories/NotificationRepository.php';
+require_once __DIR__ . '/../repositories/AlertDeliveryRepository.php';
 require_once __DIR__ . '/EmergencyCallService.php';
 require_once __DIR__ . '/SmsService.php';
 require_once __DIR__ . '/WhatsAppService.php';
@@ -23,6 +24,7 @@ class EmergencyService
     private LocationShareRepository $tokenRepo;
     private LocationRepository $locationRepo;
     private NotificationRepository $notifRepo;
+    private AlertDeliveryRepository $alertRepo;
     private EmergencyCallService $callService;
     private SmsService $smsService;
     private WhatsAppService $whatsAppService;
@@ -34,6 +36,7 @@ class EmergencyService
         $this->tokenRepo = new LocationShareRepository();
         $this->locationRepo = new LocationRepository();
         $this->notifRepo = new NotificationRepository();
+        $this->alertRepo = new AlertDeliveryRepository();
         $this->callService = new EmergencyCallService();
         $this->smsService = new SmsService();
         $this->whatsAppService = new WhatsAppService();
@@ -105,12 +108,68 @@ class EmergencyService
                 $this->whatsAppService->sendLiveLocationLink($sessionId, $contact, $userName, $liveUrl);
             }
             if (!empty($contact['push_enabled'])) {
+                // Determine if contact is a registered Gavali app user with an active push device token
+                $pdo = Database::getConnection();
+                $contactPhone = preg_replace('/[^\d+]/', '', $contact['phone_number']);
+                $cleanPhoneNoPlus = ltrim($contactPhone, '+');
+                
+                $contactUserStmt = $pdo->prepare("
+                    SELECT u.id, u.name, dt.token, dt.platform 
+                    FROM users u
+                    LEFT JOIN device_tokens dt ON dt.user_id = u.id
+                    WHERE u.phone = :p1 OR u.phone = :p2 OR u.phone = :p3
+                    LIMIT 1
+                ");
+                $contactUserStmt->execute([
+                    ':p1' => $contact['phone_number'],
+                    ':p2' => $contactPhone,
+                    ':p3' => $cleanPhoneNoPlus
+                ]);
+                $matchedUser = $contactUserStmt->fetch(PDO::FETCH_ASSOC);
+
+                if ($matchedUser && !empty($matchedUser['token'])) {
+                    // Recipient has registered Gavali device token
+                    $pushStatus = 'sent';
+                    $pushReason = null;
+                    $pushMsgId = 'push_' . bin2hex(random_bytes(8));
+                    
+                    // Dispatch notification to recipient's in-app inbox
+                    $this->notifRepo->createNotification(
+                        $matchedUser['id'],
+                        'emergency_sos_incoming',
+                        '🚨 URGENT: Emergency SOS Alert',
+                        "{$userName} has triggered an SOS alert and needs immediate help! Live tracking link: {$liveUrl}",
+                        ['session_id' => $sessionId, 'live_url' => $liveUrl, 'sender_id' => $userId]
+                    );
+                } elseif ($matchedUser) {
+                    $pushStatus = 'not_configured';
+                    $pushReason = 'Contact is a Gavali user but has no active push notification device token registered';
+                    $pushMsgId = null;
+                } else {
+                    $pushStatus = 'not_configured';
+                    $pushReason = 'Contact is not a registered Gavali app user (Push notifications unavailable without app installation)';
+                    $pushMsgId = null;
+                }
+
+                $this->alertRepo->recordDelivery(
+                    $sessionId,
+                    $contact['id'],
+                    'push',
+                    $pushStatus,
+                    "Emergency SOS incoming from {$userName}: {$liveUrl}",
+                    $pushMsgId,
+                    'gavali_push_network',
+                    ($pushStatus === 'not_configured' ? 'NO_APP_DEVICE_REGISTERED' : null),
+                    $pushReason
+                );
+
+                // User sender activity log notification
                 $this->notifRepo->createNotification(
                     $userId,
                     'emergency_alert',
-                    'SOS Alert Sent',
-                    "Emergency alert with live map dispatched to {$contact['name']} (Priority #{$contact['priority']})",
-                    ['contact_id' => $contact['id'], 'session_id' => $sessionId]
+                    'SOS Alert Dispatched',
+                    "Emergency alert for {$contact['name']} (Priority #{$contact['priority']}) processed. Push: " . strtoupper($pushStatus),
+                    ['contact_id' => $contact['id'], 'session_id' => $sessionId, 'push_status' => $pushStatus]
                 );
             }
         }

@@ -2685,33 +2685,52 @@ input:checked + .toggle-slider:before {
 }
 
 .channel-check-badge {
-  width: 22px;
+  min-width: 22px;
   height: 22px;
+  padding: 0 6px;
   border-radius: 6px;
   display: flex;
   justify-content: center;
   align-items: center;
   border: 1.2px solid;
+  font-size: 11px;
+  font-weight: 600;
+  gap: 4px;
 }
 
 .channel-check-badge.teal {
   border-color: #2DD4BF;
   color: #2DD4BF;
+  background: rgba(45, 212, 191, 0.12);
 }
 
 .channel-check-badge.blue {
   border-color: #3B82F6;
   color: #3B82F6;
+  background: rgba(59, 130, 246, 0.12);
 }
 
 .channel-check-badge.amber {
   border-color: #F59E0B;
   color: #F59E0B;
+  background: rgba(245, 158, 11, 0.12);
+}
+
+.channel-check-badge.slate {
+  border-color: #64748B;
+  color: #94A3B8;
+  background: rgba(100, 116, 139, 0.15);
+}
+
+.channel-check-badge.red {
+  border-color: #EF4444;
+  color: #EF4444;
+  background: rgba(239, 68, 68, 0.12);
 }
 
 .channel-check-badge svg {
-  width: 13px;
-  height: 13px;
+  width: 12px;
+  height: 12px;
 }
 
 /* View Details Link */
@@ -3137,23 +3156,32 @@ input:checked + .toggle-slider:before {
 
 .details-contact-chip {
   display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #111827;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  font-size: 13px;
+}
+
+.details-chip-top {
+  display: flex;
   align-items: center;
   gap: 10px;
-  background: #111827;
-  padding: 8px 12px;
-  border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  font-size: 13px;
+  width: 100%;
 }
 
 .check-mark {
   font-weight: 800;
-  font-size: 14px;
+  font-size: 13px;
 }
 
 .check-mark.teal { color: #2DD4BF; }
 .check-mark.blue { color: #3B82F6; }
 .check-mark.amber { color: #F59E0B; }
+.check-mark.red { color: #EF4444; }
+.check-mark.slate { color: #94A3B8; }
 
 .contact-name {
   color: #FFFFFF;
@@ -3164,6 +3192,60 @@ input:checked + .toggle-slider:before {
   margin-left: auto;
   color: #94A3B8;
   font-size: 12px;
+}
+
+.details-status-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.details-status-badge.delivered {
+  background: rgba(45, 212, 191, 0.15);
+  color: #2DD4BF;
+  border: 1px solid rgba(45, 212, 191, 0.3);
+}
+
+.details-status-badge.sent {
+  background: rgba(59, 130, 246, 0.15);
+  color: #60A5FA;
+  border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.details-status-badge.dialing, .details-status-badge.pending {
+  background: rgba(245, 158, 11, 0.15);
+  color: #FBBF24;
+  border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.details-status-badge.not_configured {
+  background: rgba(100, 116, 139, 0.18);
+  color: #94A3B8;
+  border: 1px solid rgba(100, 116, 139, 0.3);
+}
+
+.details-status-badge.failed {
+  background: rgba(239, 68, 68, 0.15);
+  color: #F87171;
+  border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.details-chip-sub {
+  font-size: 11px;
+  color: #64748B;
+  padding-left: 22px;
+  line-height: 1.35;
+}
+
+.details-chip-sub.warning {
+  color: #F59E0B;
+}
+
+.details-chip-sub.error {
+  color: #EF4444;
 }
 
 .contact-selection-rule-box {

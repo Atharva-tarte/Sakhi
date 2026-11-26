@@ -75,6 +75,12 @@ class Environment
         return self::$env[$key] ?? $default;
     }
 
+    public static function set(string $key, mixed $val): void
+    {
+        self::load();
+        self::$env[$key] = $val;
+    }
+
     public static function isProduction(): bool
     {
         return self::get('APP_ENV') === 'production';

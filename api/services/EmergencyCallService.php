@@ -42,8 +42,18 @@ class EmergencyCallService
             $this->telephony = $telephony;
         } else {
             Environment::load();
-            $provider = Environment::get('TELEPHONY_PROVIDER', 'mock');
-            $this->telephony = ($provider === 'twilio') ? new TwilioTelephonyProvider() : new MockTelephonyProvider();
+            $provider = Environment::get('TELEPHONY_PROVIDER', 'twilio');
+            $sid = (string)Environment::get('TWILIO_ACCOUNT_SID', '');
+            $isTesting = (Environment::get('APP_ENV') === 'testing');
+            
+            if ($provider === 'twilio' || !empty($sid)) {
+                $this->telephony = new TwilioTelephonyProvider();
+            } elseif ($isTesting) {
+                $this->telephony = new MockTelephonyProvider();
+            } else {
+                // Production/Development with no credentials: use TwilioTelephonyProvider which reports not_configured
+                $this->telephony = new TwilioTelephonyProvider();
+            }
         }
     }
 
@@ -117,16 +127,23 @@ class EmergencyCallService
             Environment::get('APP_URL') . "/api/emergencies/$sessionId/calls/callback"
         );
 
+        $initialStatus = !empty($telephonyResult['success']) ? 'dialing' : ($telephonyResult['initial_status'] ?? 'failed');
+        $failReason = !empty($telephonyResult['failure_reason']) ? $telephonyResult['failure_reason'] : null;
+
         $attemptId = $this->attemptRepo->recordAttempt(
             $sessionId,
             $nextContact['id'],
             $attemptNum,
-            'dialing',
+            $initialStatus,
             $telephonyResult['provider_call_id'] ?? null
         );
 
+        if (!$telephonyResult['success'] && $failReason) {
+            $this->attemptRepo->updateAttemptStatus($attemptId, $initialStatus, $failReason);
+        }
+
         return [
-            'action' => 'dialed',
+            'action' => !empty($telephonyResult['success']) ? 'dialed' : 'call_failed',
             'attempt_id' => $attemptId,
             'attempt_number' => $attemptNum,
             'contact' => [
@@ -135,8 +152,13 @@ class EmergencyCallService
                 'phone' => $nextContact['phone_number'],
                 'priority' => $nextContact['priority']
             ],
-            'status' => 'dialing',
-            'message' => "Dialing priority #{$nextContact['priority']} contact: {$nextContact['name']}"
+            'status' => $initialStatus,
+            'failure_reason' => $failReason,
+            'error_code' => $telephonyResult['error_code'] ?? null,
+            'provider' => $telephonyResult['provider'] ?? 'telephony',
+            'message' => !empty($telephonyResult['success']) 
+                ? "Dialing priority #{$nextContact['priority']} contact: {$nextContact['name']}"
+                : "Voice call could not be placed to {$nextContact['name']}: " . ($failReason ?: 'Provider failed')
         ];
     }
 

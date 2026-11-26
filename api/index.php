@@ -217,6 +217,18 @@ try {
         (new EmergencyController())->start($user, $body);
         exit;
     }
+    if (matchRoute('/emergencies/{id}/deliveries', $path, $routeParams)) {
+        if ($method === 'GET') {
+            (new EmergencyController())->getDeliveries($user, $routeParams['id']);
+            exit;
+        }
+    }
+    if (matchRoute('/emergencies/{id}/status', $path, $routeParams)) {
+        if ($method === 'GET') {
+            (new EmergencyController())->status($user, $routeParams['id']);
+            exit;
+        }
+    }
     if (matchRoute('/emergencies/{id}/end', $path, $routeParams)) {
         if ($method === 'POST') {
             (new EmergencyController())->end($user, $routeParams['id'], $body);

@@ -92,45 +92,68 @@
 
       // 4. Register Emergency Session on Backend
       try {
-        const payload = {
-          session_type: 'SOS',
-          contacts: contacts,
-          initial_location: initialPos ? {
-            latitude: initialPos.latitude,
-            longitude: initialPos.longitude,
-            accuracy: initialPos.accuracy,
-            speed: initialPos.speed,
-            heading: initialPos.heading,
-            altitude: initialPos.altitude,
-            recorded_at: initialPos.isoTime
-          } : null
-        };
+        const initLocPayload = initialPos ? {
+          latitude: initialPos.latitude,
+          longitude: initialPos.longitude,
+          accuracy: initialPos.accuracy,
+          speed: initialPos.speed,
+          heading: initialPos.heading,
+          altitude: initialPos.altitude,
+          recorded_at: initialPos.isoTime
+        } : null;
 
-        const res = await fetch('api/session.php?action=start', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+        let resData = null;
 
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success) {
-            this.currentSosSession = {
-              sessionId: data.session_id,
-              authSecret: data.auth_secret,
-              tokens: data.tokens,
-              primaryToken: data.primary_token,
-              liveUrl: data.primary_live_url
-            };
-
-            // Update footer label with live link status
-            const footerLabel = document.getElementById('sosMapFooterLabel');
-            if (footerLabel) {
-              footerLabel.innerHTML = `Live location shared &bull; <a href="${data.primary_live_url}" target="_blank" style="color: #22D3EE; text-decoration: underline; font-weight: 600;">View link</a>`;
-            }
-
-            console.log('[SafetyLiveSync] SOS Session created:', data.session_id, 'Live URL:', data.primary_live_url);
+        // Use primary authenticated REST API if available
+        if (window.SafetyApi && window.SafetyApi.getToken()) {
+          const apiRes = await window.SafetyApi.startEmergency({
+            trigger_type: 'HOLD_BUTTON',
+            initial_location: initLocPayload
+          });
+          if (apiRes && apiRes.success && apiRes.data) {
+            resData = apiRes.data;
           }
+        }
+
+        // Fallback to legacy session.php if unauthenticated / offline
+        if (!resData) {
+          const payload = {
+            session_type: 'SOS',
+            contacts: contacts,
+            initial_location: initLocPayload
+          };
+          const res = await fetch('api/session.php?action=start', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data.success) {
+              resData = data;
+            }
+          }
+        }
+
+        if (resData) {
+          this.currentSosSession = {
+            sessionId: resData.session_id,
+            authSecret: resData.auth_secret,
+            tokens: resData.tokens,
+            primaryToken: resData.primary_token,
+            liveUrl: resData.primary_live_url
+          };
+
+          // Update footer label with live link status
+          const footerLabel = document.getElementById('sosMapFooterLabel');
+          if (footerLabel) {
+            footerLabel.innerHTML = `Live location shared &bull; <a href="${resData.primary_live_url}" target="_blank" style="color: #22D3EE; text-decoration: underline; font-weight: 600;">View link</a>`;
+          }
+
+          console.log('[SafetyLiveSync] SOS Session created:', resData.session_id, 'Live URL:', resData.primary_live_url);
+
+          // Dispatch event so app.js can sync live deliveries immediately
+          window.dispatchEvent(new CustomEvent('sos:session_started', { detail: resData }));
         }
       } catch (err) {
         console.warn('[SafetyLiveSync] Backend sync warning (offline or local server):', err);
@@ -172,14 +195,18 @@
       // Terminate on backend
       if (this.currentSosSession) {
         try {
-          await fetch('api/session.php?action=end', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              session_id: this.currentSosSession.sessionId,
-              auth_secret: this.currentSosSession.authSecret
-            })
-          });
+          if (window.SafetyApi && window.SafetyApi.getToken()) {
+            await window.SafetyApi.endEmergency(this.currentSosSession.sessionId, 'USER_CONFIRMED_SAFE');
+          } else {
+            await fetch('api/session.php?action=end', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                session_id: this.currentSosSession.sessionId,
+                auth_secret: this.currentSosSession.authSecret
+              })
+            });
+          }
         } catch (e) {
           console.warn('[SafetyLiveSync] Error ending backend session:', e);
         }

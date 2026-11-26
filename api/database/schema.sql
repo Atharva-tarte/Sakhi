@@ -95,16 +95,32 @@ CREATE TABLE IF NOT EXISTS alert_deliveries (
     emergency_session_id VARCHAR(64) NOT NULL,
     contact_id VARCHAR(64) NOT NULL,
     channel VARCHAR(32) NOT NULL, -- 'sms', 'push', 'whatsapp', 'call'
-    status VARCHAR(32) NOT NULL,  -- 'queued', 'sent', 'delivered', 'failed'
+    status VARCHAR(32) NOT NULL,  -- 'queued', 'sent', 'delivered', 'failed', 'not_configured', 'skipped'
+    provider VARCHAR(64) NULL,
     provider_message_id VARCHAR(128) NULL,
     message_body TEXT NULL,
+    error_code VARCHAR(64) NULL,
+    failure_reason VARCHAR(255) NULL,
     sent_at DATETIME NULL,
     delivered_at DATETIME NULL,
     failed_at DATETIME NULL,
-    failure_reason VARCHAR(255) NULL,
     created_at DATETIME NOT NULL,
     FOREIGN KEY (emergency_session_id) REFERENCES emergency_sessions(id) ON DELETE CASCADE,
     FOREIGN KEY (contact_id) REFERENCES emergency_contacts(id) ON DELETE CASCADE
+);
+
+-- 6b. Device Push Tokens for Gavali Registered Users (Web Push / FCM)
+CREATE TABLE IF NOT EXISTS device_tokens (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id VARCHAR(64) NOT NULL,
+    token TEXT NOT NULL,
+    platform VARCHAR(32) NOT NULL DEFAULT 'web', -- 'web', 'android', 'ios'
+    endpoint TEXT NULL,
+    auth_key TEXT NULL,
+    p256dh_key TEXT NULL,
+    updated_at DATETIME NOT NULL,
+    created_at DATETIME NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 );
 
 -- 7. High-Frequency Real GPS Location Telemetry

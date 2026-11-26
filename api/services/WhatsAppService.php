@@ -58,9 +58,12 @@ class WhatsAppService
             $sessionType
         );
 
-        $status = $result['success'] ? 'sent' : 'failed';
+        $status = $result['success'] ? ($result['status'] ?? 'sent') : ($result['status'] === 'NOT_CONFIGURED' ? 'not_configured' : 'failed');
         $providerMsgId = $result['provider_message_id'] ?? null;
         $body = $result['message_body'] ?? "Live location: $liveUrl";
+        $providerName = 'whatsapp_cloud_api';
+        $errorCode = $result['error'] ?? null;
+        $failReason = $result['details'] ?? null;
 
         // Persist delivery audit log in database
         try {
@@ -68,9 +71,12 @@ class WhatsAppService
                 $sessionId,
                 $contactId,
                 'whatsapp',
-                $status,
+                strtolower((string)$status),
                 $body,
-                $providerMsgId
+                $providerMsgId,
+                $providerName,
+                $errorCode,
+                $failReason
             );
         } catch (Throwable $e) {
             // Non-blocking log warning if foreign key or table mismatch
@@ -83,10 +89,11 @@ class WhatsAppService
             'contact_id' => $contactId,
             'contact_name' => $contactName,
             'phone' => $phone,
-            'status' => $result['status'],
+            'status' => $status,
+            'provider' => $providerName,
             'provider_message_id' => $providerMsgId,
-            'error' => $result['error'] ?? null,
-            'details' => $result['details'] ?? null,
+            'error' => $errorCode,
+            'details' => $failReason,
             'live_url' => $liveUrl
         ];
     }
