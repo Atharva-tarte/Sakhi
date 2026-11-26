@@ -246,7 +246,69 @@ document.addEventListener('DOMContentLoaded', () => {
   let deliverySyncPollInterval = null;
 
   // Native Zero-Cost Emergency Communication Bridge (Device SIM SMS & Direct Calling)
+  let sessionCalledContactIds = new Set();
+  let nativeSmsListenerRegistered = false;
+
+  function initNativeSafetyListeners() {
+    if (nativeSmsListenerRegistered) return;
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety) {
+      try {
+        window.Capacitor.Plugins.NativeSafety.addListener('smsStatusUpdate', (data) => {
+          console.log('[NativeSafety] Live SMS status event received:', data);
+          handleLiveSmsStatusEvent(data);
+        });
+        nativeSmsListenerRegistered = true;
+      } catch (e) {
+        console.warn('[NativeSafety] Could not attach smsStatusUpdate listener:', e);
+      }
+    }
+  }
+
+  function handleLiveSmsStatusEvent(data) {
+    if (!data || !data.phoneNumber) return;
+    const phone = data.phoneNumber;
+    const status = data.status; // 'sent_to_carrier', 'delivered', 'failed', 'undelivered'
+
+    if (status === 'delivered') {
+      setChannelBadgeStatus('badgeActiveSms', 'delivered', 'Delivered');
+      showToast(`✅ SMS confirmed delivered to ${phone} by carrier.`);
+    } else if (status === 'sent_to_carrier') {
+      setChannelBadgeStatus('badgeActiveSms', 'sent', 'Sent to carrier');
+    } else if (status === 'failed' || status === 'undelivered') {
+      setChannelBadgeStatus('badgeActiveSms', 'failed', data.failureReason || 'SMS failed');
+      showToast(`⚠️ SMS delivery issue for ${phone}: ${data.failureReason || 'Failed'}`);
+    }
+
+    // Sync live carrier callback status with backend database
+    if (activeSosSessionId && window.SafetyApi && window.SafetyApi.reportDeviceDeliveries) {
+      window.SafetyApi.reportDeviceDeliveries(activeSosSessionId, {
+        deliveries: [{
+          phone_number: phone,
+          channel: 'sms',
+          status: (status === 'sent_to_carrier') ? 'sent' : status,
+          provider: 'native_device_sim',
+          failure_reason: data.failureReason || null
+        }]
+      }).catch(err => console.warn('[NativeSafety] Delivery sync error:', err));
+    }
+  }
+
+  async function checkDeviceSafetyReadiness() {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety) {
+      try {
+        const readiness = await window.Capacitor.Plugins.NativeSafety.checkReadiness();
+        console.log('[NativeSafety] Device Readiness Report:', readiness);
+        return readiness;
+      } catch (e) {
+        console.warn('[NativeSafety] Error checking readiness:', e);
+      }
+    }
+    return null;
+  }
+
   async function dispatchNativeEmergencySms(lat, lng, sessionId = null) {
+    initNativeSafetyListeners();
+
     const smsContacts = emergencyContactsList.filter(c => (c.sms || c.sms_enabled) && c.phone);
     if (smsContacts.length === 0) {
       console.log('[NativeSafety] No emergency contacts with SMS enabled.');
@@ -254,13 +316,13 @@ document.addEventListener('DOMContentLoaded', () => {
       return { success: false, reason: 'NO_SMS_CONTACTS' };
     }
 
-    const userName = (currentUserProfile && currentUserProfile.name) || 'Guardian User';
+    const userName = (currentUserProfile && currentUserProfile.name) || 'Sakhi User';
     const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const locationUrl = (lat && lng)
       ? `https://www.google.com/maps?q=${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`
-      : 'Location unavailable';
+      : 'Coordinates unavailable (Acquiring GPS fix)';
 
-    const emergencySmsMessage = `EMERGENCY ALERT! ${userName} may need immediate assistance. Current location: ${locationUrl}. Time: ${timestamp}. Please contact them immediately.`;
+    const emergencySmsMessage = `🚨 EMERGENCY ALERT! ${userName} has activated SOS in Sakhi. Current Location: ${locationUrl}. Time: ${timestamp}. Please check on them immediately!`;
     const targetPhoneNumbers = smsContacts.map(c => c.phone);
 
     // 1. Check if running inside Native Android APK with Capacitor NativeSafety plugin
@@ -273,9 +335,24 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         if (res && res.success) {
-          setChannelBadgeStatus('badgeActiveSms', 'sent', `● Sent (${res.successCount} via SIM)`);
-          showToast(`📱 Emergency SMS dispatched to ${res.successCount} contact(s) via Phone SIM.`);
-          return { success: true, count: res.successCount, native: true, results: res.results };
+          setChannelBadgeStatus('badgeActiveSms', 'pending', `● Sending (${res.queuedCount} via SIM)`);
+          showToast(`📱 Emergency SMS dispatched to ${res.queuedCount} contact(s) via Phone SIM.`);
+
+          // Report SIM dispatch records to backend database
+          const sid = sessionId || activeSosSessionId;
+          if (sid && window.SafetyApi && window.SafetyApi.reportDeviceDeliveries) {
+            const deliveryPayload = (res.results || []).map(r => ({
+              phone_number: r.phoneNumber,
+              channel: 'sms',
+              status: r.status === 'sending' ? 'sent' : r.status,
+              provider: 'native_device_sim',
+              message: emergencySmsMessage,
+              provider_message_id: 'sim_sms_' + (r.actionId || Date.now())
+            }));
+            window.SafetyApi.reportDeviceDeliveries(sid, { deliveries: deliveryPayload }).catch(e => console.warn('[NativeSafety] Report delivery error:', e));
+          }
+
+          return { success: true, count: res.queuedCount, native: true, results: res.results };
         } else {
           setChannelBadgeStatus('badgeActiveSms', 'failed', 'SIM dispatch error');
           showToast(`⚠️ Device SIM SMS failed: ${res?.error || 'Unknown error'}`);
@@ -283,8 +360,32 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       } catch (err) {
         console.warn('[NativeSafety] Native SMS exception:', err);
-        setChannelBadgeStatus('badgeActiveSms', 'failed', 'Permission denied');
-        showToast(`⚠️ Device SMS permission required: ${err.message || err}`);
+        const errCode = err?.code || '';
+        let badgeMsg = 'SMS failed';
+        if (errCode === 'SIM_UNAVAILABLE') {
+          badgeMsg = 'SIM unavailable';
+          showToast(`⚠️ No active SIM card found. Insert a SIM card to send emergency SMS.`);
+        } else if (errCode === 'PERMISSION_DENIED') {
+          badgeMsg = 'Permission denied';
+          showToast(`⚠️ Device SMS permission required: Grant SMS permission in Settings.`);
+        } else {
+          showToast(`⚠️ Device SMS error: ${err.message || err}`);
+        }
+        setChannelBadgeStatus('badgeActiveSms', 'failed', badgeMsg);
+
+        // Report failure to backend
+        const sid = sessionId || activeSosSessionId;
+        if (sid && window.SafetyApi && window.SafetyApi.reportDeviceDeliveries) {
+          const failPayload = targetPhoneNumbers.map(p => ({
+            phone_number: p,
+            channel: 'sms',
+            status: errCode === 'SIM_UNAVAILABLE' ? 'sim_unavailable' : (errCode === 'PERMISSION_DENIED' ? 'permission_denied' : 'failed'),
+            provider: 'native_device_sim',
+            failure_reason: err.message || err
+          }));
+          window.SafetyApi.reportDeviceDeliveries(sid, { deliveries: failPayload }).catch(e => console.warn(e));
+        }
+
         return { success: false, error: err.message };
       }
     } else {
@@ -295,37 +396,61 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  async function dispatchNativeEmergencyCall(priorityContact = null) {
-    if (!priorityContact) {
-      priorityContact = emergencyContactsList.find(c => (c.call || c.call_enabled) && c.phone) || emergencyContactsList[0];
+  async function dispatchNativeEmergencyCall(targetContact = null) {
+    if (!targetContact) {
+      // Find highest priority contact with calling enabled that hasn't been called yet in this session
+      const availableCallContacts = emergencyContactsList.filter(c => (c.call || c.call_enabled) && c.phone);
+      targetContact = availableCallContacts.find(c => !sessionCalledContactIds.has(c.id || c.phone));
+      if (!targetContact && availableCallContacts.length > 0) {
+        // All have been attempted once; pick primary
+        targetContact = availableCallContacts[0];
+      }
     }
 
-    if (!priorityContact || !priorityContact.phone) {
+    if (!targetContact || !targetContact.phone) {
       console.log('[NativeSafety] No emergency call contact available.');
       setChannelBadgeStatus('badgeActiveCalls', 'slate', '0 enabled');
+      showToast("📞 No personal call contacts. Use 112 for police/emergency.");
       return;
     }
+
+    const contactKey = targetContact.id || targetContact.phone;
+    sessionCalledContactIds.add(contactKey);
 
     // 1. Native Android Dialer / Direct Call Intent
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety) {
       try {
         setChannelBadgeStatus('badgeActiveCalls', 'pending', 'Dialing...');
         const callRes = await window.Capacitor.Plugins.NativeSafety.makeEmergencyCall({
-          phoneNumber: priorityContact.phone
+          phoneNumber: targetContact.phone,
+          contactName: targetContact.name
         });
         if (callRes && callRes.success) {
-          const modeLabel = callRes.mode === 'ACTION_CALL' ? 'Direct Call' : 'Dialer Ready';
+          const modeLabel = callRes.mode === 'ACTION_CALL' ? 'Direct Call' : (callRes.mode === 'ACTION_DIAL_EMERGENCY' ? 'Dialer 112' : 'Dialer Ready');
           setChannelBadgeStatus('badgeActiveCalls', 'pending', `● ${modeLabel}`);
-          showToast(`📞 Emergency ${modeLabel}: ${priorityContact.name} (${priorityContact.phone})`);
+          showToast(`📞 Emergency ${modeLabel}: ${targetContact.name} (${targetContact.phone})`);
+
+          // Sync call attempt to backend database
+          if (activeSosSessionId && window.SafetyApi && window.SafetyApi.reportDeviceDeliveries) {
+            window.SafetyApi.reportDeviceDeliveries(activeSosSessionId, {
+              calls: [{
+                contact_id: targetContact.id || null,
+                phone_number: targetContact.phone,
+                status: callRes.mode === 'ACTION_CALL' ? 'direct_call_initiated' : 'dialer_opened',
+                provider_call_id: 'call_' + Date.now()
+              }]
+            }).catch(e => console.warn('[NativeSafety] Call sync error:', e));
+          }
         }
       } catch (err) {
         console.warn('[NativeSafety] Emergency call error:', err);
         setChannelBadgeStatus('badgeActiveCalls', 'failed', 'Call failed');
+        showToast(`⚠️ Emergency call error: ${err.message || err}`);
       }
     } else {
       // 2. Web browser: standard tel: protocol
       setChannelBadgeStatus('badgeActiveCalls', 'slate', 'Web Mode');
-      window.location.href = `tel:${priorityContact.phone}`;
+      window.location.href = `tel:${targetContact.phone}`;
     }
   }
 
@@ -401,8 +526,19 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast("🚨 SOS ACTIVE: Dispatching alerts to configured contacts...");
     }
 
+    // Reset session called contacts set
+    sessionCalledContactIds.clear();
+
     // Trigger Native Device SIM SMS Dispatch (Zero paid gateways)
     triggerNativeEmergencySmsWorkflow();
+
+    // Trigger Native Emergency Calling for configured primary contact (Priority #1)
+    const primaryCallContact = emergencyContactsList.find(c => (c.call || c.call_enabled) && c.phone);
+    if (primaryCallContact) {
+      setTimeout(() => {
+        dispatchNativeEmergencyCall(primaryCallContact);
+      }, 1500);
+    }
 
     // Start polling delivery receipts from backend
     startDeliverySyncPolling();
@@ -860,6 +996,8 @@ document.addEventListener('DOMContentLoaded', () => {
       if (modalEndEmergencyConfirm) modalEndEmergencyConfirm.classList.remove('active');
       stopElapsedTimer();
       stopDeliverySyncPolling();
+      stopNativeForegroundSafetyService();
+      sessionCalledContactIds.clear();
 
       if (window.safetyLiveSync) {
         window.safetyLiveSync.endSosEmergency();
@@ -3232,8 +3370,12 @@ document.addEventListener('DOMContentLoaded', () => {
               <strong>${escapeHtml(c.name)}${c.priority === 1 ? ' (Primary)' : ''}</strong>
               <span>${escapeHtml(c.phone)}</span>
             </div>
-            <a href="tel:${escapeHtml(c.phone)}" class="call-action-label" style="text-decoration:none; color:inherit;">Call Now 📞</a>
+            <span class="call-action-label" style="color:inherit;">Call Now 📞</span>
           `;
+          btn.addEventListener('click', () => {
+            if (drawerCallContact) drawerCallContact.classList.remove('active');
+            dispatchNativeEmergencyCall(c);
+          });
           drawerCallContactList.appendChild(btn);
         });
       }
@@ -3248,8 +3390,12 @@ document.addEventListener('DOMContentLoaded', () => {
           <strong>Emergency Control Room</strong>
           <span>Dial 112 (National Emergency)</span>
         </div>
-        <a href="tel:112" class="call-action-label red" style="text-decoration:none;">Dial 112 🚨</a>
+        <span class="call-action-label red">Dial 112 🚨</span>
       `;
+      pcrBtn.addEventListener('click', () => {
+        if (drawerCallContact) drawerCallContact.classList.remove('active');
+        dispatchNativeEmergencyCall({ name: 'Emergency Control Room (112)', phone: '112' });
+      });
       drawerCallContactList.appendChild(pcrBtn);
 
       // Women Helpline 1091
@@ -3262,8 +3408,12 @@ document.addEventListener('DOMContentLoaded', () => {
           <strong>Women Helpline India</strong>
           <span>Dial 1091 (Toll-Free 24x7)</span>
         </div>
-        <a href="tel:1091" class="call-action-label red" style="text-decoration:none;">Dial 1091 📞</a>
+        <span class="call-action-label red">Dial 1091 📞</span>
       `;
+      whBtn.addEventListener('click', () => {
+        if (drawerCallContact) drawerCallContact.classList.remove('active');
+        dispatchNativeEmergencyCall({ name: 'Women Helpline (1091)', phone: '1091' });
+      });
       drawerCallContactList.appendChild(whBtn);
     }
 

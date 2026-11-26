@@ -40,7 +40,7 @@
     /* =========================================================================
        1. SOS / EMERGENCY LIVE MAP INTEGRATION
        ========================================================================= */
-    async startSosEmergency(contacts = ['Mother', 'Father', 'Emergency Services']) {
+    async startSosEmergency(contacts = []) {
       console.log('[SafetyLiveSync] Starting SOS Emergency Live Tracking...');
 
       // 1. Initialize MapLibre in SOS Map container

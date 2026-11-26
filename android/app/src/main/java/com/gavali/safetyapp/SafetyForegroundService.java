@@ -16,10 +16,15 @@ import androidx.core.app.NotificationCompat;
 public class SafetyForegroundService extends Service {
     public static final String ACTION_START = "ACTION_START";
     public static final String ACTION_STOP = "ACTION_STOP";
-    public static final String CHANNEL_ID = "gavali_safety_foreground_channel";
+    public static final String CHANNEL_ID = "sakhi_safety_foreground_channel";
     public static final int NOTIFICATION_ID = 9911;
 
+    private static volatile boolean isServiceRunning = false;
     private PowerManager.WakeLock wakeLock;
+
+    public static boolean isRunning() {
+        return isServiceRunning;
+    }
 
     @Override
     public IBinder onBind(Intent intent) {
@@ -36,13 +41,19 @@ public class SafetyForegroundService extends Service {
         createNotificationChannel();
         Notification notification = buildForegroundNotification();
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
-        } else {
-            startForeground(NOTIFICATION_ID, notification);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            } else {
+                startForeground(NOTIFICATION_ID, notification);
+            }
+            isServiceRunning = true;
+            acquireWakeLock();
+        } catch (Exception e) {
+            e.printStackTrace();
+            isServiceRunning = false;
         }
 
-        acquireWakeLock();
         return START_STICKY;
     }
 
@@ -86,7 +97,7 @@ public class SafetyForegroundService extends Service {
         if (wakeLock == null) {
             PowerManager pm = (PowerManager) getSystemService(Context.POWER_SERVICE);
             if (pm != null) {
-                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Gavali:SafetyWakeLock");
+                wakeLock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "Sakhi:SafetyWakeLock");
                 wakeLock.acquire(12 * 60 * 60 * 1000L); // Max 12 hours safety lock
             }
         }
@@ -94,8 +105,11 @@ public class SafetyForegroundService extends Service {
 
     @Override
     public void onDestroy() {
+        isServiceRunning = false;
         if (wakeLock != null && wakeLock.isHeld()) {
-            wakeLock.release();
+            try {
+                wakeLock.release();
+            } catch (Exception ignored) {}
             wakeLock = null;
         }
         stopForeground(true);

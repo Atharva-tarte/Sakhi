@@ -75,6 +75,84 @@ class AlertDeliveryRepository
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    public function upsertDeviceDelivery(
+        string $sessionId,
+        string $contactId,
+        string $channel,
+        string $status,
+        ?string $body = null,
+        ?string $providerMsgId = null,
+        string $provider = 'native_device_sim',
+        ?string $errorCode = null,
+        ?string $failureReason = null
+    ): bool {
+        $now = gmdate('Y-m-d H:i:s');
+        $sentAt = ($status === 'sent' || $status === 'delivered') ? $now : null;
+        $failedAt = in_array($status, ['failed', 'sim_unavailable', 'permission_denied', 'undelivered'], true) ? $now : null;
+        $deliveredAt = ($status === 'delivered') ? $now : null;
+
+        $stmt = $this->pdo->prepare("
+            SELECT id FROM alert_deliveries 
+            WHERE emergency_session_id = :sid AND contact_id = :cid AND channel = :channel
+            LIMIT 1
+        ");
+        $stmt->execute([':sid' => $sessionId, ':cid' => $contactId, ':channel' => $channel]);
+        $existingId = $stmt->fetchColumn();
+
+        if ($existingId) {
+            $update = $this->pdo->prepare("
+                UPDATE alert_deliveries
+                SET status = :status,
+                    provider = :provider,
+                    provider_message_id = COALESCE(:pmid, provider_message_id),
+                    message_body = COALESCE(:body, message_body),
+                    error_code = :err_code,
+                    failure_reason = :fail_reason,
+                    sent_at = COALESCE(:sent_at, sent_at),
+                    delivered_at = COALESCE(:del_at, delivered_at),
+                    failed_at = COALESCE(:failed_at, failed_at)
+                WHERE id = :id
+            ");
+            return $update->execute([
+                ':status' => $status,
+                ':provider' => $provider,
+                ':pmid' => $providerMsgId,
+                ':body' => $body,
+                ':err_code' => $errorCode,
+                ':fail_reason' => $failureReason,
+                ':sent_at' => $sentAt,
+                ':del_at' => $deliveredAt,
+                ':failed_at' => $failedAt,
+                ':id' => $existingId
+            ]);
+        } else {
+            $insert = $this->pdo->prepare("
+                INSERT INTO alert_deliveries (
+                    emergency_session_id, contact_id, channel, status, provider, provider_message_id, 
+                    message_body, error_code, failure_reason, sent_at, delivered_at, failed_at, created_at
+                ) VALUES (
+                    :sid, :cid, :channel, :status, :provider, :pmid, 
+                    :body, :err_code, :fail_reason, :sent_at, :del_at, :failed_at, :now
+                )
+            ");
+            return $insert->execute([
+                ':sid' => $sessionId,
+                ':cid' => $contactId,
+                ':channel' => $channel,
+                ':status' => $status,
+                ':provider' => $provider,
+                ':pmid' => $providerMsgId,
+                ':body' => $body,
+                ':err_code' => $errorCode,
+                ':fail_reason' => $failureReason,
+                ':sent_at' => $sentAt,
+                ':del_at' => $deliveredAt,
+                ':failed_at' => $failedAt,
+                ':now' => $now
+            ]);
+        }
+    }
+
     public function updateDeliveryStatusByProviderId(
         string $providerMessageId,
         string $status,

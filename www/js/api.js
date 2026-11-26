@@ -108,6 +108,7 @@ window.SafetyApi = (function () {
     startEmergency: (data) => request('/emergencies', { method: 'POST', body: JSON.stringify(data || {}) }),
     getEmergencyStatus: (id) => request(`/emergencies/${id}/status`, { method: 'GET' }),
     getEmergencyDeliveries: (id) => request(`/emergencies/${id}/deliveries`, { method: 'GET' }),
+    reportDeviceDeliveries: (id, payload) => request(`/emergencies/${id}/device-delivery-report`, { method: 'POST', body: JSON.stringify(payload || {}) }),
     endEmergency: (id, reason = 'USER_RESOLVED') => request(`/emergencies/${id}/end`, { method: 'POST', body: JSON.stringify({ reason }) }),
     escalateEmergency: (id) => request(`/emergencies/${id}/escalate`, { method: 'POST' }),
 

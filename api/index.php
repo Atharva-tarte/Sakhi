@@ -253,6 +253,12 @@ try {
             exit;
         }
     }
+    if (matchRoute('/emergencies/{id}/device-delivery-report', $path, $routeParams)) {
+        if ($method === 'POST') {
+            (new EmergencyController())->recordDeviceDeliveryReport($user, $routeParams['id'], $body);
+            exit;
+        }
+    }
     if (matchRoute('/emergencies/{id}/status', $path, $routeParams)) {
         if ($method === 'GET') {
             (new EmergencyController())->status($user, $routeParams['id']);

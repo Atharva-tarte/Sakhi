@@ -58,6 +58,80 @@ class EmergencyController
         ]);
     }
 
+    public function recordDeviceDeliveryReport(array $user, string $sessionId, array $body): void
+    {
+        $session = $this->sessionRepo->getById($sessionId);
+        if (!$session) {
+            Response::error('SESSION_NOT_FOUND', 'Emergency session not found.', 404);
+            return;
+        }
+
+        if ($session['user_id'] !== $user['id']) {
+            Response::error('UNAUTHORIZED_SESSION', 'Session ownership check failed.', 403);
+            return;
+        }
+
+        $deliveries = $body['deliveries'] ?? [];
+        $calls = $body['calls'] ?? [];
+        $updatedDeliveries = 0;
+        $recordedCalls = 0;
+
+        foreach ($deliveries as $del) {
+            $contactId = (string)($del['contact_id'] ?? '');
+            if (!$contactId && !empty($del['phone_number'])) {
+                $c = $this->contactRepo->findByPhone($user['id'], (string)$del['phone_number']);
+                if ($c) $contactId = $c['id'];
+            }
+            if (!$contactId) continue;
+
+            $channel = (string)($del['channel'] ?? 'sms');
+            $status = (string)($del['status'] ?? 'sent');
+            $bodyText = isset($del['message']) ? (string)$del['message'] : null;
+            $msgId = isset($del['provider_message_id']) ? (string)$del['provider_message_id'] : null;
+            $provider = (string)($del['provider'] ?? 'native_device_sim');
+            $errCode = isset($del['error_code']) ? (string)$del['error_code'] : null;
+            $failReason = isset($del['failure_reason']) ? (string)$del['failure_reason'] : null;
+
+            $ok = $this->alertRepo->upsertDeviceDelivery(
+                $sessionId,
+                $contactId,
+                $channel,
+                $status,
+                $bodyText,
+                $msgId,
+                $provider,
+                $errCode,
+                $failReason
+            );
+            if ($ok) $updatedDeliveries++;
+        }
+
+        foreach ($calls as $call) {
+            $contactId = (string)($call['contact_id'] ?? '');
+            if (!$contactId && !empty($call['phone_number'])) {
+                $c = $this->contactRepo->findByPhone($user['id'], (string)$call['phone_number']);
+                if ($c) $contactId = $c['id'];
+            }
+            if (!$contactId) continue;
+
+            $status = (string)($call['status'] ?? 'dialing');
+            $providerCallId = isset($call['provider_call_id']) ? (string)$call['provider_call_id'] : ('dev_call_' . bin2hex(random_bytes(6)));
+
+            if (!$this->attemptRepo->hasContactBeenCalled($sessionId, $contactId)) {
+                $existingAttempts = $this->attemptRepo->getAttemptsForSession($sessionId);
+                $attemptNum = count($existingAttempts) + 1;
+                $this->attemptRepo->recordAttempt($sessionId, $contactId, $attemptNum, $status, $providerCallId);
+                $recordedCalls++;
+            }
+        }
+
+        Response::success([
+            'session_id' => $sessionId,
+            'updated_deliveries_count' => $updatedDeliveries,
+            'recorded_calls_count' => $recordedCalls
+        ], 'Device delivery and call records synchronized.');
+    }
+
     public function getDeliveries(array $user, string $sessionId): void
     {
         $session = $this->sessionRepo->getById($sessionId);

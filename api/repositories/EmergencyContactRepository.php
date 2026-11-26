@@ -68,6 +68,26 @@ class EmergencyContactRepository
         return $row;
     }
 
+    public function findByPhone(string $userId, string $phone): ?array
+    {
+        $cleanPhone = preg_replace('/[^\d+]/', '', $phone);
+        $noPlus = ltrim($cleanPhone, '+');
+        $stmt = $this->pdo->prepare("
+            SELECT * FROM emergency_contacts
+            WHERE user_id = :user_id 
+              AND (phone_number = :p1 OR phone_number = :p2 OR phone_number LIKE :p3)
+            LIMIT 1
+        ");
+        $stmt->execute([
+            ':user_id' => $userId,
+            ':p1' => $phone,
+            ':p2' => $cleanPhone,
+            ':p3' => '%' . substr($noPlus, -10)
+        ]);
+        $row = $stmt->fetch();
+        return $row ?: null;
+    }
+
     public function create(string $userId, array $data): string
     {
         $id = 'contact_' . bin2hex(random_bytes(8));
