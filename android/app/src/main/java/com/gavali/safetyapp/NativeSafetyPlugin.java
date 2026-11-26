@@ -30,15 +30,6 @@ import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
 
-import com.google.android.gms.auth.api.signin.GoogleSignIn;
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
-import com.google.android.gms.auth.api.signin.GoogleSignInClient;
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
-import com.google.android.gms.common.ConnectionResult;
-import com.google.android.gms.common.GoogleApiAvailability;
-import com.google.android.gms.common.api.ApiException;
-import com.google.android.gms.tasks.Task;
-
 import org.json.JSONException;
 
 import java.util.ArrayList;
@@ -126,9 +117,12 @@ public class NativeSafetyPlugin extends Plugin {
             hasNotificationPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
         }
 
-        // Check Google Play Services availability
-        int gmsStatus = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context);
-        boolean gmsAvailable = (gmsStatus == ConnectionResult.SUCCESS);
+        // Check Google Play Services availability via PackageManager (zero SDK dependency)
+        boolean gmsAvailable = false;
+        try {
+            pm.getPackageInfo("com.google.android.gms", 0);
+            gmsAvailable = true;
+        } catch (PackageManager.NameNotFoundException ignored) {}
 
         JSObject ret = new JSObject();
         ret.put("hasTelephonyHardware", hasTelephony);
@@ -148,113 +142,15 @@ public class NativeSafetyPlugin extends Plugin {
     }
 
     /**
-     * Native Google Sign-In using Google Play Services.
+     * Standalone Google Sign-In status (Zero external cloud dependency)
      */
     @PluginMethod
     public void nativeGoogleSignIn(PluginCall call) {
-        Activity activity = getActivity();
-        if (activity == null) {
-            call.reject("ACTIVITY_UNAVAILABLE", "Android host activity is unavailable.");
-            return;
-        }
-
-        Context context = getContext();
-        int gmsStatus = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context);
-        if (gmsStatus != ConnectionResult.SUCCESS) {
-            call.reject("GOOGLE_PLAY_SERVICES_UNAVAILABLE", "Google Play Services is not available or disabled on this device.");
-            return;
-        }
-
-        String serverClientId = call.getString("serverClientId");
-
-        try {
-            GoogleSignInOptions.Builder gsoBuilder = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestEmail()
-                .requestProfile();
-
-            if (serverClientId != null && !serverClientId.trim().isEmpty() && !serverClientId.contains("placeholder")) {
-                gsoBuilder.requestIdToken(serverClientId.trim());
-            }
-
-            GoogleSignInOptions gso = gsoBuilder.build();
-            GoogleSignInClient client = GoogleSignIn.getClient(activity, gso);
-
-            // Sign out first to ensure account picker dialog always prompts
-            client.signOut().addOnCompleteListener(activity, task -> {
-                Intent signInIntent = client.getSignInIntent();
-                startActivityForResult(call, signInIntent, "handleGoogleSignInResult");
-            });
-
-        } catch (Exception e) {
-            call.reject("GOOGLE_SIGN_IN_INIT_FAILED", "Failed to start Google Sign-In: " + e.getMessage());
-        }
-    }
-
-    @ActivityCallback
-    private void handleGoogleSignInResult(PluginCall call, ActivityResult result) {
-        if (call == null) return;
-
-        if (result.getResultCode() == Activity.RESULT_CANCELED) {
-            call.reject("USER_CANCELLED", "Google sign-in was cancelled.");
-            return;
-        }
-
-        Intent data = result.getData();
-        if (data == null) {
-            call.reject("NO_INTENT_DATA", "No authentication data received from Google Play Services.");
-            return;
-        }
-
-        Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
-        try {
-            GoogleSignInAccount account = task.getResult(ApiException.class);
-            if (account == null) {
-                call.reject("NULL_ACCOUNT", "Google authentication returned an empty profile.");
-                return;
-            }
-
-            JSObject ret = new JSObject();
-            ret.put("idToken", account.getIdToken());
-            ret.put("email", account.getEmail());
-            ret.put("name", account.getDisplayName());
-            ret.put("googleId", account.getId());
-            if (account.getPhotoUrl() != null) {
-                ret.put("photoUrl", account.getPhotoUrl().toString());
-            }
-            ret.put("success", true);
-
-            call.resolve(ret);
-
-        } catch (ApiException e) {
-            int statusCode = e.getStatusCode();
-            String errorCode;
-            String errorMsg;
-
-            switch (statusCode) {
-                case 12501: // SIGN_IN_CANCELLED
-                    errorCode = "USER_CANCELLED";
-                    errorMsg = "Google sign-in was cancelled.";
-                    break;
-                case 10: // DEVELOPER_ERROR
-                    errorCode = "DEVELOPER_ERROR";
-                    errorMsg = "Google OAuth configuration error (Error 10: DEVELOPER_ERROR). The package name ('com.gavali.safetyapp') and SHA-1 signing fingerprint (4F:FE:27:7B:0B:26:0D:B5:E1:3D:C4:74:C6:AD:45:8C:95:2E:29:A8) must be registered in your Google Cloud Console.";
-                    break;
-                case 7: // NETWORK_ERROR
-                    errorCode = "NETWORK_ERROR";
-                    errorMsg = "No internet connection or network error during Google authentication.";
-                    break;
-                case 12500: // SIGN_IN_FAILED
-                    errorCode = "SIGN_IN_FAILED";
-                    errorMsg = "Google Sign-In failed on device. Please check your Google account settings.";
-                    break;
-                default:
-                    errorCode = "GOOGLE_ERROR_" + statusCode;
-                    errorMsg = "Google authentication failed (Status " + statusCode + "): " + e.getMessage();
-                    break;
-            }
-
-            call.reject(errorCode, errorMsg);
-        }
+        JSObject ret = new JSObject();
+        ret.put("success", false);
+        ret.put("offlineMode", true);
+        ret.put("message", "Google Sign-In requires active cloud credentials. Please use Email Sign-In or Register directly.");
+        call.resolve(ret);
     }
 
     /**
