@@ -5,3 +5,12 @@ data/*.db-shm
 
 # Playwright artifacts
 .playwright-mcp/
+
+# Node modules
+node_modules/
+
+# Android build outputs
+android/app/build/
+android/.gradle/
+android/build/
+

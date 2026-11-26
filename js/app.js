@@ -718,11 +718,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (delivery.status === 'sent' || delivery.status === 'delivered') {
               statusLabel = 'Delivered';
               icon = '✓';
-              subText = `Delivered to recipient Gavali App device`;
+              subText = `Delivered to recipient Sakhi App device`;
             } else if (delivery.status === 'not_configured') {
               statusLabel = 'Not Registered';
               icon = '⚠️';
-              subText = delivery.failure_reason || 'Recipient is not a Gavali App user (Requires SMS/Call)';
+              subText = delivery.failure_reason || 'Recipient is not a Sakhi App user (Requires SMS/Call)';
             } else {
               statusLabel = 'Failed';
               icon = '✕';

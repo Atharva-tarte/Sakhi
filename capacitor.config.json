@@ -1,6 +1,6 @@
 {
   "appId": "com.gavali.safetyapp",
-  "appName": "Gavali Guardian",
+  "appName": "Sakhi",
   "webDir": "www",
   "server": {
     "cleartext": true,
@@ -16,7 +16,7 @@
       "presentationOptions": ["badge", "sound", "alert"]
     },
     "BackgroundGeolocation": {
-      "notificationTitle": "Gavali Guardian Active",
+      "notificationTitle": "Sakhi Safety Active",
       "notificationText": "Your real-time location is being monitored for your safety."
     }
   }

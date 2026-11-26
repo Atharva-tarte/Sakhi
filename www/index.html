@@ -3,15 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>Women Safety & Security Alert System</title>
+  <title>Sakhi — Women Safety & Security Alert System</title>
   
   <!-- Fonts: Inter & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   
-  <!-- Favicon (SVG Data URI) -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%232DD4BF'><path d='M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'/></svg>">
+  <!-- Official SAKHI Multi-Platform Favicons & Touch Icons -->
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/sakhi_icon_32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="assets/sakhi_icon_16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   
   <!-- Main Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
@@ -2148,7 +2151,7 @@
                   <strong style="color: #2DD4BF; font-size: 13px;">First-Time Setup: Add Emergency Contacts</strong>
                 </div>
                 <p style="color: #E2E8F0; font-size: 11.5px; line-height: 1.45; margin: 0;">
-                  Gavali needs at least one trusted guardian to notify and call in an emergency. Add your contact below to complete setup.
+                  Sakhi needs at least one trusted guardian to notify and call in an emergency. Add your contact below to complete setup.
                 </p>
               </div>
             </div>
@@ -2847,17 +2850,17 @@
         
         <div style="background: #0E1626; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 14px;">
           <strong style="color: #F8FAFC; font-size: 13px; display: block; margin-bottom: 4px;">⚡ How does Sequential SOS Calling work?</strong>
-          <p style="color: #94A3B8; font-size: 11.5px; line-height: 1.45; margin: 0;">When SOS activates, Gavali calls your highest-priority emergency contact first. If unanswered, it seamlessly escalates to Priority #2 and #3 contacts while dispatching live GPS tracking links via WhatsApp & SMS.</p>
+          <p style="color: #94A3B8; font-size: 11.5px; line-height: 1.45; margin: 0;">When SOS activates, Sakhi calls your highest-priority emergency contact first. If unanswered, it seamlessly escalates to Priority #2 and #3 contacts while dispatching live GPS tracking links via WhatsApp & SMS.</p>
         </div>
 
         <div style="background: #0E1626; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 14px;">
           <strong style="color: #F8FAFC; font-size: 13px; display: block; margin-bottom: 4px;">🎙️ How does Voice Safety operate?</strong>
-          <p style="color: #94A3B8; font-size: 11.5px; line-height: 1.45; margin: 0;">Gavali uses the device's Web Speech API to listen for hands-free distress keywords like "Help Me Guardian". Recognition runs strictly on-device without continuous cloud audio uploads.</p>
+          <p style="color: #94A3B8; font-size: 11.5px; line-height: 1.45; margin: 0;">Sakhi uses the device's Web Speech API to listen for hands-free distress keywords like "Help Me Guardian". Recognition runs strictly on-device without continuous cloud audio uploads.</p>
         </div>
 
         <div style="background: #0E1626; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 14px;">
           <strong style="color: #F8FAFC; font-size: 13px; display: block; margin-bottom: 4px;">🔒 Privacy & Zero-Knowledge Architecture</strong>
-          <p style="color: #94A3B8; font-size: 11.5px; line-height: 1.45; margin: 0;">Gavali only stores telemetry when actively requested (during an SOS, shared session, or journey). You can permanently wipe all records at any time from the Privacy tab.</p>
+          <p style="color: #94A3B8; font-size: 11.5px; line-height: 1.45; margin: 0;">Sakhi only stores telemetry when actively requested (during an SOS, shared session, or journey). You can permanently wipe all records at any time from the Privacy tab.</p>
         </div>
       </div>
 
@@ -3001,15 +3004,11 @@
   <div class="contacts-dialog-backdrop" id="modalAuth" role="dialog" aria-modal="true" style="z-index: 99999;">
     <div class="contacts-dialog-box auth-dialog-box" style="max-width: 360px; text-align: left; background: #0B111E; border: 1px solid rgba(45, 212, 191, 0.3); border-radius: 20px; padding: 24px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);">
       <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <div style="width: 36px; height: 36px; border-radius: 10px; background: rgba(45, 212, 191, 0.15); display: flex; align-items: center; justify-content: center; color: #2DD4BF;">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="20" height="20">
-              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-            </svg>
-          </div>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <img src="assets/sakhi_icon_192.png" alt="Sakhi Official Identity" style="width: 42px; height: 42px; border-radius: 12px; object-fit: cover; box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4); border: 1px solid rgba(255, 255, 255, 0.15);" />
           <div>
-            <h3 id="authModalTitle" style="margin: 0; font-size: 17px; font-weight: 700; color: #F8FAFC;">Sign In to Guardian</h3>
-            <p style="margin: 2px 0 0 0; font-size: 11px; color: #94A3B8;">AI Women Safety & Security</p>
+            <h3 id="authModalTitle" style="margin: 0; font-size: 17px; font-weight: 700; color: #F8FAFC;">Sign In to Sakhi</h3>
+            <p style="margin: 2px 0 0 0; font-size: 11px; color: #EF4444; font-weight: 600; letter-spacing: 0.3px;">STAY SAFE • STAY SECURE</p>
           </div>
         </div>
       </div>

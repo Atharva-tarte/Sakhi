@@ -50,7 +50,7 @@ public class SafetyForegroundService extends Service {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(
                 CHANNEL_ID,
-                "Gavali Safety Background Monitor",
+                "Sakhi Safety Background Monitor",
                 NotificationManager.IMPORTANCE_LOW
             );
             channel.setDescription("Active protection: Monitoring location, Journey Mode, and SOS in background");
@@ -73,7 +73,7 @@ public class SafetyForegroundService extends Service {
         }
 
         return new NotificationCompat.Builder(this, CHANNEL_ID)
-            .setContentTitle("🛡️ Gavali Safety Active")
+            .setContentTitle("🛡️ Sakhi Safety Active")
             .setContentText("Monitoring location & emergency status in background")
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setOngoing(true)
