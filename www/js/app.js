@@ -3607,9 +3607,110 @@ document.addEventListener('DOMContentLoaded', () => {
   const formAuthRegister = document.getElementById('formAuthRegister');
   const authModalTitle = document.getElementById('authModalTitle');
 
+  // Inline Auth Alert Banner Elements
+  const authAlertBanner = document.getElementById('authAlertBanner');
+  const authAlertIcon = document.getElementById('authAlertIcon');
+  const authAlertText = document.getElementById('authAlertText');
+  const authAlertActionContainer = document.getElementById('authAlertActionContainer');
+  const btnAuthAlertAction = document.getElementById('btnAuthAlertAction');
+  const btnDismissAuthAlert = document.getElementById('btnDismissAuthAlert');
+
+  function clearAuthAlert() {
+    if (!authAlertBanner) return;
+    authAlertBanner.style.display = 'none';
+    if (authAlertText) authAlertText.textContent = '';
+    if (authAlertActionContainer) {
+      authAlertActionContainer.style.display = 'none';
+      if (btnAuthAlertAction) {
+        btnAuthAlertAction.onclick = null;
+        btnAuthAlertAction.textContent = 'Action';
+      }
+    }
+    resetAuthFieldHighlights();
+  }
+
+  if (btnDismissAuthAlert) {
+    btnDismissAuthAlert.addEventListener('click', clearAuthAlert);
+  }
+
+  function showAuthAlert(type = 'error', message = '', actionConfig = null) {
+    if (!authAlertBanner) return;
+    authAlertBanner.style.display = 'flex';
+
+    if (type === 'error') {
+      authAlertBanner.style.background = 'rgba(239, 68, 68, 0.16)';
+      authAlertBanner.style.border = '1px solid rgba(239, 68, 68, 0.45)';
+      if (authAlertIcon) { authAlertIcon.textContent = '❌'; authAlertIcon.style.color = '#EF4444'; }
+      if (authAlertText) authAlertText.style.color = '#FCA5A5';
+    } else if (type === 'warning') {
+      authAlertBanner.style.background = 'rgba(245, 158, 11, 0.16)';
+      authAlertBanner.style.border = '1px solid rgba(245, 158, 11, 0.45)';
+      if (authAlertIcon) { authAlertIcon.textContent = '⚠️'; authAlertIcon.style.color = '#F59E0B'; }
+      if (authAlertText) authAlertText.style.color = '#FDE68A';
+    } else if (type === 'info') {
+      authAlertBanner.style.background = 'rgba(45, 212, 191, 0.14)';
+      authAlertBanner.style.border = '1px solid rgba(45, 212, 191, 0.4)';
+      if (authAlertIcon) { authAlertIcon.textContent = 'ℹ️'; authAlertIcon.style.color = '#2DD4BF'; }
+      if (authAlertText) authAlertText.style.color = '#5EEAD4';
+    } else if (type === 'success') {
+      authAlertBanner.style.background = 'rgba(16, 185, 129, 0.16)';
+      authAlertBanner.style.border = '1px solid rgba(16, 185, 129, 0.45)';
+      if (authAlertIcon) { authAlertIcon.textContent = '✅'; authAlertIcon.style.color = '#10B981'; }
+      if (authAlertText) authAlertText.style.color = '#6EE7B7';
+    }
+
+    if (authAlertText) authAlertText.textContent = message;
+
+    if (actionConfig && actionConfig.label && typeof actionConfig.onClick === 'function' && btnAuthAlertAction && authAlertActionContainer) {
+      btnAuthAlertAction.textContent = actionConfig.label;
+      btnAuthAlertAction.onclick = () => {
+        actionConfig.onClick();
+      };
+      authAlertActionContainer.style.display = 'block';
+    } else if (authAlertActionContainer) {
+      authAlertActionContainer.style.display = 'none';
+    }
+
+    authAlertBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function highlightAuthField(inputId, isError = true) {
+    const input = document.getElementById(inputId);
+    if (!input) return;
+    if (isError) {
+      input.style.borderColor = '#EF4444';
+      input.style.boxShadow = '0 0 0 2px rgba(239, 68, 68, 0.3)';
+      input.focus();
+    } else {
+      input.style.borderColor = 'rgba(255, 255, 255, 0.12)';
+      input.style.boxShadow = 'none';
+    }
+  }
+
+  function resetAuthFieldHighlights() {
+    ['authLoginEmail', 'authLoginPassword', 'authRegName', 'authRegEmail', 'authRegPhone', 'authRegPassword'].forEach(id => {
+      highlightAuthField(id, false);
+    });
+  }
+
+  // Clear errors when user edits inputs
+  ['authLoginEmail', 'authLoginPassword', 'authRegName', 'authRegEmail', 'authRegPhone', 'authRegPassword'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) {
+      el.addEventListener('input', () => {
+        highlightAuthField(id, false);
+        if (authAlertBanner && authAlertBanner.style.display !== 'none') {
+          // Clear error if user starts fixing it
+          authAlertBanner.style.display = 'none';
+        }
+      });
+    }
+  });
+
   function showAuthModal(isRegister = false) {
     if (!modalAuth) return;
     modalAuth.classList.add('active');
+    clearAuthAlert();
     if (isRegister) {
       if (tabAuthLogin) { tabAuthLogin.style.background = 'transparent'; tabAuthLogin.style.color = '#94A3B8'; }
       if (tabAuthRegister) { tabAuthRegister.style.background = '#2DD4BF'; tabAuthRegister.style.color = '#070B14'; }
@@ -3621,12 +3722,13 @@ document.addEventListener('DOMContentLoaded', () => {
       if (tabAuthRegister) { tabAuthRegister.style.background = 'transparent'; tabAuthRegister.style.color = '#94A3B8'; }
       if (formAuthLogin) formAuthLogin.style.display = 'block';
       if (formAuthRegister) formAuthRegister.style.display = 'none';
-      if (authModalTitle) authModalTitle.textContent = 'Sign In to Guardian';
+      if (authModalTitle) authModalTitle.textContent = 'Sign In to Sakhi';
     }
   }
 
   function hideAuthModal() {
     if (modalAuth) modalAuth.classList.remove('active');
+    clearAuthAlert();
   }
 
   if (tabAuthLogin) tabAuthLogin.addEventListener('click', () => showAuthModal(false));
@@ -3642,18 +3744,105 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast(`👋 Welcome, ${userName}! Please configure your emergency contacts.`);
       openEmergencyContactsFlow('list');
     } else {
-      showToast(isNewUser ? `🎉 Welcome to Guardian, ${userName}!` : `✅ Welcome back, ${userName}!`);
+      showToast(isNewUser ? `🎉 Welcome to Sakhi, ${userName}!` : `✅ Welcome back, ${userName}!`);
     }
   }
 
   // Google Sign-In Handler
   const btnGoogleSignIn = document.getElementById('btnGoogleSignIn');
   if (btnGoogleSignIn) {
-    btnGoogleSignIn.addEventListener('click', () => {
+    btnGoogleSignIn.addEventListener('click', async () => {
+      clearAuthAlert();
+      const txtLabel = document.getElementById('txtGoogleSignInLabel');
+      const origText = txtLabel ? txtLabel.textContent : 'Continue with Google';
+
+      const isNativeAndroid = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety);
       const googleClientId = (window.GOOGLE_CLIENT_ID || '').trim();
+
+      // 1. NATIVE ANDROID GOOGLE PLAY SERVICES FLOW (Physical Android Devices)
+      if (isNativeAndroid) {
+        try {
+          btnGoogleSignIn.disabled = true;
+          if (txtLabel) txtLabel.textContent = 'Connecting to Google...';
+
+          console.log('[NativeSafety] Initiating native Google Sign-In with Play Services...');
+          const authRes = await window.Capacitor.Plugins.NativeSafety.nativeGoogleSignIn({
+            serverClientId: googleClientId
+          });
+
+          console.log('[NativeSafety] Native Google Sign-In result:', authRes);
+
+          if (authRes && authRes.success) {
+            // Case A: ID Token available -> Authenticate against backend
+            if (authRes.idToken) {
+              if (txtLabel) txtLabel.textContent = 'Verifying with Sakhi Vault...';
+              const res = await window.SafetyApi.googleLogin(authRes.idToken, {
+                email: authRes.email,
+                name: authRes.displayName
+              });
+
+              if (res && res.success && res.data?.token) {
+                window.SafetyApi.setToken(res.data.token);
+                await checkOnboardingAndEnterApp(res.data.user?.name || authRes.displayName || 'Sakhi User', Boolean(res.data.is_new_user));
+                return;
+              } else {
+                showAuthAlert('error', `Google verification failed: ${res?.message || 'Server rejected token'}`);
+              }
+            } else {
+              // Case B: Signed in locally via device Google Account, but Web OAuth Client ID not yet supplied for tokeninfo
+              const googleEmail = authRes.email || '';
+              const googleName = authRes.displayName || '';
+
+              showAuthAlert('info', `Signed in as ${googleEmail}. To enable one-tap Google backend token verification, register the Web Client ID in Google Cloud. You can create your safety profile instantly with this email below:`, {
+                label: 'Use This Email to Register',
+                onClick: () => {
+                  showAuthModal(true);
+                  const regName = document.getElementById('authRegName');
+                  const regEmail = document.getElementById('authRegEmail');
+                  const regPass = document.getElementById('authRegPassword');
+                  if (regName && googleName) regName.value = googleName;
+                  if (regEmail && googleEmail) regEmail.value = googleEmail;
+                  if (regPass) regPass.focus();
+                }
+              });
+            }
+          } else {
+            const errMsg = authRes?.errorMessage || 'Google authentication was not completed.';
+            showAuthAlert('warning', errMsg);
+          }
+        } catch (nativeErr) {
+          console.error('[NativeSafety] Google Sign-In error:', nativeErr);
+          const errStr = nativeErr?.message || String(nativeErr);
+
+          if (errStr.includes('USER_CANCELLED') || errStr.includes('12501')) {
+            showAuthAlert('warning', 'Google Sign-In was cancelled.');
+          } else if (errStr.includes('DEVELOPER_ERROR') || errStr.includes('Code 10') || errStr.includes('status code 10')) {
+            showAuthAlert('warning', 'Google Cloud OAuth Client needs registration: Package com.gavali.safetyapp, SHA-1: 4F:FE:27:7B:0B:26:0D:B5:E1:3D:C4:74:C6:AD:45:8C:95:2E:29:A8. In the meantime, please create your safety profile with email & password below.', {
+              label: 'Create Profile with Email',
+              onClick: () => {
+                showAuthModal(true);
+                const regEmail = document.getElementById('authRegEmail');
+                if (regEmail) regEmail.focus();
+              }
+            });
+          } else if (errStr.includes('NETWORK_ERROR') || errStr.includes('Code 7')) {
+            showAuthAlert('error', 'Network error connecting to Google Play Services. Please check your internet connection.');
+          } else {
+            showAuthAlert('error', `Google Sign-In: ${errStr}. Please use email registration below.`, {
+              label: 'Register with Email',
+              onClick: () => showAuthModal(true)
+            });
+          }
+        } finally {
+          btnGoogleSignIn.disabled = false;
+          if (txtLabel) txtLabel.textContent = origText;
+        }
+        return;
+      }
+
+      // 2. WEB BROWSER GOOGLE IDENTITY SERVICES FLOW
       const isRealClientId = Boolean(googleClientId && !googleClientId.includes('placeholder') && googleClientId.includes('.apps.googleusercontent.com'));
 
-      // 1. If a real Google Cloud OAuth 2.0 Web Client ID is configured and Google Identity Services is available:
       if (isRealClientId && typeof google !== 'undefined' && google.accounts && google.accounts.id) {
         try {
           google.accounts.id.initialize({
@@ -3661,7 +3850,6 @@ document.addEventListener('DOMContentLoaded', () => {
             callback: async (response) => {
               if (response && response.credential) {
                 btnGoogleSignIn.disabled = true;
-                const txtLabel = document.getElementById('txtGoogleSignInLabel');
                 if (txtLabel) txtLabel.textContent = 'Verifying Google ID...';
                 try {
                   const res = await window.SafetyApi.googleLogin(response.credential);
@@ -3669,13 +3857,13 @@ document.addEventListener('DOMContentLoaded', () => {
                     window.SafetyApi.setToken(res.data.token);
                     await checkOnboardingAndEnterApp(res.data.user?.name || 'Google Guardian', Boolean(res.data.is_new_user));
                   } else {
-                    showToast(`❌ Google Sign-In: ${res?.message || 'Verification failed'}`);
+                    showAuthAlert('error', `Google Sign-In: ${res?.message || 'Verification failed'}`);
                   }
                 } catch (err) {
-                  showToast(`❌ Network error during Google login: ${err.message}`);
+                  showAuthAlert('error', `Network error during Google login: ${err.message}`);
                 } finally {
                   btnGoogleSignIn.disabled = false;
-                  if (txtLabel) txtLabel.textContent = 'Continue with Google';
+                  if (txtLabel) txtLabel.textContent = origText;
                 }
               }
             }
@@ -3687,65 +3875,173 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // 2. When Google OAuth Client ID is not configured in Google Cloud Console:
-      // Prevent Google 401 invalid_client error popup and guide user to instant email registration/login
-      showToast('ℹ️ Real Google OAuth requires Google Cloud setup. Please create an account or sign in with your email below.');
-      showAuthModal(true);
-      const regEmail = document.getElementById('authRegEmail');
-      if (regEmail) {
-        regEmail.focus();
-      }
+      // 3. Fallback: Friendly guidance for browser / unconfigured client
+      showAuthAlert('info', 'Google OAuth client ID is not configured for this web domain. Please create your safety profile or sign in with email and password below.', {
+        label: 'Create Account with Email',
+        onClick: () => {
+          showAuthModal(true);
+          const regEmail = document.getElementById('authRegEmail');
+          if (regEmail) regEmail.focus();
+        }
+      });
     });
   }
 
+  // LOGIN FORM SUBMISSION
   if (formAuthLogin) {
     formAuthLogin.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const email = document.getElementById('authLoginEmail')?.value.trim();
-      const password = document.getElementById('authLoginPassword')?.value;
-      if (!email || !password) return;
+      clearAuthAlert();
+
+      const emailInput = document.getElementById('authLoginEmail');
+      const passInput = document.getElementById('authLoginPassword');
+      const email = emailInput?.value.trim() || '';
+      const password = passInput?.value || '';
+
+      // Client-side validations
+      if (!email) {
+        showAuthAlert('error', 'Please enter your registered email address.');
+        highlightAuthField('authLoginEmail', true);
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showAuthAlert('error', 'Please enter a valid email address (e.g., name@domain.com).');
+        highlightAuthField('authLoginEmail', true);
+        return;
+      }
+
+      if (!password) {
+        showAuthAlert('error', 'Please enter your account password.');
+        highlightAuthField('authLoginPassword', true);
+        return;
+      }
 
       const btn = document.getElementById('btnSubmitLogin');
+      const txtSubmit = document.getElementById('txtSubmitLogin');
+      const origText = txtSubmit ? txtSubmit.textContent : 'Enter Protected Zone';
+
       if (btn) btn.disabled = true;
+      if (txtSubmit) txtSubmit.textContent = 'Verifying Credentials...';
+
       try {
         const res = await window.SafetyApi.login(email, password);
         if (res && res.success && res.data?.token) {
           window.SafetyApi.setToken(res.data.token);
           await checkOnboardingAndEnterApp(res.data.user?.name || 'Guardian', false);
         } else {
-          showToast(`❌ Login failed: ${res.message || 'Invalid credentials'}`);
+          const errMsg = res?.message || 'Invalid email or password.';
+          showAuthAlert('error', errMsg, {
+            label: 'Create New Account',
+            onClick: () => {
+              showAuthModal(true);
+              const regEmail = document.getElementById('authRegEmail');
+              if (regEmail) { regEmail.value = email; }
+            }
+          });
+          highlightAuthField('authLoginPassword', true);
         }
       } catch (err) {
-        showToast(`❌ Network error: ${err.message}`);
+        showAuthAlert('error', `Connection error: ${err.message || 'Unable to reach backend server'}. Please check your connection.`);
       } finally {
         if (btn) btn.disabled = false;
+        if (txtSubmit) txtSubmit.textContent = origText;
       }
     });
   }
 
+  // REGISTRATION FORM SUBMISSION
   if (formAuthRegister) {
     formAuthRegister.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const name = document.getElementById('authRegName')?.value.trim();
-      const email = document.getElementById('authRegEmail')?.value.trim();
-      const phone = document.getElementById('authRegPhone')?.value.trim();
-      const password = document.getElementById('authRegPassword')?.value;
-      if (!name || !email || !phone || !password) return;
+      clearAuthAlert();
+
+      const nameInput = document.getElementById('authRegName');
+      const emailInput = document.getElementById('authRegEmail');
+      const phoneInput = document.getElementById('authRegPhone');
+      const passInput = document.getElementById('authRegPassword');
+
+      const name = nameInput?.value.trim() || '';
+      const email = emailInput?.value.trim() || '';
+      const phone = phoneInput?.value.trim() || '';
+      const password = passInput?.value || '';
+
+      // Client-side validations with direct, visible feedback
+      if (!name) {
+        showAuthAlert('error', 'Please enter your full name for your safety profile.');
+        highlightAuthField('authRegName', true);
+        return;
+      }
+
+      if (!email) {
+        showAuthAlert('error', 'Please enter your email address.');
+        highlightAuthField('authRegEmail', true);
+        return;
+      }
+
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showAuthAlert('error', 'Please enter a valid email address (e.g., name@domain.com).');
+        highlightAuthField('authRegEmail', true);
+        return;
+      }
+
+      const digitsOnly = phone.replace(/\D/g, '');
+      if (!phone || digitsOnly.length < 10) {
+        showAuthAlert('error', 'Please enter a valid 10-digit mobile phone number (+91).');
+        highlightAuthField('authRegPhone', true);
+        return;
+      }
+
+      if (!password) {
+        showAuthAlert('error', 'Please create a secure password for your safety profile.');
+        highlightAuthField('authRegPassword', true);
+        return;
+      }
+
+      if (password.length < 6) {
+        showAuthAlert('error', `Password must contain at least 6 characters. You entered ${password.length} character${password.length === 1 ? '' : 's'}.`);
+        highlightAuthField('authRegPassword', true);
+        return;
+      }
 
       const btn = document.getElementById('btnSubmitRegister');
+      const txtSubmit = document.getElementById('txtSubmitRegister');
+      const origText = txtSubmit ? txtSubmit.textContent : 'Create Safety Profile';
+
       if (btn) btn.disabled = true;
+      if (txtSubmit) txtSubmit.textContent = 'Securing Your Vault...';
+
       try {
         const res = await window.SafetyApi.register({ name, email, phone, password });
         if (res && res.success && res.data?.token) {
           window.SafetyApi.setToken(res.data.token);
           await checkOnboardingAndEnterApp(name, true);
         } else {
-          showToast(`❌ Registration error: ${res.message || 'Could not register'}`);
+          const errMsg = res?.message || 'Could not complete registration.';
+          if (res?.code === 'EMAIL_EXISTS' || (errMsg && errMsg.toLowerCase().includes('already registered'))) {
+            showAuthAlert('warning', `An account with ${email} is already registered.`, {
+              label: 'Switch to Sign In',
+              onClick: () => {
+                showAuthModal(false);
+                const loginEmail = document.getElementById('authLoginEmail');
+                const loginPass = document.getElementById('authLoginPassword');
+                if (loginEmail) loginEmail.value = email;
+                if (loginPass) loginPass.focus();
+              }
+            });
+            highlightAuthField('authRegEmail', true);
+          } else {
+            showAuthAlert('error', errMsg);
+            if (res?.code === 'WEAK_PASSWORD' || errMsg.toLowerCase().includes('password')) {
+              highlightAuthField('authRegPassword', true);
+            }
+          }
         }
       } catch (err) {
-        showToast(`❌ Network error: ${err.message}`);
+        showAuthAlert('error', `Connection error: ${err.message || 'Unable to reach backend server'}. Please check your connection.`);
       } finally {
         if (btn) btn.disabled = false;
+        if (txtSubmit) txtSubmit.textContent = origText;
       }
     });
   }

@@ -3014,9 +3014,21 @@
       </div>
 
       <!-- Auth Tabs: Login vs Register -->
-      <div style="display: flex; background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 3px; margin-bottom: 16px;">
+      <div style="display: flex; background: rgba(255, 255, 255, 0.05); border-radius: 10px; padding: 3px; margin-bottom: 14px;">
         <button id="tabAuthLogin" style="flex: 1; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 700; border: none; background: #2DD4BF; color: #070B14; cursor: pointer;">Sign In</button>
         <button id="tabAuthRegister" style="flex: 1; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 700; border: none; background: transparent; color: #94A3B8; cursor: pointer;">Create Account</button>
+      </div>
+
+      <!-- INLINE AUTH ALERT BANNER (VISIBLY REPORTS ERRORS & STATUSES INSIDE MODAL) -->
+      <div id="authAlertBanner" style="display: none; margin-bottom: 14px; padding: 11px 13px; border-radius: 10px; font-size: 12.5px; line-height: 1.45; align-items: flex-start; gap: 9px; box-sizing: border-box; transition: all 0.2s ease;">
+        <span id="authAlertIcon" style="font-size: 15px; flex-shrink: 0; line-height: 1.2;">⚠️</span>
+        <div style="flex: 1;">
+          <div id="authAlertText" style="font-weight: 500; word-break: break-word;"></div>
+          <div id="authAlertActionContainer" style="margin-top: 8px; display: none;">
+            <button type="button" id="btnAuthAlertAction" style="padding: 4px 10px; border-radius: 6px; font-size: 11.5px; font-weight: 600; cursor: pointer; border: 1px solid currentColor; background: rgba(255, 255, 255, 0.1); color: inherit;">Action</button>
+          </div>
+        </div>
+        <button type="button" id="btnDismissAuthAlert" title="Dismiss" style="background: none; border: none; color: inherit; opacity: 0.6; cursor: pointer; padding: 0 4px; font-size: 16px; line-height: 1;">&times;</button>
       </div>
 
       <!-- Google Sign-In Options (Free Official Google Identity Services / OAuth 2.0) -->
@@ -3049,31 +3061,31 @@
           <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 6px;">Password</label>
           <input type="password" id="authLoginPassword" required placeholder="••••••••" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #FFF; outline: none;" value="" />
         </div>
-        <button type="submit" id="btnSubmitLogin" style="width: 100%; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, #2DD4BF 0%, #06B6D4 100%); color: #070B14; font-size: 14px; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
-          <span>Enter Protected Zone</span>
+        <button type="submit" id="btnSubmitLogin" style="width: 100%; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, #2DD4BF 0%, #06B6D4 100%); color: #070B14; font-size: 14px; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease;">
+          <span id="txtSubmitLogin">Enter Protected Zone</span>
         </button>
       </form>
 
       <!-- Form: Register -->
-      <form id="formAuthRegister" style="display: none;">
+      <form id="formAuthRegister" style="display: none;" novalidate>
         <div style="margin-bottom: 10px;">
           <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 4px;">Full Name</label>
-          <input type="text" id="authRegName" placeholder="Your Name" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none;" />
+          <input type="text" id="authRegName" placeholder="Your Name" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none; transition: border-color 0.2s ease;" />
         </div>
         <div style="margin-bottom: 10px;">
           <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 4px;">Email</label>
-          <input type="email" id="authRegEmail" placeholder="you@domain.com" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none;" />
+          <input type="email" id="authRegEmail" placeholder="you@domain.com" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none; transition: border-color 0.2s ease;" />
         </div>
         <div style="margin-bottom: 10px;">
           <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 4px;">Mobile Phone (+91)</label>
-          <input type="tel" id="authRegPhone" placeholder="+91 98220 12345" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none;" />
+          <input type="tel" id="authRegPhone" placeholder="98220 12345" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none; transition: border-color 0.2s ease;" />
         </div>
         <div style="margin-bottom: 14px;">
           <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 4px;">Password (Min 6 chars)</label>
-          <input type="password" id="authRegPassword" placeholder="••••••••" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none;" />
+          <input type="password" id="authRegPassword" placeholder="••••••••" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none; transition: border-color 0.2s ease;" />
         </div>
-        <button type="submit" id="btnSubmitRegister" style="width: 100%; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, #2DD4BF 0%, #06B6D4 100%); color: #070B14; font-size: 14px; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px;">
-          <span>Create Safety Profile</span>
+        <button type="submit" id="btnSubmitRegister" style="width: 100%; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, #2DD4BF 0%, #06B6D4 100%); color: #070B14; font-size: 14px; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease;">
+          <span id="txtSubmitRegister">Create Safety Profile</span>
         </button>
       </form>
     </div>

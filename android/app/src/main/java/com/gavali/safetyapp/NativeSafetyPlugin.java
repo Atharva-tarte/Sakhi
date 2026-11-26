@@ -17,6 +17,7 @@ import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 
+import androidx.activity.result.ActivityResult;
 import androidx.core.content.ContextCompat;
 
 import com.getcapacitor.JSArray;
@@ -24,9 +25,19 @@ import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 import com.getcapacitor.annotation.Permission;
 import com.getcapacitor.annotation.PermissionCallback;
+
+import com.google.android.gms.auth.api.signin.GoogleSignIn;
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
+import com.google.android.gms.auth.api.signin.GoogleSignInClient;
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.common.ConnectionResult;
+import com.google.android.gms.common.GoogleApiAvailability;
+import com.google.android.gms.common.api.ApiException;
+import com.google.android.gms.tasks.Task;
 
 import org.json.JSONException;
 
@@ -115,6 +126,10 @@ public class NativeSafetyPlugin extends Plugin {
             hasNotificationPermission = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
         }
 
+        // Check Google Play Services availability
+        int gmsStatus = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context);
+        boolean gmsAvailable = (gmsStatus == ConnectionResult.SUCCESS);
+
         JSObject ret = new JSObject();
         ret.put("hasTelephonyHardware", hasTelephony);
         ret.put("simState", simStateStr);
@@ -124,11 +139,122 @@ public class NativeSafetyPlugin extends Plugin {
         ret.put("hasFineLocationPermission", hasFineLocPermission);
         ret.put("hasBackgroundLocationPermission", hasBgLocPermission);
         ret.put("hasNotificationPermission", hasNotificationPermission);
+        ret.put("hasGooglePlayServices", gmsAvailable);
         ret.put("isServiceRunning", SafetyForegroundService.isRunning());
         ret.put("apiLevel", Build.VERSION.SDK_INT);
         ret.put("osVersion", Build.VERSION.RELEASE);
 
         call.resolve(ret);
+    }
+
+    /**
+     * Native Google Sign-In using Google Play Services.
+     */
+    @PluginMethod
+    public void nativeGoogleSignIn(PluginCall call) {
+        Activity activity = getActivity();
+        if (activity == null) {
+            call.reject("ACTIVITY_UNAVAILABLE", "Android host activity is unavailable.");
+            return;
+        }
+
+        Context context = getContext();
+        int gmsStatus = GoogleApiAvailability.getInstance().isGooglePlayServicesAvailable(context);
+        if (gmsStatus != ConnectionResult.SUCCESS) {
+            call.reject("GOOGLE_PLAY_SERVICES_UNAVAILABLE", "Google Play Services is not available or disabled on this device.");
+            return;
+        }
+
+        String serverClientId = call.getString("serverClientId");
+
+        try {
+            GoogleSignInOptions.Builder gsoBuilder = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestEmail()
+                .requestProfile();
+
+            if (serverClientId != null && !serverClientId.trim().isEmpty() && !serverClientId.contains("placeholder")) {
+                gsoBuilder.requestIdToken(serverClientId.trim());
+            }
+
+            GoogleSignInOptions gso = gsoBuilder.build();
+            GoogleSignInClient client = GoogleSignIn.getClient(activity, gso);
+
+            // Sign out first to ensure account picker dialog always prompts
+            client.signOut().addOnCompleteListener(activity, task -> {
+                Intent signInIntent = client.getSignInIntent();
+                startActivityForResult(call, signInIntent, "handleGoogleSignInResult");
+            });
+
+        } catch (Exception e) {
+            call.reject("GOOGLE_SIGN_IN_INIT_FAILED", "Failed to start Google Sign-In: " + e.getMessage());
+        }
+    }
+
+    @ActivityCallback
+    private void handleGoogleSignInResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+
+        if (result.getResultCode() == Activity.RESULT_CANCELED) {
+            call.reject("USER_CANCELLED", "Google sign-in was cancelled.");
+            return;
+        }
+
+        Intent data = result.getData();
+        if (data == null) {
+            call.reject("NO_INTENT_DATA", "No authentication data received from Google Play Services.");
+            return;
+        }
+
+        Task<GoogleSignInAccount> task = GoogleSignIn.getSignedInAccountFromIntent(data);
+        try {
+            GoogleSignInAccount account = task.getResult(ApiException.class);
+            if (account == null) {
+                call.reject("NULL_ACCOUNT", "Google authentication returned an empty profile.");
+                return;
+            }
+
+            JSObject ret = new JSObject();
+            ret.put("idToken", account.getIdToken());
+            ret.put("email", account.getEmail());
+            ret.put("name", account.getDisplayName());
+            ret.put("googleId", account.getId());
+            if (account.getPhotoUrl() != null) {
+                ret.put("photoUrl", account.getPhotoUrl().toString());
+            }
+            ret.put("success", true);
+
+            call.resolve(ret);
+
+        } catch (ApiException e) {
+            int statusCode = e.getStatusCode();
+            String errorCode;
+            String errorMsg;
+
+            switch (statusCode) {
+                case 12501: // SIGN_IN_CANCELLED
+                    errorCode = "USER_CANCELLED";
+                    errorMsg = "Google sign-in was cancelled.";
+                    break;
+                case 10: // DEVELOPER_ERROR
+                    errorCode = "DEVELOPER_ERROR";
+                    errorMsg = "Google OAuth configuration error (Error 10: DEVELOPER_ERROR). The package name ('com.gavali.safetyapp') and SHA-1 signing fingerprint (4F:FE:27:7B:0B:26:0D:B5:E1:3D:C4:74:C6:AD:45:8C:95:2E:29:A8) must be registered in your Google Cloud Console.";
+                    break;
+                case 7: // NETWORK_ERROR
+                    errorCode = "NETWORK_ERROR";
+                    errorMsg = "No internet connection or network error during Google authentication.";
+                    break;
+                case 12500: // SIGN_IN_FAILED
+                    errorCode = "SIGN_IN_FAILED";
+                    errorMsg = "Google Sign-In failed on device. Please check your Google account settings.";
+                    break;
+                default:
+                    errorCode = "GOOGLE_ERROR_" + statusCode;
+                    errorMsg = "Google authentication failed (Status " + statusCode + "): " + e.getMessage();
+                    break;
+            }
+
+            call.reject(errorCode, errorMsg);
+        }
     }
 
     /**
@@ -410,7 +536,7 @@ public class NativeSafetyPlugin extends Plugin {
 
     /**
      * Native Emergency Call Handling:
-     * - Official emergency numbers (112, 100, 101, etc.) -> ACTION_DIAL handoff (compliance with Android security policy)
+     * - Official emergency numbers (112, 100, 101, etc.) -> ACTION_DIAL handoff
      * - Personal emergency contacts -> ACTION_CALL direct when permitted, otherwise ACTION_DIAL
      */
     @PluginMethod
@@ -425,14 +551,11 @@ public class NativeSafetyPlugin extends Plugin {
         Context context = getContext();
 
         try {
-            // Check if this is an official Indian emergency number (e.g., 112)
             boolean isEmergencyService = INDIAN_EMERGENCY_NUMBERS.contains(cleanPhone) || 
                                           cleanPhone.endsWith("112") || 
                                           cleanPhone.endsWith("100");
 
             if (isEmergencyService) {
-                // In Android, ACTION_CALL to emergency numbers (112, 911) is restricted by the OS
-                // and throws SecurityException. Android requires ACTION_DIAL with system confirmation.
                 Intent dialIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + cleanPhone));
                 dialIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                 context.startActivity(dialIntent);
@@ -447,7 +570,6 @@ public class NativeSafetyPlugin extends Plugin {
                 return;
             }
 
-            // For personal emergency contacts
             if (ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED) {
                 Intent callIntent = new Intent(Intent.ACTION_CALL, Uri.parse("tel:" + cleanPhone));
                 callIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
