@@ -165,6 +165,9 @@ document.addEventListener('DOMContentLoaded', () => {
     stopActivationCountdown();
     stopElapsedTimer();
 
+    // Release background safety foreground service
+    stopNativeForegroundSafetyService();
+
     // Close any dialogs or drawers
     if (modalEndEmergencyConfirm) modalEndEmergencyConfirm.classList.remove('active');
     if (drawerEmergencyDetails) drawerEmergencyDetails.classList.remove('active');
@@ -242,6 +245,125 @@ document.addEventListener('DOMContentLoaded', () => {
   let activeSosSessionId = null;
   let deliverySyncPollInterval = null;
 
+  // Native Zero-Cost Emergency Communication Bridge (Device SIM SMS & Direct Calling)
+  async function dispatchNativeEmergencySms(lat, lng, sessionId = null) {
+    const smsContacts = emergencyContactsList.filter(c => (c.sms || c.sms_enabled) && c.phone);
+    if (smsContacts.length === 0) {
+      console.log('[NativeSafety] No emergency contacts with SMS enabled.');
+      setChannelBadgeStatus('badgeActiveSms', 'slate', '0 enabled');
+      return { success: false, reason: 'NO_SMS_CONTACTS' };
+    }
+
+    const userName = (currentUserProfile && currentUserProfile.name) || 'Guardian User';
+    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const locationUrl = (lat && lng)
+      ? `https://www.google.com/maps?q=${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`
+      : 'Location unavailable';
+
+    const emergencySmsMessage = `EMERGENCY ALERT! ${userName} may need immediate assistance. Current location: ${locationUrl}. Time: ${timestamp}. Please contact them immediately.`;
+    const targetPhoneNumbers = smsContacts.map(c => c.phone);
+
+    // 1. Check if running inside Native Android APK with Capacitor NativeSafety plugin
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety) {
+      try {
+        setChannelBadgeStatus('badgeActiveSms', 'pending', 'Sending via SIM...');
+        const res = await window.Capacitor.Plugins.NativeSafety.sendNativeSms({
+          recipients: targetPhoneNumbers,
+          message: emergencySmsMessage
+        });
+
+        if (res && res.success) {
+          setChannelBadgeStatus('badgeActiveSms', 'sent', `● Sent (${res.successCount} via SIM)`);
+          showToast(`📱 Emergency SMS dispatched to ${res.successCount} contact(s) via Phone SIM.`);
+          return { success: true, count: res.successCount, native: true, results: res.results };
+        } else {
+          setChannelBadgeStatus('badgeActiveSms', 'failed', 'SIM dispatch error');
+          showToast(`⚠️ Device SIM SMS failed: ${res?.error || 'Unknown error'}`);
+          return { success: false, error: res?.error };
+        }
+      } catch (err) {
+        console.warn('[NativeSafety] Native SMS exception:', err);
+        setChannelBadgeStatus('badgeActiveSms', 'failed', 'Permission denied');
+        showToast(`⚠️ Device SMS permission required: ${err.message || err}`);
+        return { success: false, error: err.message };
+      }
+    } else {
+      // 2. Browser / Web environment (truthful reporting: does not falsely claim SIM dispatch)
+      console.log('[NativeSafety] Running in web environment. Native SMS uses device SIM inside Android APK.');
+      setChannelBadgeStatus('badgeActiveSms', 'slate', 'Web Mode (Use APK for SIM)');
+      return { success: false, reason: 'WEB_MODE' };
+    }
+  }
+
+  async function dispatchNativeEmergencyCall(priorityContact = null) {
+    if (!priorityContact) {
+      priorityContact = emergencyContactsList.find(c => (c.call || c.call_enabled) && c.phone) || emergencyContactsList[0];
+    }
+
+    if (!priorityContact || !priorityContact.phone) {
+      console.log('[NativeSafety] No emergency call contact available.');
+      setChannelBadgeStatus('badgeActiveCalls', 'slate', '0 enabled');
+      return;
+    }
+
+    // 1. Native Android Dialer / Direct Call Intent
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety) {
+      try {
+        setChannelBadgeStatus('badgeActiveCalls', 'pending', 'Dialing...');
+        const callRes = await window.Capacitor.Plugins.NativeSafety.makeEmergencyCall({
+          phoneNumber: priorityContact.phone
+        });
+        if (callRes && callRes.success) {
+          const modeLabel = callRes.mode === 'ACTION_CALL' ? 'Direct Call' : 'Dialer Ready';
+          setChannelBadgeStatus('badgeActiveCalls', 'pending', `● ${modeLabel}`);
+          showToast(`📞 Emergency ${modeLabel}: ${priorityContact.name} (${priorityContact.phone})`);
+        }
+      } catch (err) {
+        console.warn('[NativeSafety] Emergency call error:', err);
+        setChannelBadgeStatus('badgeActiveCalls', 'failed', 'Call failed');
+      }
+    } else {
+      // 2. Web browser: standard tel: protocol
+      setChannelBadgeStatus('badgeActiveCalls', 'slate', 'Web Mode');
+      window.location.href = `tel:${priorityContact.phone}`;
+    }
+  }
+
+  function startNativeForegroundSafetyService() {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety) {
+      window.Capacitor.Plugins.NativeSafety.startSafetyService().catch(err => {
+        console.warn('[NativeSafety] Foreground service start error:', err);
+      });
+    }
+  }
+
+  function stopNativeForegroundSafetyService() {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety) {
+      window.Capacitor.Plugins.NativeSafety.stopSafetyService().catch(err => {
+        console.warn('[NativeSafety] Foreground service stop error:', err);
+      });
+    }
+  }
+
+  async function triggerNativeEmergencySmsWorkflow() {
+    let lat = null;
+    let lng = null;
+    if (window.SafetyLocationService && window.SafetyLocationService.lastPosition) {
+      lat = window.SafetyLocationService.lastPosition.latitude;
+      lng = window.SafetyLocationService.lastPosition.longitude;
+    } else if (navigator.geolocation) {
+      try {
+        const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 4000, enableHighAccuracy: true }));
+        lat = pos.coords.latitude;
+        lng = pos.coords.longitude;
+      } catch (e) {
+        console.warn('[SOS SMS] Geolocation lookup fallback:', e);
+      }
+    }
+
+    await dispatchNativeEmergencySms(lat, lng, activeSosSessionId);
+  }
+
   function transitionToSosActive() {
     if (screenSosActivation) screenSosActivation.classList.remove('active');
     if (screenSosActive) screenSosActive.classList.add('active');
@@ -260,6 +382,9 @@ document.addEventListener('DOMContentLoaded', () => {
     // Reset SOS screen statuses to initial dispatch state
     updateSosActiveScreenChannelCounters();
 
+    // Start native background foreground service (Wakelock + Persistent Ongoing notification)
+    startNativeForegroundSafetyService();
+
     // Trigger Real GPS & MapLibre Live Ingestion via safetyLiveSync
     const contactNames = emergencyContactsList.map(c => c.name);
     if (contactNames.length === 0) {
@@ -275,6 +400,9 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       showToast("🚨 SOS ACTIVE: Dispatching alerts to configured contacts...");
     }
+
+    // Trigger Native Device SIM SMS Dispatch (Zero paid gateways)
+    triggerNativeEmergencySmsWorkflow();
 
     // Start polling delivery receipts from backend
     startDeliverySyncPolling();
