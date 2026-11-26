@@ -179,9 +179,21 @@ window.SafetyApi = (function () {
     getAssistantHistory: () => request('/assistant/history', { method: 'GET' }),
     clearAssistantHistory: () => request('/assistant/history', { method: 'DELETE' }),
 
-    // Notifications
+    // Notifications & Device Tokens
     getNotifications: () => request('/notifications', { method: 'GET' }),
     markNotificationRead: (id) => request(`/notifications/${id}/read`, { method: 'POST' }),
+    registerDeviceToken: (token, platform = 'android', meta = {}) => {
+      return request('/device/register', {
+        method: 'POST',
+        body: JSON.stringify({ token, platform, ...meta })
+      });
+    },
+    unregisterDeviceToken: (token) => {
+      return request('/device/unregister', {
+        method: 'POST',
+        body: JSON.stringify({ token })
+      });
+    },
 
     // History
     getEmergencyHistory: () => request('/history/emergencies', { method: 'GET' }),

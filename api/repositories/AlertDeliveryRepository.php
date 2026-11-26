@@ -74,4 +74,33 @@ class AlertDeliveryRepository
         $stmt->execute([':session_id' => $sessionId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function updateDeliveryStatusByProviderId(
+        string $providerMessageId,
+        string $status,
+        ?string $errorCode = null,
+        ?string $failureReason = null
+    ): bool {
+        $now = gmdate('Y-m-d H:i:s');
+        $deliveredAt = ($status === 'delivered') ? $now : null;
+        $failedAt = ($status === 'failed' || $status === 'undelivered') ? $now : null;
+
+        $stmt = $this->pdo->prepare("
+            UPDATE alert_deliveries
+            SET status = :status,
+                error_code = COALESCE(:err_code, error_code),
+                failure_reason = COALESCE(:fail_reason, failure_reason),
+                delivered_at = COALESCE(:del_at, delivered_at),
+                failed_at = COALESCE(:failed_at, failed_at)
+            WHERE provider_message_id = :pmid
+        ");
+        return $stmt->execute([
+            ':status' => $status,
+            ':err_code' => $errorCode,
+            ':fail_reason' => $failureReason,
+            ':del_at' => $deliveredAt,
+            ':failed_at' => $failedAt,
+            ':pmid' => $providerMessageId
+        ]);
+    }
 }

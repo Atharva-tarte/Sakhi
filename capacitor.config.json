@@ -1,8 +1,7 @@
 {
   "appId": "com.gavali.safetyapp",
   "appName": "Gavali Guardian",
-  "webDir": ".",
-  "bundledWebRuntime": false,
+  "webDir": "www",
   "server": {
     "cleartext": true,
     "androidScheme": "https"

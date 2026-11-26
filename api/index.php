@@ -157,6 +157,36 @@ try {
         if ($method === 'POST') {
             // Process delivery receipts (delivered, read, failed)
             Logger::audit('WHATSAPP_WEBHOOK_EVENT', 'system', ['payload' => $body]);
+
+            // Parse Meta Webhook payload structure
+            if (!empty($body['entry']) && is_array($body['entry'])) {
+                require_once __DIR__ . '/repositories/AlertDeliveryRepository.php';
+                $alertRepo = new AlertDeliveryRepository();
+
+                foreach ($body['entry'] as $entry) {
+                    $changes = $entry['changes'] ?? [];
+                    foreach ($changes as $change) {
+                        $value = $change['value'] ?? [];
+                        $statuses = $value['statuses'] ?? [];
+                        foreach ($statuses as $st) {
+                            $wamid = $st['id'] ?? null;
+                            $metaStatus = $st['status'] ?? null;
+                            if ($wamid && $metaStatus) {
+                                $mappedStatus = match ($metaStatus) {
+                                    'sent' => 'sent',
+                                    'delivered' => 'delivered',
+                                    'read' => 'delivered',
+                                    'failed' => 'failed',
+                                    default => 'sent'
+                                };
+                                $err = !empty($st['errors'][0]) ? json_encode($st['errors'][0]) : null;
+                                $alertRepo->updateDeliveryStatusByProviderId($wamid, $mappedStatus, $metaStatus, $err);
+                            }
+                        }
+                    }
+                }
+            }
+
             Response::success(['status' => 'received'], 'Webhook processed');
             exit;
         }
@@ -362,6 +392,14 @@ try {
             (new NotificationController())->markRead($user, $routeParams['id']);
             exit;
         }
+    }
+    if ($method === 'POST' && $path === '/device/register') {
+        (new NotificationController())->registerDevice($user, $body);
+        exit;
+    }
+    if ($method === 'POST' && $path === '/device/unregister') {
+        (new NotificationController())->unregisterDevice($user, $body);
+        exit;
     }
 
     // History
