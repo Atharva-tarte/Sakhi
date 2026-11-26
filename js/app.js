@@ -1916,6 +1916,46 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 5. Notifications Row -> Opens Notification Preferences Drawer
+  async function syncDevicePushToken() {
+    try {
+      if (!window.SafetyApi || !window.SafetyApi.getToken()) return;
+
+      // 1. If running under Capacitor native runtime
+      if (window.Capacitor && window.Capacitor.isPluginAvailable('PushNotifications')) {
+        const PushNotifications = window.Capacitor.Plugins.PushNotifications;
+        let permStatus = await PushNotifications.checkPermissions();
+        if (permStatus.receive === 'prompt') {
+          permStatus = await PushNotifications.requestPermissions();
+        }
+        if (permStatus.receive === 'granted') {
+          await PushNotifications.register();
+          PushNotifications.removeAllListeners();
+          PushNotifications.addListener('registration', async (token) => {
+            if (token && token.value) {
+              await window.SafetyApi.registerDeviceToken(token.value, 'android');
+              localStorage.setItem('gavali_registered_push_token', token.value);
+            }
+          });
+        }
+        return;
+      }
+
+      // 2. Browser WebPush or Device Session Bridge
+      if ('Notification' in window && Notification.permission === 'granted') {
+        let webToken = localStorage.getItem('gavali_registered_push_token');
+        if (!webToken) {
+          webToken = 'web_' + (crypto.randomUUID ? crypto.randomUUID() : (Date.now().toString(16) + Math.random().toString(16).slice(2)));
+          localStorage.setItem('gavali_registered_push_token', webToken);
+        }
+        await window.SafetyApi.registerDeviceToken(webToken, 'web', {
+          endpoint: window.location.origin
+        });
+      }
+    } catch (e) {
+      console.warn('[PushSync] Non-blocking push sync notice:', e);
+    }
+  }
+
   function syncNotificationPermissionVisual() {
     if (systemNotifPermission) {
       if (!("Notification" in window)) {
@@ -1946,8 +1986,11 @@ document.addEventListener('DOMContentLoaded', () => {
       // Request OS notification permission if default
       if ("Notification" in window && Notification.permission === "default") {
         try {
-          await Notification.requestPermission();
+          const perm = await Notification.requestPermission();
           syncNotificationPermissionVisual();
+          if (perm === 'granted') {
+            await syncDevicePushToken();
+          }
         } catch (e) {}
       }
 
@@ -3226,6 +3269,9 @@ document.addEventListener('DOMContentLoaded', () => {
           if (emailEl) emailEl.textContent = u.email || 'atharva@safety.app';
           if (phoneEl) phoneEl.textContent = u.phone || '+91 98220 12345';
           if (avatarEl) avatarEl.textContent = (u.name || 'A').charAt(0).toUpperCase();
+
+          // Automatically sync push notification device token upon profile verification
+          syncDevicePushToken();
         }
       } catch (pe) {
         console.warn('[Profile] Profile sync warning:', pe);
@@ -3326,11 +3372,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnGoogleSignIn = document.getElementById('btnGoogleSignIn');
   if (btnGoogleSignIn) {
     btnGoogleSignIn.addEventListener('click', () => {
-      // 1. If Google Identity Services library is loaded, prompt Google One Tap / Sign In
-      if (typeof google !== 'undefined' && google.accounts && google.accounts.id) {
+      const googleClientId = (window.GOOGLE_CLIENT_ID || '').trim();
+      const isRealClientId = Boolean(googleClientId && !googleClientId.includes('placeholder') && googleClientId.includes('.apps.googleusercontent.com'));
+
+      // 1. If a real Google Cloud OAuth 2.0 Web Client ID is configured and Google Identity Services is available:
+      if (isRealClientId && typeof google !== 'undefined' && google.accounts && google.accounts.id) {
         try {
           google.accounts.id.initialize({
-            client_id: '725381831411-placeholder.apps.googleusercontent.com', // Overrideable in .env GOOGLE_CLIENT_ID
+            client_id: googleClientId,
             callback: async (response) => {
               if (response && response.credential) {
                 btnGoogleSignIn.disabled = true;
@@ -3360,31 +3409,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // 2. Fallback / Test Sandbox Mode for offline, localhost, or unconfigured OAuth environments
-      const userEmail = prompt("Enter Google Account Email for Free Google Sign-In (Official standard test mode):", "guardian.user@gmail.com");
-      if (!userEmail) return;
-      const userName = prompt("Enter your Name for Google Account:", "Guardian Safety User") || "Guardian User";
-
-      btnGoogleSignIn.disabled = true;
-      const txtLabel = document.getElementById('txtGoogleSignInLabel');
-      if (txtLabel) txtLabel.textContent = 'Signing in with Google...';
-
-      window.SafetyApi.googleLogin('test_mock_google_token_' + Date.now(), { test_email: userEmail, test_name: userName })
-        .then(async (res) => {
-          if (res && res.success && res.data?.token) {
-            window.SafetyApi.setToken(res.data.token);
-            await checkOnboardingAndEnterApp(res.data.user?.name || userName, Boolean(res.data.is_new_user));
-          } else {
-            showToast(`❌ Google Sign-In: ${res?.message || 'Failed'}`);
-          }
-        })
-        .catch((err) => {
-          showToast(`❌ Network error during Google sign in: ${err.message}`);
-        })
-        .finally(() => {
-          btnGoogleSignIn.disabled = false;
-          if (txtLabel) txtLabel.textContent = 'Continue with Google';
-        });
+      // 2. When Google OAuth Client ID is not configured in Google Cloud Console:
+      // Prevent Google 401 invalid_client error popup and guide user to instant email registration/login
+      showToast('ℹ️ Real Google OAuth requires Google Cloud setup. Please create an account or sign in with your email below.');
+      showAuthModal(true);
+      const regEmail = document.getElementById('authRegEmail');
+      if (regEmail) {
+        regEmail.focus();
+      }
     });
   }
 
