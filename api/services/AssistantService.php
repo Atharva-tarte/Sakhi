@@ -113,7 +113,7 @@ class AssistantService
             'recommendations' => $recs,
             'follow_up_question' => $response['follow_up_question'] ?? null,
             'disclaimer' => $response['disclaimer'] ?? 'AI guidance is advisory only.',
-            'provider' => $response['provider'] ?? 'gavali_safety_agent'
+            'provider' => $response['provider'] ?? 'sakhi_safety_agent'
         ];
     }
 

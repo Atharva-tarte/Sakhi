@@ -108,7 +108,7 @@ class EmergencyService
                 $this->whatsAppService->sendLiveLocationLink($sessionId, $contact, $userName, $liveUrl);
             }
             if (!empty($contact['push_enabled'])) {
-                // Determine if contact is a registered Gavali app user with an active push device token
+                // Determine if contact is a registered Sakhi app user with an active push device token
                 $pdo = Database::getConnection();
                 $contactPhone = preg_replace('/[^\d+]/', '', $contact['phone_number']);
                 $cleanPhoneNoPlus = ltrim($contactPhone, '+');
@@ -128,7 +128,7 @@ class EmergencyService
                 $matchedUser = $contactUserStmt->fetch(PDO::FETCH_ASSOC);
 
                 if ($matchedUser && !empty($matchedUser['token'])) {
-                    // Recipient has registered Gavali device token
+                    // Recipient has registered Sakhi device token
                     $pushStatus = 'sent';
                     $pushReason = null;
                     $pushMsgId = 'push_' . bin2hex(random_bytes(8));
@@ -143,11 +143,11 @@ class EmergencyService
                     );
                 } elseif ($matchedUser) {
                     $pushStatus = 'not_configured';
-                    $pushReason = 'Contact is a Gavali user but has no active push notification device token registered';
+                    $pushReason = 'Contact is a Sakhi user but has no active push notification device token registered';
                     $pushMsgId = null;
                 } else {
                     $pushStatus = 'not_configured';
-                    $pushReason = 'Contact is not a registered Gavali app user (Push notifications unavailable without app installation)';
+                    $pushReason = 'Contact is not a registered Sakhi app user (Push notifications unavailable without app installation)';
                     $pushMsgId = null;
                 }
 
@@ -158,7 +158,7 @@ class EmergencyService
                     $pushStatus,
                     "Emergency SOS incoming from {$userName}: {$liveUrl}",
                     $pushMsgId,
-                    'gavali_push_network',
+                    'sakhi_push_network',
                     ($pushStatus === 'not_configured' ? 'NO_APP_DEVICE_REGISTERED' : null),
                     $pushReason
                 );

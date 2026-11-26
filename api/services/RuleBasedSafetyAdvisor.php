@@ -38,14 +38,14 @@ class RuleBasedSafetyAdvisor implements AIProviderInterface
             $scenario = 'contacts_inquiry';
             $contactCount = (int)($safeContext['contacts_count'] ?? 0);
             if ($contactCount === 0) {
-                $message = "You currently have 0 emergency contacts configured in Gavali. In an emergency or SOS alert, our system can only connect you to official services (112 / 1091). Please add trusted family or friends in the Emergency Contacts tab right away.";
+                $message = "You currently have 0 emergency contacts configured in Sakhi. In an emergency or SOS alert, our system can only connect you to official services (112 / 1091). Please add trusted family or friends in the Emergency Contacts tab right away.";
                 $followUp = "Would you like to add your primary emergency contacts now?";
                 $suggestions = [
                     ['type' => 'open_contacts', 'label' => 'Add Emergency Contacts', 'action' => 'open_contacts'],
                     ['type' => 'call_police', 'label' => 'National Emergency (112)', 'action' => 'call_112', 'isSos' => true]
                 ];
             } else {
-                $message = "You have {$contactCount} trusted emergency contact(s) saved in Gavali. During an SOS or safety alert, they will receive priority sequential phone calls, SMS alerts, and encrypted WhatsApp tracking links according to your priority ranking.";
+                $message = "You have {$contactCount} trusted emergency contact(s) saved in Sakhi. During an SOS or safety alert, they will receive priority sequential phone calls, SMS alerts, and encrypted WhatsApp tracking links according to your priority ranking.";
                 $followUp = "Would you like to review or update your contact priorities?";
                 $suggestions = [
                     ['type' => 'open_contacts', 'label' => 'Manage Contacts', 'action' => 'open_contacts'],
@@ -57,7 +57,7 @@ class RuleBasedSafetyAdvisor implements AIProviderInterface
         elseif (str_contains($lower, 'emergency') || str_contains($lower, 'help me') || str_contains($lower, 'danger') || str_contains($lower, 'attack') || str_contains($lower, 'hurt') || str_contains($lower, 'save me')) {
             $urgency = 'immediate';
             $scenario = 'imminent_danger';
-            $message = "If you are in immediate danger, use the Gavali SOS button right now or call official emergency services (112 / 1091). Your emergency contacts will receive your live GPS and automated priority phone calls.";
+            $message = "If you are in immediate danger, use the Sakhi SOS button right now or call official emergency services (112 / 1091). Your emergency contacts will receive your live GPS and automated priority phone calls.";
             $followUp = "Do you want to activate the 3-second SOS alert right now?";
             $suggestions = [
                 ['type' => 'sos', 'label' => 'ACTIVATE SOS NOW', 'action' => 'open_sos', 'isSos' => true],
@@ -136,7 +136,7 @@ class RuleBasedSafetyAdvisor implements AIProviderInterface
         elseif (str_contains($lower, 'lost') || str_contains($lower, 'wrong turn') || str_contains($lower, 'off route') || str_contains($lower, 'where am i')) {
             $urgency = 'moderate';
             $scenario = 'lost_or_off_route';
-            $message = "Pause in a safe, visible spot like a shopfront or petrol station. Check your live position on the Gavali map and share your location link with a friend so they can track your progress.";
+            $message = "Pause in a safe, visible spot like a shopfront or petrol station. Check your live position on the Sakhi map and share your location link with a friend so they can track your progress.";
             $followUp = "Can you spot any notable landmarks, street names, or open shops nearby?";
             $suggestions = [
                 ['type' => 'open_map', 'label' => 'View Live Location Map', 'action' => 'open_map'],
@@ -167,10 +167,10 @@ class RuleBasedSafetyAdvisor implements AIProviderInterface
                 $message = "To share your real-time location: Tap 'Share Location' on the Home screen or Quick Actions, choose which trusted contacts should receive it, and tap 'Start Sharing'. They will receive a secure tracking link delivered directly to WhatsApp.";
                 $suggestions = [['type' => 'share_location', 'label' => 'Open Location Sharing', 'action' => 'open_share_location']];
             } elseif (str_contains($lower, 'timer')) {
-                $message = "To use the Safety Timer: Select 'Safety Timer' from Quick Actions, choose a duration (10, 20, 30, or 45 mins), and start the countdown. If you don't check in before it expires, Gavali automatically triggers emergency alerts to your contacts.";
+                $message = "To use the Safety Timer: Select 'Safety Timer' from Quick Actions, choose a duration (10, 20, 30, or 45 mins), and start the countdown. If you don't check in before it expires, Sakhi automatically triggers emergency alerts to your contacts.";
                 $suggestions = [['type' => 'open_timer', 'label' => 'Open Safety Timer', 'action' => 'open_timer']];
             } else {
-                $message = "Gavali provides four primary safety layers: 1) Instant SOS with sequential calling, 2) Encrypted WhatsApp Location Sharing, 3) Auto-escalating Safety Timers, and 4) Journey Mode with off-route deviation alerts.";
+                $message = "Sakhi provides four primary safety layers: 1) Instant SOS with sequential calling, 2) Encrypted WhatsApp Location Sharing, 3) Auto-escalating Safety Timers, and 4) Journey Mode with off-route deviation alerts.";
                 $suggestions = [
                     ['type' => 'share_location', 'label' => 'Share Location', 'action' => 'open_share_location'],
                     ['type' => 'open_timer', 'label' => 'Safety Timer', 'action' => 'open_timer'],
@@ -190,7 +190,7 @@ class RuleBasedSafetyAdvisor implements AIProviderInterface
                 $message = "Your live location is currently being shared with your trusted contacts via WhatsApp.";
                 $suggestions[] = ['type' => 'share_location', 'label' => 'Manage Active Sharing', 'action' => 'open_share_location'];
             } else {
-                $message = "I am your safety companion. You can ask me for immediate advice (e.g. 'Someone is following me', 'I feel unsafe in this taxi'), journey guidance, or how to use any of Gavali's safety features.";
+                $message = "I am your safety companion. You can ask me for immediate advice (e.g. 'Someone is following me', 'I feel unsafe in this taxi'), journey guidance, or how to use any of Sakhi's safety features.";
                 $suggestions = [
                     ['type' => 'share_location', 'label' => 'Share Location', 'action' => 'open_share_location'],
                     ['type' => 'open_timer', 'label' => 'Safety Timer', 'action' => 'open_timer'],
