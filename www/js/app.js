@@ -3615,6 +3615,43 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnAuthAlertAction = document.getElementById('btnAuthAlertAction');
   const btnDismissAuthAlert = document.getElementById('btnDismissAuthAlert');
 
+  // Field-level error elements mapping
+  const authFieldPairs = [
+    { input: 'authLoginEmail', err: 'errAuthLoginEmail' },
+    { input: 'authLoginPassword', err: 'errAuthLoginPassword' },
+    { input: 'authRegName', err: 'errAuthRegName' },
+    { input: 'authRegEmail', err: 'errAuthRegEmail' },
+    { input: 'authRegPhone', err: 'errAuthRegPhone' },
+    { input: 'authRegPassword', err: 'errAuthRegPassword' }
+  ];
+
+  function setFieldError(inputId, errId, message) {
+    const input = document.getElementById(inputId);
+    const errDiv = document.getElementById(errId);
+    if (input) {
+      input.classList.add('auth-input-error');
+      input.focus();
+    }
+    if (errDiv) {
+      errDiv.textContent = message;
+      errDiv.classList.add('active');
+      errDiv.style.display = 'block';
+    }
+  }
+
+  function clearFieldError(inputId, errId) {
+    const input = document.getElementById(inputId);
+    const errDiv = document.getElementById(errId);
+    if (input) {
+      input.classList.remove('auth-input-error');
+    }
+    if (errDiv) {
+      errDiv.textContent = '';
+      errDiv.classList.remove('active');
+      errDiv.style.display = 'none';
+    }
+  }
+
   function clearAuthAlert() {
     if (!authAlertBanner) return;
     authAlertBanner.style.display = 'none';
@@ -3626,7 +3663,11 @@ document.addEventListener('DOMContentLoaded', () => {
         btnAuthAlertAction.textContent = 'Action';
       }
     }
-    resetAuthFieldHighlights();
+  }
+
+  function clearAllAuthErrors() {
+    clearAuthAlert();
+    authFieldPairs.forEach(p => clearFieldError(p.input, p.err));
   }
 
   if (btnDismissAuthAlert) {
@@ -3674,33 +3715,14 @@ document.addEventListener('DOMContentLoaded', () => {
     authAlertBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  function highlightAuthField(inputId, isError = true) {
-    const input = document.getElementById(inputId);
-    if (!input) return;
-    if (isError) {
-      input.style.borderColor = '#EF4444';
-      input.style.boxShadow = '0 0 0 2px rgba(239, 68, 68, 0.3)';
-      input.focus();
-    } else {
-      input.style.borderColor = 'rgba(255, 255, 255, 0.12)';
-      input.style.boxShadow = 'none';
-    }
-  }
-
-  function resetAuthFieldHighlights() {
-    ['authLoginEmail', 'authLoginPassword', 'authRegName', 'authRegEmail', 'authRegPhone', 'authRegPassword'].forEach(id => {
-      highlightAuthField(id, false);
-    });
-  }
-
-  // Clear errors when user edits inputs
-  ['authLoginEmail', 'authLoginPassword', 'authRegName', 'authRegEmail', 'authRegPhone', 'authRegPassword'].forEach(id => {
-    const el = document.getElementById(id);
+  // Clear specific errors dynamically as the user types
+  authFieldPairs.forEach(item => {
+    const el = document.getElementById(item.input);
     if (el) {
       el.addEventListener('input', () => {
-        highlightAuthField(id, false);
+        clearFieldError(item.input, item.err);
         if (authAlertBanner && authAlertBanner.style.display !== 'none') {
-          // Clear error if user starts fixing it
+          // If the banner contains a field error, dismiss it
           authAlertBanner.style.display = 'none';
         }
       });
@@ -3710,7 +3732,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function showAuthModal(isRegister = false) {
     if (!modalAuth) return;
     modalAuth.classList.add('active');
-    clearAuthAlert();
+    clearAllAuthErrors();
     if (isRegister) {
       if (tabAuthLogin) { tabAuthLogin.style.background = 'transparent'; tabAuthLogin.style.color = '#94A3B8'; }
       if (tabAuthRegister) { tabAuthRegister.style.background = '#2DD4BF'; tabAuthRegister.style.color = '#070B14'; }
@@ -3728,7 +3750,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function hideAuthModal() {
     if (modalAuth) modalAuth.classList.remove('active');
-    clearAuthAlert();
+    clearAllAuthErrors();
   }
 
   if (tabAuthLogin) tabAuthLogin.addEventListener('click', () => showAuthModal(false));
@@ -3752,7 +3774,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnGoogleSignIn = document.getElementById('btnGoogleSignIn');
   if (btnGoogleSignIn) {
     btnGoogleSignIn.addEventListener('click', async () => {
-      clearAuthAlert();
+      clearAllAuthErrors();
       const txtLabel = document.getElementById('txtGoogleSignInLabel');
       const origText = txtLabel ? txtLabel.textContent : 'Continue with Google';
 
@@ -3891,29 +3913,26 @@ document.addEventListener('DOMContentLoaded', () => {
   if (formAuthLogin) {
     formAuthLogin.addEventListener('submit', async (e) => {
       e.preventDefault();
-      clearAuthAlert();
+      clearAllAuthErrors();
 
       const emailInput = document.getElementById('authLoginEmail');
       const passInput = document.getElementById('authLoginPassword');
       const email = emailInput?.value.trim() || '';
       const password = passInput?.value || '';
 
-      // Client-side validations
+      // Client-side validations with direct field-level messages
       if (!email) {
-        showAuthAlert('error', 'Please enter your registered email address.');
-        highlightAuthField('authLoginEmail', true);
+        setFieldError('authLoginEmail', 'errAuthLoginEmail', 'Please enter your registered email address.');
         return;
       }
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showAuthAlert('error', 'Please enter a valid email address (e.g., name@domain.com).');
-        highlightAuthField('authLoginEmail', true);
+        setFieldError('authLoginEmail', 'errAuthLoginEmail', 'Please enter a valid email address (e.g. name@domain.com).');
         return;
       }
 
       if (!password) {
-        showAuthAlert('error', 'Please enter your account password.');
-        highlightAuthField('authLoginPassword', true);
+        setFieldError('authLoginPassword', 'errAuthLoginPassword', 'Please enter your account password.');
         return;
       }
 
@@ -3931,7 +3950,8 @@ document.addEventListener('DOMContentLoaded', () => {
           await checkOnboardingAndEnterApp(res.data.user?.name || 'Guardian', false);
         } else {
           const errMsg = res?.message || 'Invalid email or password.';
-          showAuthAlert('error', errMsg, {
+          setFieldError('authLoginPassword', 'errAuthLoginPassword', 'The email or password entered is incorrect.');
+          showAuthAlert('error', 'The email or password entered is incorrect. Please check your details or create an account.', {
             label: 'Create New Account',
             onClick: () => {
               showAuthModal(true);
@@ -3939,7 +3959,6 @@ document.addEventListener('DOMContentLoaded', () => {
               if (regEmail) { regEmail.value = email; }
             }
           });
-          highlightAuthField('authLoginPassword', true);
         }
       } catch (err) {
         showAuthAlert('error', `Connection error: ${err.message || 'Unable to reach backend server'}. Please check your connection.`);
@@ -3954,7 +3973,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (formAuthRegister) {
     formAuthRegister.addEventListener('submit', async (e) => {
       e.preventDefault();
-      clearAuthAlert();
+      clearAllAuthErrors();
 
       const nameInput = document.getElementById('authRegName');
       const emailInput = document.getElementById('authRegEmail');
@@ -3966,41 +3985,35 @@ document.addEventListener('DOMContentLoaded', () => {
       const phone = phoneInput?.value.trim() || '';
       const password = passInput?.value || '';
 
-      // Client-side validations with direct, visible feedback
+      // Client-side validations with direct, visible feedback under each field
       if (!name) {
-        showAuthAlert('error', 'Please enter your full name for your safety profile.');
-        highlightAuthField('authRegName', true);
+        setFieldError('authRegName', 'errAuthRegName', 'Please enter your full name for your safety profile.');
         return;
       }
 
       if (!email) {
-        showAuthAlert('error', 'Please enter your email address.');
-        highlightAuthField('authRegEmail', true);
+        setFieldError('authRegEmail', 'errAuthRegEmail', 'Please enter your email address.');
         return;
       }
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        showAuthAlert('error', 'Please enter a valid email address (e.g., name@domain.com).');
-        highlightAuthField('authRegEmail', true);
+        setFieldError('authRegEmail', 'errAuthRegEmail', 'Please enter a valid email address (e.g. name@domain.com).');
         return;
       }
 
       const digitsOnly = phone.replace(/\D/g, '');
       if (!phone || digitsOnly.length < 10) {
-        showAuthAlert('error', 'Please enter a valid 10-digit mobile phone number (+91).');
-        highlightAuthField('authRegPhone', true);
+        setFieldError('authRegPhone', 'errAuthRegPhone', 'Please enter a valid 10-digit mobile number (+91).');
         return;
       }
 
       if (!password) {
-        showAuthAlert('error', 'Please create a secure password for your safety profile.');
-        highlightAuthField('authRegPassword', true);
+        setFieldError('authRegPassword', 'errAuthRegPassword', 'Please create a password for your safety profile.');
         return;
       }
 
       if (password.length < 6) {
-        showAuthAlert('error', `Password must contain at least 6 characters. You entered ${password.length} character${password.length === 1 ? '' : 's'}.`);
-        highlightAuthField('authRegPassword', true);
+        setFieldError('authRegPassword', 'errAuthRegPassword', `Password must contain at least 6 characters (you entered ${password.length} character${password.length === 1 ? '' : 's'}).`);
         return;
       }
 
@@ -4019,7 +4032,8 @@ document.addEventListener('DOMContentLoaded', () => {
         } else {
           const errMsg = res?.message || 'Could not complete registration.';
           if (res?.code === 'EMAIL_EXISTS' || (errMsg && errMsg.toLowerCase().includes('already registered'))) {
-            showAuthAlert('warning', `An account with ${email} is already registered.`, {
+            setFieldError('authRegEmail', 'errAuthRegEmail', 'This email is already registered. Please sign in.');
+            showAuthAlert('warning', `This email (${email}) is already registered.`, {
               label: 'Switch to Sign In',
               onClick: () => {
                 showAuthModal(false);
@@ -4029,11 +4043,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (loginPass) loginPass.focus();
               }
             });
-            highlightAuthField('authRegEmail', true);
           } else {
             showAuthAlert('error', errMsg);
             if (res?.code === 'WEAK_PASSWORD' || errMsg.toLowerCase().includes('password')) {
-              highlightAuthField('authRegPassword', true);
+              setFieldError('authRegPassword', 'errAuthRegPassword', 'Password must contain at least 6 characters.');
             }
           }
         }

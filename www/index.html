@@ -3052,14 +3052,16 @@
       </div>
 
       <!-- Form: Login -->
-      <form id="formAuthLogin" style="display: block;">
+      <form id="formAuthLogin" style="display: block;" novalidate>
         <div style="margin-bottom: 12px;">
           <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 6px;">Email Address</label>
-          <input type="email" id="authLoginEmail" required placeholder="name@domain.com" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #FFF; outline: none;" value="" />
+          <input type="email" id="authLoginEmail" placeholder="name@domain.com" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #FFF; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;" value="" />
+          <div class="auth-field-error" id="errAuthLoginEmail"></div>
         </div>
         <div style="margin-bottom: 16px;">
           <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 6px;">Password</label>
-          <input type="password" id="authLoginPassword" required placeholder="••••••••" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #FFF; outline: none;" value="" />
+          <input type="password" id="authLoginPassword" placeholder="••••••••" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 10px 14px; font-size: 13px; color: #FFF; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;" value="" />
+          <div class="auth-field-error" id="errAuthLoginPassword"></div>
         </div>
         <button type="submit" id="btnSubmitLogin" style="width: 100%; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, #2DD4BF 0%, #06B6D4 100%); color: #070B14; font-size: 14px; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease;">
           <span id="txtSubmitLogin">Enter Protected Zone</span>
@@ -3070,19 +3072,23 @@
       <form id="formAuthRegister" style="display: none;" novalidate>
         <div style="margin-bottom: 10px;">
           <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 4px;">Full Name</label>
-          <input type="text" id="authRegName" placeholder="Your Name" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none; transition: border-color 0.2s ease;" />
+          <input type="text" id="authRegName" placeholder="Your Name" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;" />
+          <div class="auth-field-error" id="errAuthRegName"></div>
         </div>
         <div style="margin-bottom: 10px;">
           <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 4px;">Email</label>
-          <input type="email" id="authRegEmail" placeholder="you@domain.com" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none; transition: border-color 0.2s ease;" />
+          <input type="email" id="authRegEmail" placeholder="you@domain.com" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;" />
+          <div class="auth-field-error" id="errAuthRegEmail"></div>
         </div>
         <div style="margin-bottom: 10px;">
           <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 4px;">Mobile Phone (+91)</label>
-          <input type="tel" id="authRegPhone" placeholder="98220 12345" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none; transition: border-color 0.2s ease;" />
+          <input type="tel" id="authRegPhone" placeholder="98220 12345" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;" />
+          <div class="auth-field-error" id="errAuthRegPhone"></div>
         </div>
         <div style="margin-bottom: 14px;">
           <label style="display: block; font-size: 11px; font-weight: 600; color: #94A3B8; margin-bottom: 4px;">Password (Min 6 chars)</label>
-          <input type="password" id="authRegPassword" placeholder="••••••••" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none; transition: border-color 0.2s ease;" />
+          <input type="password" id="authRegPassword" placeholder="••••••••" style="width: 100%; box-sizing: border-box; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 10px; padding: 9px 12px; font-size: 13px; color: #FFF; outline: none; transition: border-color 0.2s ease, box-shadow 0.2s ease;" />
+          <div class="auth-field-error" id="errAuthRegPassword"></div>
         </div>
         <button type="submit" id="btnSubmitRegister" style="width: 100%; padding: 12px; border-radius: 12px; background: linear-gradient(135deg, #2DD4BF 0%, #06B6D4 100%); color: #070B14; font-size: 14px; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all 0.2s ease;">
           <span id="txtSubmitRegister">Create Safety Profile</span>

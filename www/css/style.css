@@ -7187,3 +7187,82 @@ input:checked + .toggle-slider:before {
   height: 1px;
   background: rgba(255, 255, 255, 0.06);
 }
+
+/* --------------------------------------------------------------------------
+   SECURE AUTHENTICATION MODAL & INLINE FIELD ERROR SYSTEM
+   -------------------------------------------------------------------------- */
+#modalAuth.contacts-dialog-backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 999999 !important;
+  background: rgba(4, 7, 14, 0.88) !important;
+  backdrop-filter: blur(8px) !important;
+  -webkit-backdrop-filter: blur(8px) !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding: 16px !important;
+  box-sizing: border-box !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+#modalAuth.contacts-dialog-backdrop.active {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+.auth-dialog-box {
+  width: 100% !important;
+  max-width: 380px !important;
+  max-height: 92vh !important;
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  margin: auto !important;
+  position: relative !important;
+  z-index: 1000000 !important;
+  box-sizing: border-box !important;
+  background: #0B111E !important;
+  border: 1px solid rgba(45, 212, 191, 0.35) !important;
+  border-radius: 20px !important;
+  padding: 24px 20px !important;
+  box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.85) !important;
+  text-align: left !important;
+}
+
+/* Custom Scrollbar for Auth Dialog Box */
+.auth-dialog-box::-webkit-scrollbar {
+  width: 5px;
+}
+.auth-dialog-box::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.03);
+}
+.auth-dialog-box::-webkit-scrollbar-thumb {
+  background: rgba(45, 212, 191, 0.3);
+  border-radius: 4px;
+}
+
+/* Dedicated Field-Level Error Indicators */
+.auth-field-error {
+  display: none;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #EF4444;
+  margin-top: 5px;
+  line-height: 1.35;
+  transition: all 0.2s ease;
+}
+
+.auth-field-error.active {
+  display: block !important;
+}
+
+/* Invalid Field Styling */
+.auth-input-error {
+  border-color: #EF4444 !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35) !important;
+  background: rgba(239, 68, 68, 0.06) !important;
+}
