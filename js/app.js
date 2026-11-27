@@ -3601,36 +3601,46 @@ document.addEventListener('DOMContentLoaded', () => {
   // 23. REAL AUTHENTICATION & LOGIN/REGISTER MODAL CONTROLLER
   // =========================================================================
   const modalAuth = document.getElementById('modalAuth');
-  const tabAuthLogin = document.getElementById('tabAuthLogin');
-  const tabAuthRegister = document.getElementById('tabAuthRegister');
   const formAuthLogin = document.getElementById('formAuthLogin');
   const formAuthRegister = document.getElementById('formAuthRegister');
   const authModalTitle = document.getElementById('authModalTitle');
+  const authModalSubtitle = document.getElementById('authModalSubtitle');
+  const btnDismissAuthModal = document.getElementById('btnDismissAuthModal');
+  const btnToggleAuthMode = document.getElementById('btnToggleAuthMode');
+  const txtAuthFooterPrompt = document.getElementById('txtAuthFooterPrompt');
 
-  // Inline Auth Alert Banner Elements
+  // Inline Auth Alert Banner Elements (Exact Match to Reference Card)
   const authAlertBanner = document.getElementById('authAlertBanner');
+  const authAlertBadge = document.getElementById('authAlertBadge');
   const authAlertIcon = document.getElementById('authAlertIcon');
+  const authAlertTitle = document.getElementById('authAlertTitle');
   const authAlertText = document.getElementById('authAlertText');
   const authAlertActionContainer = document.getElementById('authAlertActionContainer');
   const btnAuthAlertAction = document.getElementById('btnAuthAlertAction');
   const btnDismissAuthAlert = document.getElementById('btnDismissAuthAlert');
 
-  // Field-level error elements mapping
+  // Field-level error elements mapping (including in-input red exclamation icons)
   const authFieldPairs = [
-    { input: 'authLoginEmail', err: 'errAuthLoginEmail' },
-    { input: 'authLoginPassword', err: 'errAuthLoginPassword' },
-    { input: 'authRegName', err: 'errAuthRegName' },
-    { input: 'authRegEmail', err: 'errAuthRegEmail' },
-    { input: 'authRegPhone', err: 'errAuthRegPhone' },
-    { input: 'authRegPassword', err: 'errAuthRegPassword' }
+    { input: 'authLoginEmail', err: 'errAuthLoginEmail', icon: 'iconErrAuthLoginEmail' },
+    { input: 'authLoginPassword', err: 'errAuthLoginPassword', icon: 'iconErrAuthLoginPassword' },
+    { input: 'authRegName', err: 'errAuthRegName', icon: 'iconErrAuthRegName' },
+    { input: 'authRegEmail', err: 'errAuthRegEmail', icon: 'iconErrAuthRegEmail' },
+    { input: 'authRegPhone', err: 'errAuthRegPhone', icon: 'iconErrAuthRegPhone' },
+    { input: 'authRegPassword', err: 'errAuthRegPassword', icon: 'iconErrAuthRegPassword' }
   ];
 
   function setFieldError(inputId, errId, message) {
     const input = document.getElementById(inputId);
     const errDiv = document.getElementById(errId);
+    const pair = authFieldPairs.find(p => p.input === inputId);
+
     if (input) {
       input.classList.add('auth-input-error');
       input.focus();
+    }
+    if (pair && pair.icon) {
+      const iconEl = document.getElementById(pair.icon);
+      if (iconEl) iconEl.classList.add('active');
     }
     if (errDiv) {
       errDiv.textContent = message;
@@ -3642,8 +3652,14 @@ document.addEventListener('DOMContentLoaded', () => {
   function clearFieldError(inputId, errId) {
     const input = document.getElementById(inputId);
     const errDiv = document.getElementById(errId);
+    const pair = authFieldPairs.find(p => p.input === inputId);
+
     if (input) {
       input.classList.remove('auth-input-error');
+    }
+    if (pair && pair.icon) {
+      const iconEl = document.getElementById(pair.icon);
+      if (iconEl) iconEl.classList.remove('active');
     }
     if (errDiv) {
       errDiv.textContent = '';
@@ -3656,6 +3672,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!authAlertBanner) return;
     authAlertBanner.style.display = 'none';
     if (authAlertText) authAlertText.textContent = '';
+    if (authAlertTitle) authAlertTitle.textContent = 'Invalid credentials';
     if (authAlertActionContainer) {
       authAlertActionContainer.style.display = 'none';
       if (btnAuthAlertAction) {
@@ -3668,36 +3685,74 @@ document.addEventListener('DOMContentLoaded', () => {
   function clearAllAuthErrors() {
     clearAuthAlert();
     authFieldPairs.forEach(p => clearFieldError(p.input, p.err));
+    const termsErr = document.getElementById('errAuthRegTerms');
+    if (termsErr) {
+      termsErr.textContent = '';
+      termsErr.classList.remove('active');
+      termsErr.style.display = 'none';
+    }
   }
 
   if (btnDismissAuthAlert) {
     btnDismissAuthAlert.addEventListener('click', clearAuthAlert);
   }
 
-  function showAuthAlert(type = 'error', message = '', actionConfig = null) {
+  if (btnDismissAuthModal) {
+    btnDismissAuthModal.addEventListener('click', hideAuthModal);
+  }
+
+  function showAuthAlert(type = 'error', message = '', actionConfig = null, customTitle = null) {
     if (!authAlertBanner) return;
     authAlertBanner.style.display = 'flex';
 
     if (type === 'error') {
-      authAlertBanner.style.background = 'rgba(239, 68, 68, 0.16)';
+      authAlertBanner.style.background = 'rgba(239, 68, 68, 0.12)';
       authAlertBanner.style.border = '1px solid rgba(239, 68, 68, 0.45)';
-      if (authAlertIcon) { authAlertIcon.textContent = '❌'; authAlertIcon.style.color = '#EF4444'; }
-      if (authAlertText) authAlertText.style.color = '#FCA5A5';
+      if (authAlertBadge) { authAlertBadge.style.background = '#EF4444'; authAlertBadge.style.color = '#FFFFFF'; }
+      if (authAlertIcon) { authAlertIcon.textContent = '!'; }
+      if (authAlertTitle) {
+        authAlertTitle.style.color = '#F87171';
+        authAlertTitle.textContent = customTitle || 'Invalid credentials';
+      }
+      if (authAlertText) {
+        authAlertText.style.color = '#FECACA';
+      }
     } else if (type === 'warning') {
-      authAlertBanner.style.background = 'rgba(245, 158, 11, 0.16)';
+      authAlertBanner.style.background = 'rgba(245, 158, 11, 0.14)';
       authAlertBanner.style.border = '1px solid rgba(245, 158, 11, 0.45)';
-      if (authAlertIcon) { authAlertIcon.textContent = '⚠️'; authAlertIcon.style.color = '#F59E0B'; }
-      if (authAlertText) authAlertText.style.color = '#FDE68A';
+      if (authAlertBadge) { authAlertBadge.style.background = '#F59E0B'; authAlertBadge.style.color = '#FFFFFF'; }
+      if (authAlertIcon) { authAlertIcon.textContent = '!'; }
+      if (authAlertTitle) {
+        authAlertTitle.style.color = '#FBBF24';
+        authAlertTitle.textContent = customTitle || 'Action Required';
+      }
+      if (authAlertText) {
+        authAlertText.style.color = '#FDE68A';
+      }
     } else if (type === 'info') {
-      authAlertBanner.style.background = 'rgba(45, 212, 191, 0.14)';
-      authAlertBanner.style.border = '1px solid rgba(45, 212, 191, 0.4)';
-      if (authAlertIcon) { authAlertIcon.textContent = 'ℹ️'; authAlertIcon.style.color = '#2DD4BF'; }
-      if (authAlertText) authAlertText.style.color = '#5EEAD4';
+      authAlertBanner.style.background = 'rgba(2, 132, 199, 0.14)';
+      authAlertBanner.style.border = '1px solid rgba(2, 132, 199, 0.45)';
+      if (authAlertBadge) { authAlertBadge.style.background = '#0284C7'; authAlertBadge.style.color = '#FFFFFF'; }
+      if (authAlertIcon) { authAlertIcon.textContent = 'i'; }
+      if (authAlertTitle) {
+        authAlertTitle.style.color = '#38BDF8';
+        authAlertTitle.textContent = customTitle || 'Information';
+      }
+      if (authAlertText) {
+        authAlertText.style.color = '#BAE6FD';
+      }
     } else if (type === 'success') {
-      authAlertBanner.style.background = 'rgba(16, 185, 129, 0.16)';
+      authAlertBanner.style.background = 'rgba(16, 185, 129, 0.14)';
       authAlertBanner.style.border = '1px solid rgba(16, 185, 129, 0.45)';
-      if (authAlertIcon) { authAlertIcon.textContent = '✅'; authAlertIcon.style.color = '#10B981'; }
-      if (authAlertText) authAlertText.style.color = '#6EE7B7';
+      if (authAlertBadge) { authAlertBadge.style.background = '#10B981'; authAlertBadge.style.color = '#FFFFFF'; }
+      if (authAlertIcon) { authAlertIcon.textContent = '✓'; }
+      if (authAlertTitle) {
+        authAlertTitle.style.color = '#34D399';
+        authAlertTitle.textContent = customTitle || 'Success';
+      }
+      if (authAlertText) {
+        authAlertText.style.color = '#A7F3D0';
+      }
     }
 
     if (authAlertText) authAlertText.textContent = message;
@@ -3722,29 +3777,36 @@ document.addEventListener('DOMContentLoaded', () => {
       el.addEventListener('input', () => {
         clearFieldError(item.input, item.err);
         if (authAlertBanner && authAlertBanner.style.display !== 'none') {
-          // If the banner contains a field error, dismiss it
-          authAlertBanner.style.display = 'none';
+          // If the banner contains an error, clear it when user edits
+          clearAuthAlert();
         }
       });
     }
   });
 
-  function showAuthModal(isRegister = false) {
+  // Track current mode (false = Sign In, true = Sign Up)
+  let isCurrentAuthRegister = true;
+
+  function showAuthModal(isRegister = true) {
     if (!modalAuth) return;
     modalAuth.classList.add('active');
     clearAllAuthErrors();
-    if (isRegister) {
-      if (tabAuthLogin) { tabAuthLogin.style.background = 'transparent'; tabAuthLogin.style.color = '#94A3B8'; }
-      if (tabAuthRegister) { tabAuthRegister.style.background = '#2DD4BF'; tabAuthRegister.style.color = '#070B14'; }
+    isCurrentAuthRegister = Boolean(isRegister);
+
+    if (isCurrentAuthRegister) {
       if (formAuthLogin) formAuthLogin.style.display = 'none';
       if (formAuthRegister) formAuthRegister.style.display = 'block';
-      if (authModalTitle) authModalTitle.textContent = 'Create Safety Profile';
+      if (authModalTitle) authModalTitle.textContent = 'Sign Up';
+      if (authModalSubtitle) authModalSubtitle.textContent = 'Create your account to get started';
+      if (txtAuthFooterPrompt) txtAuthFooterPrompt.textContent = 'Already have an account?';
+      if (btnToggleAuthMode) btnToggleAuthMode.textContent = 'Sign In';
     } else {
-      if (tabAuthLogin) { tabAuthLogin.style.background = '#2DD4BF'; tabAuthLogin.style.color = '#070B14'; }
-      if (tabAuthRegister) { tabAuthRegister.style.background = 'transparent'; tabAuthRegister.style.color = '#94A3B8'; }
       if (formAuthLogin) formAuthLogin.style.display = 'block';
       if (formAuthRegister) formAuthRegister.style.display = 'none';
-      if (authModalTitle) authModalTitle.textContent = 'Sign In to Sakhi';
+      if (authModalTitle) authModalTitle.textContent = 'Sign In';
+      if (authModalSubtitle) authModalSubtitle.textContent = 'Enter your credentials to access your safety vault';
+      if (txtAuthFooterPrompt) txtAuthFooterPrompt.textContent = "Don't have an account?";
+      if (btnToggleAuthMode) btnToggleAuthMode.textContent = 'Sign Up';
     }
   }
 
@@ -3753,8 +3815,20 @@ document.addEventListener('DOMContentLoaded', () => {
     clearAllAuthErrors();
   }
 
-  if (tabAuthLogin) tabAuthLogin.addEventListener('click', () => showAuthModal(false));
-  if (tabAuthRegister) tabAuthRegister.addEventListener('click', () => showAuthModal(true));
+  if (btnToggleAuthMode) {
+    btnToggleAuthMode.addEventListener('click', (e) => {
+      e.preventDefault();
+      showAuthModal(!isCurrentAuthRegister);
+    });
+  }
+
+  const linkTermsAndConditions = document.getElementById('linkTermsAndConditions');
+  if (linkTermsAndConditions) {
+    linkTermsAndConditions.addEventListener('click', (e) => {
+      e.preventDefault();
+      showToast('🛡️ SAKHI Safety & Privacy: Your data is encrypted locally and in your private vault.');
+    });
+  }
 
   async function checkOnboardingAndEnterApp(userName = 'Guardian', isNewUser = false) {
     hideAuthModal();
@@ -3920,25 +3994,35 @@ document.addEventListener('DOMContentLoaded', () => {
       const email = emailInput?.value.trim() || '';
       const password = passInput?.value || '';
 
-      // Client-side validations with direct field-level messages
+      // Client-side validations with direct field-level messages and top alert banner
+      if (!email && !password) {
+        setFieldError('authLoginEmail', 'errAuthLoginEmail', 'Please enter your registered email address.');
+        setFieldError('authLoginPassword', 'errAuthLoginPassword', 'Please enter your account password.');
+        showAuthAlert('error', 'The email address or password is missing.', null, 'Invalid credentials');
+        return;
+      }
+
       if (!email) {
         setFieldError('authLoginEmail', 'errAuthLoginEmail', 'Please enter your registered email address.');
+        showAuthAlert('error', 'Please enter your email address to continue.', null, 'Missing Email');
         return;
       }
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        setFieldError('authLoginEmail', 'errAuthLoginEmail', 'Please enter a valid email address (e.g. name@domain.com).');
+        setFieldError('authLoginEmail', 'errAuthLoginEmail', 'Please enter a valid email address.');
+        showAuthAlert('error', 'The email address is formatted incorrectly.', null, 'Invalid credentials');
         return;
       }
 
       if (!password) {
         setFieldError('authLoginPassword', 'errAuthLoginPassword', 'Please enter your account password.');
+        showAuthAlert('error', 'Please enter your password to sign in.', null, 'Missing Password');
         return;
       }
 
       const btn = document.getElementById('btnSubmitLogin');
       const txtSubmit = document.getElementById('txtSubmitLogin');
-      const origText = txtSubmit ? txtSubmit.textContent : 'Enter Protected Zone';
+      const origText = txtSubmit ? txtSubmit.textContent : 'Sign In';
 
       if (btn) btn.disabled = true;
       if (txtSubmit) txtSubmit.textContent = 'Verifying Credentials...';
@@ -3949,19 +4033,22 @@ document.addEventListener('DOMContentLoaded', () => {
           window.SafetyApi.setToken(res.data.token);
           await checkOnboardingAndEnterApp(res.data.user?.name || 'Guardian', false);
         } else {
-          const errMsg = res?.message || 'Invalid email or password.';
-          setFieldError('authLoginPassword', 'errAuthLoginPassword', 'The email or password entered is incorrect.');
-          showAuthAlert('error', 'The email or password entered is incorrect. Please check your details or create an account.', {
+          // Exactly as shown in the reference image:
+          // Top banner: "Invalid credentials" / "The email address or password is incorrect."
+          // Both inputs outlined in red with circular exclamation badge
+          setFieldError('authLoginEmail', 'errAuthLoginEmail', '');
+          setFieldError('authLoginPassword', 'errAuthLoginPassword', '');
+          showAuthAlert('error', 'The email address or password is incorrect.', {
             label: 'Create New Account',
             onClick: () => {
               showAuthModal(true);
               const regEmail = document.getElementById('authRegEmail');
               if (regEmail) { regEmail.value = email; }
             }
-          });
+          }, 'Invalid credentials');
         }
       } catch (err) {
-        showAuthAlert('error', `Connection error: ${err.message || 'Unable to reach backend server'}. Please check your connection.`);
+        showAuthAlert('error', `Connection error: ${err.message || 'Unable to reach backend server'}. Please check your connection.`, null, 'Server Error');
       } finally {
         if (btn) btn.disabled = false;
         if (txtSubmit) txtSubmit.textContent = origText;
@@ -3979,47 +4066,66 @@ document.addEventListener('DOMContentLoaded', () => {
       const emailInput = document.getElementById('authRegEmail');
       const phoneInput = document.getElementById('authRegPhone');
       const passInput = document.getElementById('authRegPassword');
+      const termsInput = document.getElementById('authRegTerms');
 
       const name = nameInput?.value.trim() || '';
       const email = emailInput?.value.trim() || '';
       const phone = phoneInput?.value.trim() || '';
       const password = passInput?.value || '';
+      const agreedToTerms = termsInput ? termsInput.checked : true;
 
-      // Client-side validations with direct, visible feedback under each field
+      // Client-side validations matching reference style
       if (!name) {
         setFieldError('authRegName', 'errAuthRegName', 'Please enter your full name for your safety profile.');
+        showAuthAlert('error', 'Please provide your full name to create an account.', null, 'Missing Information');
         return;
       }
 
       if (!email) {
         setFieldError('authRegEmail', 'errAuthRegEmail', 'Please enter your email address.');
+        showAuthAlert('error', 'Please provide an email address.', null, 'Missing Information');
         return;
       }
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
         setFieldError('authRegEmail', 'errAuthRegEmail', 'Please enter a valid email address (e.g. name@domain.com).');
+        showAuthAlert('error', 'The email address format is not valid.', null, 'Invalid Email');
         return;
       }
 
       const digitsOnly = phone.replace(/\D/g, '');
       if (!phone || digitsOnly.length < 10) {
         setFieldError('authRegPhone', 'errAuthRegPhone', 'Please enter a valid 10-digit mobile number (+91).');
+        showAuthAlert('error', 'A valid 10-digit mobile number is required for emergency SOS.', null, 'Invalid Phone Number');
         return;
       }
 
       if (!password) {
         setFieldError('authRegPassword', 'errAuthRegPassword', 'Please create a password for your safety profile.');
+        showAuthAlert('error', 'Please set a secure password.', null, 'Missing Password');
         return;
       }
 
       if (password.length < 6) {
-        setFieldError('authRegPassword', 'errAuthRegPassword', `Password must contain at least 6 characters (you entered ${password.length} character${password.length === 1 ? '' : 's'}).`);
+        setFieldError('authRegPassword', 'errAuthRegPassword', `Password must contain at least 6 characters (you entered ${password.length}).`);
+        showAuthAlert('error', 'Your password must be at least 6 characters long.', null, 'Weak Password');
+        return;
+      }
+
+      if (!agreedToTerms) {
+        const errTerms = document.getElementById('errAuthRegTerms');
+        if (errTerms) {
+          errTerms.textContent = 'You must agree to the Terms and Conditions to register.';
+          errTerms.classList.add('active');
+          errTerms.style.display = 'block';
+        }
+        showAuthAlert('warning', 'Please review and accept the Terms and Conditions to proceed.', null, 'Agreement Required');
         return;
       }
 
       const btn = document.getElementById('btnSubmitRegister');
       const txtSubmit = document.getElementById('txtSubmitRegister');
-      const origText = txtSubmit ? txtSubmit.textContent : 'Create Safety Profile';
+      const origText = txtSubmit ? txtSubmit.textContent : 'Sign Up';
 
       if (btn) btn.disabled = true;
       if (txtSubmit) txtSubmit.textContent = 'Securing Your Vault...';
