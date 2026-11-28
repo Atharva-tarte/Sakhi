@@ -16,6 +16,8 @@ import android.telephony.SmsManager;
 import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
+import android.provider.ContactsContract;
+import android.database.Cursor;
 
 import androidx.activity.result.ActivityResult;
 import androidx.core.content.ContextCompat;
@@ -150,6 +152,56 @@ public class NativeSafetyPlugin extends Plugin {
         ret.put("success", false);
         ret.put("offlineMode", true);
         ret.put("message", "Google Sign-In requires active cloud credentials. Please use Email Sign-In or Register directly.");
+        call.resolve(ret);
+    }
+
+    /**
+     * Pick a contact directly from the device's native address book (ContactsContract).
+     */
+    @PluginMethod
+    public void pickDeviceContact(PluginCall call) {
+        try {
+            Intent pickContactIntent = new Intent(Intent.ACTION_PICK, ContactsContract.CommonDataKinds.Phone.CONTENT_URI);
+            startActivityForResult(call, pickContactIntent, "pickDeviceContactResult");
+        } catch (Exception e) {
+            call.reject("Unable to open device contacts: " + e.getMessage(), "CONTACT_PICKER_ERROR", e);
+        }
+    }
+
+    @ActivityCallback
+    private void pickDeviceContactResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+            Uri contactUri = result.getData().getData();
+            if (contactUri != null) {
+                String[] projection = new String[]{
+                    ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                    ContactsContract.CommonDataKinds.Phone.NUMBER
+                };
+                try (Cursor cursor = getContext().getContentResolver().query(contactUri, projection, null, null, null)) {
+                    if (cursor != null && cursor.moveToFirst()) {
+                        int nameIndex = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME);
+                        int numberIndex = cursor.getColumnIndex(ContactsContract.CommonDataKinds.Phone.NUMBER);
+                        String name = nameIndex != -1 ? cursor.getString(nameIndex) : "";
+                        String number = numberIndex != -1 ? cursor.getString(numberIndex) : "";
+
+                        JSObject ret = new JSObject();
+                        ret.put("success", true);
+                        ret.put("name", name != null ? name.trim() : "");
+                        ret.put("phone", number != null ? number.trim() : "");
+                        call.resolve(ret);
+                        return;
+                    }
+                } catch (Exception e) {
+                    call.reject("Failed to read selected contact details: " + e.getMessage(), "QUERY_ERROR", e);
+                    return;
+                }
+            }
+        }
+        JSObject ret = new JSObject();
+        ret.put("success", false);
+        ret.put("cancelled", true);
+        ret.put("message", "Contact selection was cancelled by user.");
         call.resolve(ret);
     }
 

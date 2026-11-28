@@ -3146,6 +3146,85 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // Native & Web Contact Picker Controller (Choose directly from phone contacts)
+  async function triggerDeviceContactPicker() {
+    showToast('📱 Opening phone contacts... Select a number and tap OK.');
+
+    let selectedName = '';
+    let selectedPhone = '';
+
+    // 1. Try Native Android Capacitor Bridge (NativeSafetyPlugin.pickDeviceContact)
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety && typeof window.Capacitor.Plugins.NativeSafety.pickDeviceContact === 'function') {
+      try {
+        const res = await window.Capacitor.Plugins.NativeSafety.pickDeviceContact();
+        if (res && res.success && res.phone) {
+          selectedName = res.name || 'Emergency Contact';
+          selectedPhone = res.phone;
+        } else if (res && res.cancelled) {
+          showToast('ℹ️ Contact selection cancelled.');
+          return;
+        }
+      } catch (nativeErr) {
+        console.warn('[NativeSafety] Contact picker notice:', nativeErr);
+      }
+    }
+
+    // 2. Fallback to W3C Contact Picker API (Chrome on Android)
+    if (!selectedPhone && ('contacts' in navigator && 'ContactsManager' in window)) {
+      try {
+        const props = ['name', 'tel'];
+        const contacts = await navigator.contacts.select(props, { multiple: false });
+        if (contacts && contacts.length > 0) {
+          const contact = contacts[0];
+          selectedName = (contact.name && contact.name[0]) ? contact.name[0] : 'Emergency Contact';
+          selectedPhone = (contact.tel && contact.tel[0]) ? contact.tel[0] : '';
+        }
+      } catch (webErr) {
+        console.warn('[Web Contact Picker] Notice:', webErr);
+      }
+    }
+
+    // 3. Process Result & Auto-Fill Form
+    if (selectedPhone) {
+      // Clean phone number (strip spaces, hyphens, parentheses, but preserve leading +)
+      const cleanedPhone = selectedPhone.replace(/[^\d+]/g, '').trim();
+
+      if (modalAddContact) modalAddContact.classList.add('active');
+      if (inputAddContactName) inputAddContactName.value = selectedName || 'Emergency Contact';
+      if (inputAddContactPhone) inputAddContactPhone.value = cleanedPhone;
+
+      // Smart relationship guessing based on contact name
+      if (selectAddContactRelation && selectedName) {
+        const lower = selectedName.toLowerCase();
+        if (lower.includes('mom') || lower.includes('mother') || lower.includes('dad') || lower.includes('father') || lower.includes('brother') || lower.includes('sister')) {
+          selectAddContactRelation.value = 'Family';
+        } else if (lower.includes('doctor') || lower.includes('hospital') || lower.includes('clinic')) {
+          selectAddContactRelation.value = 'Doctor';
+        } else if (lower.includes('friend') || lower.includes('roommate')) {
+          selectAddContactRelation.value = 'Friend';
+        }
+      }
+
+      showToast(`✅ Selected: ${selectedName} (${cleanedPhone}). Review toggles and tap 'Save Emergency Contact'.`);
+    } else {
+      // If contact picker is unavailable or cancelled, open modal with manual input focus
+      if (modalAddContact) modalAddContact.classList.add('active');
+      showToast('💡 Please type your contact name and phone number below.');
+      if (inputAddContactName) setTimeout(() => inputAddContactName.focus(), 250);
+    }
+  }
+
+  // Hook up pick contact buttons
+  const btnPickDeviceContact = document.getElementById('btnPickDeviceContact');
+  if (btnPickDeviceContact) {
+    btnPickDeviceContact.addEventListener('click', triggerDeviceContactPicker);
+  }
+
+  const btnOnboardingPickContact = document.getElementById('btnOnboardingPickContact');
+  if (btnOnboardingPickContact) {
+    btnOnboardingPickContact.addEventListener('click', triggerDeviceContactPicker);
+  }
+
   // Add Contact Drawer Triggers
   const openAddContactHandler = () => {
     if (modalAddContact) modalAddContact.classList.add('active');

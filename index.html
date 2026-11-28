@@ -17,7 +17,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
   
   <!-- Main Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=1.3.2">
+  <link rel="stylesheet" href="css/style.css?v=1.3.3">
 
   <!-- MapLibre GL CSS -->
   <link rel="stylesheet" href="assets/vendor/maplibre/maplibre-gl.css">
@@ -53,30 +53,7 @@
         </svg>
       </div>
 
-      <!-- Native-Style Status Bar (9:41, Cellular, WiFi, Battery) -->
-      <header class="mobile-status-bar">
-        <div class="status-time">9:41</div>
-        <div class="status-notch-indicator"></div>
-        <div class="status-icons">
-          <!-- Signal Icon -->
-          <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
-            <rect x="0" y="9" width="3" height="5" rx="0.7"/>
-            <rect x="5" y="6" width="3" height="8" rx="0.7"/>
-            <rect x="10" y="3" width="3" height="11" rx="0.7"/>
-            <rect x="15" y="0" width="3" height="14" rx="0.7"/>
-          </svg>
-          <!-- WiFi Icon -->
-          <svg class="status-icon" viewBox="0 0 18 14" fill="currentColor">
-            <path d="M9 13.5a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM3.5 8a7.8 7.8 0 0111 0 .9.9 0 001.3-1.3 9.6 9.6 0 00-13.6 0A.9.9 0 003.5 8zm-2.7-3.7a11.6 11.6 0 0116.4 0 .9.9 0 101.3-1.3 13.4 13.4 0 00-19 0 .9.9 0 101.3 1.3z"/>
-          </svg>
-          <!-- Battery Icon -->
-          <svg class="status-icon battery-icon" viewBox="0 0 25 12" fill="currentColor">
-            <rect x="1" y="1" width="20" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1.2"/>
-            <rect x="3" y="3" width="13" height="6" rx="1.5" fill="currentColor"/>
-            <path d="M23 4.5v3c.6-.3 1-.8 1-1.5s-.4-1.2-1-1.5z" fill="currentColor"/>
-          </svg>
-        </div>
-      </header>
+
 
       <!-- Scrollable Main Content Container -->
       <main class="app-scroll-body" id="appScrollBody">
@@ -2145,14 +2122,23 @@
                 You choose who gets each alert. Drag to set the order.
               </p>
               <!-- First-Run Onboarding Banner (displayed when new user has 0 contacts) -->
-              <div id="onboardingBanner" style="display: none; margin-top: 12px; padding: 12px 14px; background: linear-gradient(135deg, rgba(45, 212, 191, 0.15), rgba(6, 182, 212, 0.15)); border: 1.2px solid rgba(45, 212, 191, 0.4); border-radius: 12px;">
-                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-                  <span style="font-size: 16px;">🛡️</span>
-                  <strong style="color: #2DD4BF; font-size: 13px;">First-Time Setup: Add Emergency Contacts</strong>
+              <div id="onboardingBanner" style="display: none; margin-top: 12px; padding: 14px 16px; background: linear-gradient(135deg, rgba(45, 212, 191, 0.15), rgba(6, 182, 212, 0.15)); border: 1.2px solid rgba(45, 212, 191, 0.4); border-radius: 14px;">
+                <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                  <span style="font-size: 18px;">🛡️</span>
+                  <strong style="color: #2DD4BF; font-size: 13.5px;">First-Time Setup: Add Emergency Contacts</strong>
                 </div>
-                <p style="color: #E2E8F0; font-size: 11.5px; line-height: 1.45; margin: 0;">
-                  Sakhi needs at least one trusted guardian to notify and call in an emergency. Add your contact below to complete setup.
+                <p style="color: #E2E8F0; font-size: 12px; line-height: 1.45; margin: 0 0 12px 0;">
+                  Sakhi needs at least one trusted guardian to notify and call in an emergency. Select directly from your phone's address book.
                 </p>
+                <button type="button" class="btn-onboarding-pick-contact" id="btnOnboardingPickContact">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="width: 17px; height: 17px;">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="9" cy="7" r="4"></circle>
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                  </svg>
+                  Select from Phone Contacts
+                </button>
               </div>
             </div>
 
@@ -2915,6 +2901,30 @@
       </div>
 
       <div class="add-contact-form-body">
+        <!-- Choose from Phone Contacts Button -->
+        <div class="phone-contact-picker-wrapper">
+          <button type="button" class="btn-device-contact-pick" id="btnPickDeviceContact">
+            <div class="btn-device-contact-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+            </div>
+            <div class="btn-device-contact-info">
+              <span class="btn-device-contact-title">Choose from Phone Contacts</span>
+              <span class="btn-device-contact-sub">Tap to open address book & select a number</span>
+            </div>
+            <svg class="btn-device-contact-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+          <div class="device-contact-or-sep">
+            <span>or enter contact details manually</span>
+          </div>
+        </div>
+
         <div class="form-group">
           <label class="form-label">Full Name</label>
           <input type="text" class="form-input" id="inputAddContactName" placeholder="e.g. Sister, Doctor, Roommate" />
@@ -3217,12 +3227,12 @@
   <script src="js/journeyPlaces.js"></script>
 
   <!-- Safety REST API Client -->
-  <script src="js/api.js?v=1.3.2"></script>
+  <script src="js/api.js?v=1.3.3"></script>
 
   <!-- Voice Safety Recognition Controller -->
-  <script src="js/voiceSafety.js?v=1.3.2"></script>
+  <script src="js/voiceSafety.js?v=1.3.3"></script>
 
   <!-- Application Logic -->
-  <script src="js/app.js?v=1.3.2"></script>
+  <script src="js/app.js?v=1.3.3"></script>
 </body>
 </html>
