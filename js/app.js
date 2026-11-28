@@ -244,6 +244,8 @@ document.addEventListener('DOMContentLoaded', () => {
   // -------------------------------------------------------------------------
   let activeSosSessionId = null;
   let deliverySyncPollInterval = null;
+  // Invalidates delayed work when an SOS ends or a new one begins.
+  let sosGeneration = 0;
 
   // Native Zero-Cost Emergency Communication Bridge (Device SIM SMS & Direct Calling)
   let sessionCalledContactIds = new Set();
@@ -270,7 +272,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const status = data.status; // 'sent_to_carrier', 'delivered', 'failed', 'undelivered'
 
     if (status === 'delivered') {
-      setChannelBadgeStatus('badgeActiveSms', 'delivered', 'Delivered');
+      // One carrier receipt says nothing about the other contacts.
+      setChannelBadgeStatus('badgeActiveSms', 'pending', 'A contact received SMS');
       showToast(`✅ SMS confirmed delivered to ${phone} by carrier.`);
     } else if (status === 'sent_to_carrier') {
       setChannelBadgeStatus('badgeActiveSms', 'sent', 'Sent to carrier');
@@ -318,7 +321,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const userName = (currentUserProfile && currentUserProfile.name) || 'Sakhi User';
     const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const locationUrl = (lat && lng)
+    const locationUrl = (lat != null && lng != null && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)))
       ? `https://www.google.com/maps?q=${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`
       : 'Coordinates unavailable (Acquiring GPS fix)';
 
@@ -336,21 +339,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (res && res.success) {
           setChannelBadgeStatus('badgeActiveSms', 'pending', `● Sending (${res.queuedCount} via SIM)`);
-          showToast(`📱 Emergency SMS dispatched to ${res.queuedCount} contact(s) via Phone SIM.`);
+          showToast(`SMS queued for ${res.queuedCount} contact(s); delivery is not yet confirmed.`);
 
-          // Report SIM dispatch records to backend database
-          const sid = sessionId || activeSosSessionId;
-          if (sid && window.SafetyApi && window.SafetyApi.reportDeviceDeliveries) {
-            const deliveryPayload = (res.results || []).map(r => ({
-              phone_number: r.phoneNumber,
-              channel: 'sms',
-              status: r.status === 'sending' ? 'sent' : r.status,
-              provider: 'native_device_sim',
-              message: emergencySmsMessage,
-              provider_message_id: 'sim_sms_' + (r.actionId || Date.now())
-            }));
-            window.SafetyApi.reportDeviceDeliveries(sid, { deliveries: deliveryPayload }).catch(e => console.warn('[NativeSafety] Report delivery error:', e));
-          }
+          // A queued request is not proof of sending. Carrier callbacks report status later.
 
           return { success: true, count: res.queuedCount, native: true, results: res.results };
         } else {
@@ -470,12 +461,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  async function triggerNativeEmergencySmsWorkflow() {
+  async function triggerNativeEmergencySmsWorkflow(generation) {
     let lat = null;
     let lng = null;
-    if (window.SafetyLocationService && window.SafetyLocationService.lastPosition) {
-      lat = window.SafetyLocationService.lastPosition.latitude;
-      lng = window.SafetyLocationService.lastPosition.longitude;
+    const locationService = window.locationService;
+    if (locationService && locationService.lastPosition && locationService.lastTimestamp && Date.now() - locationService.lastTimestamp < 120000) {
+      lat = locationService.lastPosition.latitude;
+      lng = locationService.lastPosition.longitude;
     } else if (navigator.geolocation) {
       try {
         const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 4000, enableHighAccuracy: true }));
@@ -486,10 +478,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    if (generation !== sosGeneration) return;
     await dispatchNativeEmergencySms(lat, lng, activeSosSessionId);
   }
 
   function transitionToSosActive() {
+    const generation = ++sosGeneration;
     if (screenSosActivation) screenSosActivation.classList.remove('active');
     if (screenSosActive) screenSosActive.classList.add('active');
 
@@ -521,7 +515,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (emergencyContactsList.length === 0) {
-      showToast("🚨 SOS ACTIVE: No contacts configured. Emergency beacon broadcasting locally. Dial 112!");
+      showToast("No trusted contacts configured. No SMS sent. Call emergency services if needed.");
     } else {
       showToast("🚨 SOS ACTIVE: Dispatching alerts to configured contacts...");
     }
@@ -529,16 +523,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // Reset session called contacts set
     sessionCalledContactIds.clear();
 
-    // Trigger Native Device SIM SMS Dispatch (Zero paid gateways)
-    triggerNativeEmergencySmsWorkflow();
-
-    // Trigger Native Emergency Calling for configured primary contact (Priority #1)
+    // Finish the SMS permission/dispatch flow before opening the call permission or dialer.
+    // This prevents overlapping system dialogs from interrupting either action.
     const primaryCallContact = emergencyContactsList.find(c => (c.call || c.call_enabled) && c.phone);
-    if (primaryCallContact) {
-      setTimeout(() => {
-        dispatchNativeEmergencyCall(primaryCallContact);
-      }, 1500);
-    }
+    triggerNativeEmergencySmsWorkflow(generation).catch(err => {
+      console.warn('[SOS] SMS workflow failed:', err);
+      setChannelBadgeStatus('badgeActiveSms', 'failed', 'SMS failed');
+    }).finally(() => {
+      if (generation === sosGeneration && primaryCallContact) dispatchNativeEmergencyCall(primaryCallContact);
+    });
 
     // Start polling delivery receipts from backend
     startDeliverySyncPolling();
@@ -576,27 +569,11 @@ document.addEventListener('DOMContentLoaded', () => {
   function setChannelBadgeStatus(badgeId, state, labelText) {
     const badge = document.getElementById(badgeId);
     if (!badge) return;
-
+    const colors = { delivered: 'teal', sent: 'blue', pending: 'amber', dialing: 'amber', failed: 'red' };
     badge.className = 'channel-check-badge';
-    if (state === 'delivered') {
-      badge.classList.add('teal');
-      badge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> <span>Delivered</span>`;
-    } else if (state === 'sent') {
-      badge.classList.add('blue');
-      badge.innerHTML = `<span>● Sent</span>`;
-    } else if (state === 'pending' || state === 'dialing') {
-      badge.classList.add('amber');
-      badge.innerHTML = `<span>⏳ ${labelText || 'Dialing'}</span>`;
-    } else if (state === 'not_configured') {
-      badge.classList.add('slate');
-      badge.innerHTML = `<span>⚠️ Unconfigured</span>`;
-    } else if (state === 'failed') {
-      badge.classList.add('red');
-      badge.innerHTML = `<span>✕ Failed</span>`;
-    } else {
-      badge.classList.add('slate');
-      badge.innerHTML = `<span>—</span>`;
-    }
+    badge.classList.add(colors[state] || 'slate');
+    // textContent avoids interpreting provider or contact data as HTML.
+    badge.textContent = labelText || (state === 'failed' ? 'Failed' : 'Unavailable');
   }
 
   // Listen for session creation from mapSync.js
@@ -994,6 +971,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnConfirmEndEmergency) {
     btnConfirmEndEmergency.addEventListener('click', () => {
       if (modalEndEmergencyConfirm) modalEndEmergencyConfirm.classList.remove('active');
+      ++sosGeneration;
       stopElapsedTimer();
       stopDeliverySyncPolling();
       stopNativeForegroundSafetyService();
@@ -3830,6 +3808,106 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // =========================================================================
+  // 23B. CLERK AUTHENTICATION INTEGRATION (OFFICIAL CLERK SDK)
+  // =========================================================================
+  const CLERK_PUBLISHABLE_KEY = 'pk_test_Y29ycmVjdC1wcmltYXRlLTY3NzEuY2xlcmsuYWNjb3VudHMuZGV2JA';
+  let isClerkInitialized = false;
+
+  async function syncClerkUserWithBackend(clerkUser) {
+    if (!clerkUser) return false;
+    const email = clerkUser.primaryEmailAddress?.emailAddress || (clerkUser.emailAddresses && clerkUser.emailAddresses[0]?.emailAddress) || '';
+    const name = clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() || 'Guardian';
+    const phone = clerkUser.primaryPhoneNumber?.phoneNumber || '';
+    let sessionToken = '';
+    try {
+      if (window.Clerk && window.Clerk.session) {
+        sessionToken = await window.Clerk.session.getToken();
+      }
+    } catch (tErr) {
+      console.warn('[Clerk] Token retrieval notice:', tErr);
+    }
+
+    try {
+      const res = await window.SafetyApi.clerkLogin({
+        clerk_user_id: clerkUser.id,
+        email: email,
+        name: name,
+        phone: phone,
+        session_token: sessionToken
+      });
+
+      if (res && res.success && res.data?.token) {
+        window.SafetyApi.setToken(res.data.token);
+        await checkOnboardingAndEnterApp(res.data.user?.name || name, Boolean(res.data.is_new_user));
+        return true;
+      } else {
+        console.warn('[Clerk] Backend sync response:', res);
+      }
+    } catch (err) {
+      console.error('[Clerk] User sync error:', err);
+    }
+    return false;
+  }
+
+  async function initClerkAuth() {
+    if (isClerkInitialized) return;
+    if (window.Clerk) {
+      try {
+        await window.Clerk.load({
+          publishableKey: CLERK_PUBLISHABLE_KEY
+        });
+        isClerkInitialized = true;
+        console.log('[Clerk] SDK initialized successfully. Active user:', window.Clerk.user?.id || 'none');
+
+        // Check if user is already signed in via Clerk session
+        if (window.Clerk.user && !window.SafetyApi.getToken()) {
+          await syncClerkUserWithBackend(window.Clerk.user);
+        }
+
+        // Listen for Clerk sign-in / sign-out state changes
+        window.Clerk.addListener(async ({ user }) => {
+          if (user) {
+            await syncClerkUserWithBackend(user);
+          }
+        });
+      } catch (err) {
+        console.warn('[Clerk] Load notice:', err);
+      }
+    }
+  }
+
+  // Initialize Clerk as soon as script is ready
+  if (window.Clerk) {
+    initClerkAuth();
+  } else {
+    window.addEventListener('load', () => {
+      setTimeout(initClerkAuth, 400);
+      setTimeout(initClerkAuth, 1500);
+    });
+  }
+
+  // Clerk Button Click Handler
+  const btnClerkSignIn = document.getElementById('btnClerkSignIn');
+  if (btnClerkSignIn) {
+    btnClerkSignIn.addEventListener('click', async () => {
+      clearAllAuthErrors();
+      if (window.Clerk) {
+        try {
+          if (!isClerkInitialized) {
+            await initClerkAuth();
+          }
+          window.Clerk.openSignIn();
+        } catch (cErr) {
+          console.warn('[Clerk] openSignIn notice:', cErr);
+          showAuthAlert('info', 'Connecting to Clerk identity service...', null, 'Clerk Authentication');
+        }
+      } else {
+        showAuthAlert('info', 'Connecting to Clerk authentication service...', null, 'Clerk Authentication');
+      }
+    });
+  }
+
   async function checkOnboardingAndEnterApp(userName = 'Guardian', isNewUser = false) {
     hideAuthModal();
     await loadEmergencyContactsFromBackend();
@@ -3971,7 +4049,19 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      // 3. Fallback: Friendly guidance for browser / unconfigured client
+      // 3. Fallback: Use Clerk's Official OAuth / Identity Service
+      if (window.Clerk) {
+        try {
+          if (!isClerkInitialized) {
+            await initClerkAuth();
+          }
+          window.Clerk.openSignIn();
+          return;
+        } catch (cErr) {
+          console.warn('[Clerk] Fallback notice:', cErr);
+        }
+      }
+
       showAuthAlert('info', 'Google OAuth client ID is not configured for this web domain. Please create your safety profile or sign in with email and password below.', {
         label: 'Create Account with Email',
         onClick: () => {
@@ -3996,27 +4086,27 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Client-side validations with direct field-level messages and top alert banner
       if (!email && !password) {
-        setFieldError('authLoginEmail', 'errAuthLoginEmail', 'Please enter your registered email address.');
-        setFieldError('authLoginPassword', 'errAuthLoginPassword', 'Please enter your account password.');
-        showAuthAlert('error', 'The email address or password is missing.', null, 'Invalid credentials');
+        setFieldError('authLoginEmail', 'errAuthLoginEmail', '');
+        setFieldError('authLoginPassword', 'errAuthLoginPassword', '');
+        showAuthAlert('error', 'The email address or password is incorrect.', null, 'Invalid credentials');
         return;
       }
 
       if (!email) {
-        setFieldError('authLoginEmail', 'errAuthLoginEmail', 'Please enter your registered email address.');
-        showAuthAlert('error', 'Please enter your email address to continue.', null, 'Missing Email');
+        setFieldError('authLoginEmail', 'errAuthLoginEmail', '');
+        showAuthAlert('error', 'The email address or password is incorrect.', null, 'Invalid credentials');
         return;
       }
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        setFieldError('authLoginEmail', 'errAuthLoginEmail', 'Please enter a valid email address.');
-        showAuthAlert('error', 'The email address is formatted incorrectly.', null, 'Invalid credentials');
+        setFieldError('authLoginEmail', 'errAuthLoginEmail', '');
+        showAuthAlert('error', 'The email address or password is incorrect.', null, 'Invalid credentials');
         return;
       }
 
       if (!password) {
-        setFieldError('authLoginPassword', 'errAuthLoginPassword', 'Please enter your account password.');
-        showAuthAlert('error', 'Please enter your password to sign in.', null, 'Missing Password');
+        setFieldError('authLoginPassword', 'errAuthLoginPassword', '');
+        showAuthAlert('error', 'The email address or password is incorrect.', null, 'Invalid credentials');
         return;
       }
 
@@ -4076,49 +4166,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
       // Client-side validations matching reference style
       if (!name) {
-        setFieldError('authRegName', 'errAuthRegName', 'Please enter your full name for your safety profile.');
-        showAuthAlert('error', 'Please provide your full name to create an account.', null, 'Missing Information');
+        setFieldError('authRegName', 'errAuthRegName', '');
+        showAuthAlert('error', 'Please provide your full name to create an account.', null, 'Invalid credentials');
         return;
       }
 
       if (!email) {
-        setFieldError('authRegEmail', 'errAuthRegEmail', 'Please enter your email address.');
-        showAuthAlert('error', 'Please provide an email address.', null, 'Missing Information');
+        setFieldError('authRegEmail', 'errAuthRegEmail', '');
+        showAuthAlert('error', 'The email address or password is incorrect.', null, 'Invalid credentials');
         return;
       }
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        setFieldError('authRegEmail', 'errAuthRegEmail', 'Please enter a valid email address (e.g. name@domain.com).');
-        showAuthAlert('error', 'The email address format is not valid.', null, 'Invalid Email');
+        setFieldError('authRegEmail', 'errAuthRegEmail', '');
+        showAuthAlert('error', 'The email address or password is incorrect.', null, 'Invalid credentials');
         return;
       }
 
       const digitsOnly = phone.replace(/\D/g, '');
       if (!phone || digitsOnly.length < 10) {
-        setFieldError('authRegPhone', 'errAuthRegPhone', 'Please enter a valid 10-digit mobile number (+91).');
-        showAuthAlert('error', 'A valid 10-digit mobile number is required for emergency SOS.', null, 'Invalid Phone Number');
+        setFieldError('authRegPhone', 'errAuthRegPhone', '');
+        showAuthAlert('error', 'A valid 10-digit mobile number is required for emergency SOS.', null, 'Invalid credentials');
         return;
       }
 
       if (!password) {
-        setFieldError('authRegPassword', 'errAuthRegPassword', 'Please create a password for your safety profile.');
-        showAuthAlert('error', 'Please set a secure password.', null, 'Missing Password');
+        setFieldError('authRegPassword', 'errAuthRegPassword', '');
+        showAuthAlert('error', 'The email address or password is incorrect.', null, 'Invalid credentials');
         return;
       }
 
       if (password.length < 6) {
-        setFieldError('authRegPassword', 'errAuthRegPassword', `Password must contain at least 6 characters (you entered ${password.length}).`);
-        showAuthAlert('error', 'Your password must be at least 6 characters long.', null, 'Weak Password');
+        setFieldError('authRegPassword', 'errAuthRegPassword', '');
+        showAuthAlert('error', 'Password must be at least 6 characters long.', null, 'Invalid credentials');
         return;
       }
 
       if (!agreedToTerms) {
-        const errTerms = document.getElementById('errAuthRegTerms');
-        if (errTerms) {
-          errTerms.textContent = 'You must agree to the Terms and Conditions to register.';
-          errTerms.classList.add('active');
-          errTerms.style.display = 'block';
-        }
         showAuthAlert('warning', 'Please review and accept the Terms and Conditions to proceed.', null, 'Agreement Required');
         return;
       }
@@ -4236,9 +4320,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Initial check: if no auth token is present, present auth modal
+  // Initial check: if no auth token is present, present auth modal in Sign Up mode
   if (!window.SafetyApi.getToken()) {
-    showAuthModal(false);
+    showAuthModal(true);
   } else {
     // Initial render of contacts list, history, and active sessions
     loadEmergencyContactsFromBackend().then(() => {

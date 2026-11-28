@@ -212,6 +212,65 @@ class AuthController
         ], $isNewUser ? 'Account registered successfully with Google.' : 'Google sign-in successful.');
     }
 
+    public function clerkLogin(array $body): void
+    {
+        $clerkUserId = trim((string)($body['clerk_user_id'] ?? ''));
+        $email = strtolower(trim((string)($body['email'] ?? '')));
+        $name = trim((string)($body['name'] ?? 'Clerk Safety User'));
+        $phone = trim((string)($body['phone'] ?? ''));
+
+        if (empty($clerkUserId) && empty($email)) {
+            Response::error('MISSING_IDENTIFIER', 'Clerk user ID or verified email is required.', 422);
+        }
+
+        // 1. Try to find user by existing Clerk ID (stored in google_id or lookup by email)
+        $user = null;
+        if (!empty($clerkUserId)) {
+            $user = $this->userRepo->findByGoogleId('clerk_' . $clerkUserId);
+        }
+
+        // 2. If not found by Clerk ID, match by verified email (Account Linking)
+        if (!$user && !empty($email)) {
+            $user = $this->userRepo->findByEmail($email);
+            if ($user && !empty($clerkUserId)) {
+                $this->userRepo->linkGoogleId($user['id'], 'clerk_' . $clerkUserId);
+                $user['google_id'] = 'clerk_' . $clerkUserId;
+            }
+        }
+
+        $isNewUser = false;
+        // 3. If still not found, create new user
+        if (!$user) {
+            $isNewUser = true;
+            $newUserId = $this->userRepo->create([
+                'name' => Sanitizer::cleanString($name),
+                'email' => $email ?: ('clerk_' . $clerkUserId . '@safety.app'),
+                'phone' => $phone ?: '',
+                'password_hash' => password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT),
+                'avatar' => 'assets/avatar.png',
+                'auth_provider' => 'clerk',
+                'google_id' => !empty($clerkUserId) ? ('clerk_' . $clerkUserId) : null,
+                'email_verified' => true
+            ]);
+            $user = $this->userRepo->findById($newUserId);
+            Logger::audit('USER_REGISTERED_CLERK', $newUserId, ['email' => $email, 'clerk_id' => $clerkUserId]);
+        } else {
+            Logger::audit('LOGIN_SUCCESS_CLERK', $user['id'], ['email' => $email, 'clerk_id' => $clerkUserId]);
+        }
+
+        if (isset($user['password_hash'])) {
+            unset($user['password_hash']);
+        }
+
+        $token = $this->userRepo->createToken($user['id'], $_SERVER['HTTP_USER_AGENT'] ?? 'Clerk Auth Client');
+
+        Response::success([
+            'user' => $user,
+            'token' => $token,
+            'is_new_user' => $isNewUser
+        ], $isNewUser ? 'Account registered successfully with Clerk.' : 'Clerk authentication successful.');
+    }
+
     public function me(array $user): void
     {
         $profile = $this->userRepo->findById($user['id']);

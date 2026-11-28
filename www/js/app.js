@@ -244,6 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // -------------------------------------------------------------------------
   let activeSosSessionId = null;
   let deliverySyncPollInterval = null;
+  let sosGeneration = 0;
 
   // Native Zero-Cost Emergency Communication Bridge (Device SIM SMS & Direct Calling)
   let sessionCalledContactIds = new Set();
@@ -270,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const status = data.status; // 'sent_to_carrier', 'delivered', 'failed', 'undelivered'
 
     if (status === 'delivered') {
-      setChannelBadgeStatus('badgeActiveSms', 'delivered', 'Delivered');
+      setChannelBadgeStatus('badgeActiveSms', 'pending', 'A contact received SMS');
       showToast(`✅ SMS confirmed delivered to ${phone} by carrier.`);
     } else if (status === 'sent_to_carrier') {
       setChannelBadgeStatus('badgeActiveSms', 'sent', 'Sent to carrier');
@@ -318,7 +319,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const userName = (currentUserProfile && currentUserProfile.name) || 'Sakhi User';
     const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const locationUrl = (lat && lng)
+    const locationUrl = (lat != null && lng != null && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)))
       ? `https://www.google.com/maps?q=${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`
       : 'Coordinates unavailable (Acquiring GPS fix)';
 
@@ -336,21 +337,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (res && res.success) {
           setChannelBadgeStatus('badgeActiveSms', 'pending', `● Sending (${res.queuedCount} via SIM)`);
-          showToast(`📱 Emergency SMS dispatched to ${res.queuedCount} contact(s) via Phone SIM.`);
-
-          // Report SIM dispatch records to backend database
-          const sid = sessionId || activeSosSessionId;
-          if (sid && window.SafetyApi && window.SafetyApi.reportDeviceDeliveries) {
-            const deliveryPayload = (res.results || []).map(r => ({
-              phone_number: r.phoneNumber,
-              channel: 'sms',
-              status: r.status === 'sending' ? 'sent' : r.status,
-              provider: 'native_device_sim',
-              message: emergencySmsMessage,
-              provider_message_id: 'sim_sms_' + (r.actionId || Date.now())
-            }));
-            window.SafetyApi.reportDeviceDeliveries(sid, { deliveries: deliveryPayload }).catch(e => console.warn('[NativeSafety] Report delivery error:', e));
-          }
+          showToast(`SMS queued for ${res.queuedCount} contact(s); delivery is not yet confirmed.`);
+          // A queued request is not proof of sending. Carrier callbacks report status later.
 
           return { success: true, count: res.queuedCount, native: true, results: res.results };
         } else {
@@ -470,12 +458,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  async function triggerNativeEmergencySmsWorkflow() {
+  async function triggerNativeEmergencySmsWorkflow(generation) {
     let lat = null;
     let lng = null;
-    if (window.SafetyLocationService && window.SafetyLocationService.lastPosition) {
-      lat = window.SafetyLocationService.lastPosition.latitude;
-      lng = window.SafetyLocationService.lastPosition.longitude;
+    const locationService = window.locationService;
+    if (locationService && locationService.lastPosition && locationService.lastTimestamp && Date.now() - locationService.lastTimestamp < 120000) {
+      lat = locationService.lastPosition.latitude;
+      lng = locationService.lastPosition.longitude;
     } else if (navigator.geolocation) {
       try {
         const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 4000, enableHighAccuracy: true }));
@@ -486,10 +475,12 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    if (generation !== sosGeneration) return;
     await dispatchNativeEmergencySms(lat, lng, activeSosSessionId);
   }
 
   function transitionToSosActive() {
+    const generation = ++sosGeneration;
     if (screenSosActivation) screenSosActivation.classList.remove('active');
     if (screenSosActive) screenSosActive.classList.add('active');
 
@@ -521,7 +512,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (emergencyContactsList.length === 0) {
-      showToast("🚨 SOS ACTIVE: No contacts configured. Emergency beacon broadcasting locally. Dial 112!");
+      showToast("No trusted contacts configured. No SMS sent. Call emergency services if needed.");
     } else {
       showToast("🚨 SOS ACTIVE: Dispatching alerts to configured contacts...");
     }
@@ -529,16 +520,14 @@ document.addEventListener('DOMContentLoaded', () => {
     // Reset session called contacts set
     sessionCalledContactIds.clear();
 
-    // Trigger Native Device SIM SMS Dispatch (Zero paid gateways)
-    triggerNativeEmergencySmsWorkflow();
-
-    // Trigger Native Emergency Calling for configured primary contact (Priority #1)
+    // Avoid overlapping the SMS permission prompt with the call or dialer.
     const primaryCallContact = emergencyContactsList.find(c => (c.call || c.call_enabled) && c.phone);
-    if (primaryCallContact) {
-      setTimeout(() => {
-        dispatchNativeEmergencyCall(primaryCallContact);
-      }, 1500);
-    }
+    triggerNativeEmergencySmsWorkflow(generation).catch(err => {
+      console.warn('[SOS] SMS workflow failed:', err);
+      setChannelBadgeStatus('badgeActiveSms', 'failed', 'SMS failed');
+    }).finally(() => {
+      if (generation === sosGeneration && primaryCallContact) dispatchNativeEmergencyCall(primaryCallContact);
+    });
 
     // Start polling delivery receipts from backend
     startDeliverySyncPolling();
@@ -576,27 +565,10 @@ document.addEventListener('DOMContentLoaded', () => {
   function setChannelBadgeStatus(badgeId, state, labelText) {
     const badge = document.getElementById(badgeId);
     if (!badge) return;
-
+    const colors = { delivered: 'teal', sent: 'blue', pending: 'amber', dialing: 'amber', failed: 'red' };
     badge.className = 'channel-check-badge';
-    if (state === 'delivered') {
-      badge.classList.add('teal');
-      badge.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> <span>Delivered</span>`;
-    } else if (state === 'sent') {
-      badge.classList.add('blue');
-      badge.innerHTML = `<span>● Sent</span>`;
-    } else if (state === 'pending' || state === 'dialing') {
-      badge.classList.add('amber');
-      badge.innerHTML = `<span>⏳ ${labelText || 'Dialing'}</span>`;
-    } else if (state === 'not_configured') {
-      badge.classList.add('slate');
-      badge.innerHTML = `<span>⚠️ Unconfigured</span>`;
-    } else if (state === 'failed') {
-      badge.classList.add('red');
-      badge.innerHTML = `<span>✕ Failed</span>`;
-    } else {
-      badge.classList.add('slate');
-      badge.innerHTML = `<span>—</span>`;
-    }
+    badge.classList.add(colors[state] || 'slate');
+    badge.textContent = labelText || (state === 'failed' ? 'Failed' : 'Unavailable');
   }
 
   // Listen for session creation from mapSync.js
@@ -994,6 +966,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnConfirmEndEmergency) {
     btnConfirmEndEmergency.addEventListener('click', () => {
       if (modalEndEmergencyConfirm) modalEndEmergencyConfirm.classList.remove('active');
+      ++sosGeneration;
       stopElapsedTimer();
       stopDeliverySyncPolling();
       stopNativeForegroundSafetyService();

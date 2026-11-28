@@ -160,7 +160,7 @@ public class NativeSafetyPlugin extends Plugin {
     public void sendNativeSms(PluginCall call) {
         String message = call.getString("message");
         if (message == null || message.trim().isEmpty()) {
-            call.reject("EMERGENCY_SMS_EMPTY", "Emergency SMS message cannot be empty.");
+            call.reject("Emergency SMS message cannot be empty.", "EMERGENCY_SMS_EMPTY");
             return;
         }
 
@@ -168,14 +168,14 @@ public class NativeSafetyPlugin extends Plugin {
 
         // 1. Check Telephony Hardware
         if (!context.getPackageManager().hasSystemFeature(PackageManager.FEATURE_TELEPHONY)) {
-            call.reject("NO_TELEPHONY", "Device hardware does not support cellular telephony/SMS.");
+            call.reject("Device hardware does not support cellular telephony/SMS.", "NO_TELEPHONY");
             return;
         }
 
         // 2. Check SIM Card State
         TelephonyManager tm = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
         if (tm != null && tm.getSimState() == TelephonyManager.SIM_STATE_ABSENT) {
-            call.reject("SIM_UNAVAILABLE", "No active SIM card detected in device. Please insert a SIM to send emergency SMS.");
+            call.reject("No active SIM card detected in device. Please insert a SIM to send emergency SMS.", "SIM_UNAVAILABLE");
             return;
         }
 
@@ -194,7 +194,7 @@ public class NativeSafetyPlugin extends Plugin {
             String message = call.getString("message");
             executeSmsDispatch(call, message);
         } else {
-            call.reject("PERMISSION_DENIED", "SEND_SMS permission was denied by user. SAKHI cannot send emergency SMS without permission.");
+            call.reject("SMS permission was denied. Use your messaging app to contact trusted people.", "PERMISSION_DENIED");
         }
     }
 
@@ -221,14 +221,14 @@ public class NativeSafetyPlugin extends Plugin {
             }
 
             if (targetNumbers.isEmpty()) {
-                call.reject("NO_RECIPIENTS", "No valid recipient emergency contact phone numbers provided.");
+                call.reject("No valid recipient emergency contact phone numbers provided.", "NO_RECIPIENTS");
                 return;
             }
 
             // Resolve appropriate SmsManager (Dual-SIM / Android 12+ aware)
             SmsManager smsManager = getDeviceSmsManager(context);
             if (smsManager == null) {
-                call.reject("NO_SMS_MANAGER", "Device does not have an active SMS service or SIM card.");
+                call.reject("Device does not have an active SMS service or SIM card.", "NO_SMS_MANAGER");
                 return;
             }
 
@@ -305,7 +305,7 @@ public class NativeSafetyPlugin extends Plugin {
             call.resolve(response);
 
         } catch (Exception e) {
-            call.reject("SMS_DISPATCH_EXCEPTION", "Failed to dispatch SMS: " + e.getMessage());
+            call.reject("Failed to dispatch SMS: " + e.getMessage(), "SMS_DISPATCH_EXCEPTION");
         }
     }
 
@@ -392,14 +392,15 @@ public class NativeSafetyPlugin extends Plugin {
     private void registerDeliveredReceiver(final Context context, final String action, final String phone, final int totalParts) {
         final BroadcastReceiver receiver = new BroadcastReceiver() {
             private int partsDelivered = 0;
+            private boolean anyFailure = false;
 
             @Override
             public void onReceive(Context ctx, Intent intent) {
                 partsDelivered++;
-                int resultCode = getResultCode();
+                if (getResultCode() != Activity.RESULT_OK) anyFailure = true;
 
                 if (partsDelivered >= totalParts) {
-                    boolean isDelivered = (resultCode == Activity.RESULT_OK);
+                    boolean isDelivered = !anyFailure;
                     JSObject event = new JSObject();
                     event.put("phoneNumber", phone);
                     event.put("status", isDelivered ? "delivered" : "undelivered");
@@ -439,17 +440,36 @@ public class NativeSafetyPlugin extends Plugin {
     public void makeEmergencyCall(PluginCall call) {
         String phoneNumber = call.getString("phoneNumber");
         if (phoneNumber == null || phoneNumber.trim().isEmpty()) {
-            call.reject("INVALID_PHONE", "Phone number is required for emergency call.");
+            call.reject("Phone number is required for emergency call.", "INVALID_PHONE");
             return;
         }
 
         String cleanPhone = phoneNumber.replaceAll("[^0-9+]", "");
-        Context context = getContext();
+        if (!cleanPhone.matches("\\+?[0-9]+")) {
+            call.reject("Enter a valid phone number.", "INVALID_PHONE");
+            return;
+        }
+        boolean isEmergencyService = INDIAN_EMERGENCY_NUMBERS.contains(cleanPhone);
+        if (!isEmergencyService && ContextCompat.checkSelfPermission(getContext(), Manifest.permission.CALL_PHONE) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissionForAlias("call", call, "callPermissionCallback");
+            return;
+        }
+        openEmergencyCall(call, cleanPhone, isEmergencyService);
+    }
 
+    @PermissionCallback
+    private void callPermissionCallback(PluginCall call) {
+        String phone = call.getString("phoneNumber", "").replaceAll("[^0-9+]", "");
+        if (!phone.matches("\\+?[0-9]+")) {
+            call.reject("Enter a valid phone number.", "INVALID_PHONE");
+            return;
+        }
+        openEmergencyCall(call, phone, INDIAN_EMERGENCY_NUMBERS.contains(phone));
+    }
+
+    private void openEmergencyCall(PluginCall call, String cleanPhone, boolean isEmergencyService) {
+        Context context = getContext();
         try {
-            boolean isEmergencyService = INDIAN_EMERGENCY_NUMBERS.contains(cleanPhone) || 
-                                          cleanPhone.endsWith("112") || 
-                                          cleanPhone.endsWith("100");
 
             if (isEmergencyService) {
                 Intent dialIntent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + cleanPhone));
@@ -492,7 +512,7 @@ public class NativeSafetyPlugin extends Plugin {
                 call.resolve(ret);
             }
         } catch (Exception e) {
-            call.reject("CALL_FAILED", "Could not initiate emergency call: " + e.getMessage());
+            call.reject("Could not open a call or dialer: " + e.getMessage(), "CALL_FAILED");
         }
     }
 

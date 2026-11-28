@@ -121,6 +121,11 @@ try {
         exit;
     }
 
+    if ($method === 'POST' && $path === '/auth/clerk') {
+        (new AuthController())->clerkLogin($body);
+        exit;
+    }
+
     if ($method === 'POST' && $path === '/auth/refresh') {
         (new AuthController())->refresh($body);
         exit;
