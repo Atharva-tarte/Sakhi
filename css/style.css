@@ -7477,12 +7477,202 @@ input:checked + .toggle-slider:before {
   display: none !important;
 }
 
-/* Clerk Modal Backdrop Elevation Override */
+/* ==========================================================================
+   CLERK V6 LUXURY DARK THEME & ELEVATION OVERRIDES
+   ========================================================================== */
 .cl-modalBackdrop {
   z-index: 20000000 !important;
+  background: rgba(3, 7, 18, 0.88) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
 }
+
 .cl-modalContent {
   z-index: 20000001 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+/* Card Container */
+.cl-rootBox .cl-card,
+.cl-card {
+  background: linear-gradient(180deg, #0F172A 0%, #090E1A 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 1.25rem !important;
+  box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 35px rgba(6, 182, 212, 0.12) !important;
+  color: #F8FAFC !important;
+  padding: 2rem !important;
+  max-width: 440px !important;
+  width: 100% !important;
+}
+
+/* Header Typography */
+.cl-headerTitle {
+  color: #FFFFFF !important;
+  font-size: 1.35rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.02em !important;
+  text-align: center !important;
+  margin-bottom: 0.35rem !important;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5) !important;
+}
+
+.cl-headerSubtitle {
+  color: #94A3B8 !important;
+  font-size: 0.9rem !important;
+  text-align: center !important;
+  margin-bottom: 1.25rem !important;
+}
+
+/* Social Buttons (Continue with Google) */
+.cl-socialButtonsBlockButton {
+  background: #1E293B !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 0.75rem !important;
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+  font-size: 0.92rem !important;
+  padding: 0.75rem 1rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 0.65rem !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+}
+
+.cl-socialButtonsBlockButton:hover {
+  background: #273549 !important;
+  border-color: rgba(56, 189, 248, 0.4) !important;
+  box-shadow: 0 4px 14px rgba(6, 182, 212, 0.2) !important;
+  transform: translateY(-1px) !important;
+}
+
+.cl-socialButtonsBlockButtonText {
+  color: #FFFFFF !important;
+  font-weight: 600 !important;
+  font-size: 0.92rem !important;
+}
+
+/* Divider */
+.cl-dividerRow {
+  margin: 1.25rem 0 !important;
+}
+
+.cl-dividerLine {
+  background: rgba(255, 255, 255, 0.12) !important;
+  height: 1px !important;
+}
+
+.cl-dividerText {
+  color: #64748B !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.1em !important;
+  background: #0F172A !important;
+  padding: 0 0.75rem !important;
+}
+
+/* Form Labels & Inputs */
+.cl-formFieldLabel {
+  color: #CBD5E1 !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  margin-bottom: 0.4rem !important;
+  display: block !important;
+}
+
+.cl-formFieldInput,
+.cl-input {
+  background: #131D31 !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 0.75rem !important;
+  color: #FFFFFF !important;
+  font-size: 0.95rem !important;
+  padding: 0.75rem 1rem !important;
+  transition: all 0.2s ease !important;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35) !important;
+  width: 100% !important;
+}
+
+.cl-formFieldInput::placeholder,
+.cl-input::placeholder {
+  color: #64748B !important;
+}
+
+.cl-formFieldInput:focus,
+.cl-input:focus {
+  background: #162238 !important;
+  border-color: #06B6D4 !important;
+  box-shadow: 0 0 0 3px rgba(6, 182, 212, 0.25), inset 0 2px 4px rgba(0, 0, 0, 0.35) !important;
+  outline: none !important;
+  color: #FFFFFF !important;
+}
+
+/* Primary Action Button (Continue) */
+.cl-formButtonPrimary {
+  background: linear-gradient(135deg, #0EA5E9 0%, #0284C7 100%) !important;
+  border: none !important;
+  border-radius: 0.75rem !important;
+  color: #FFFFFF !important;
+  font-size: 0.95rem !important;
+  font-weight: 600 !important;
+  padding: 0.8rem 1.25rem !important;
+  margin-top: 1rem !important;
+  width: 100% !important;
+  box-shadow: 0 4px 16px rgba(2, 132, 199, 0.45) !important;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
+  cursor: pointer !important;
+}
+
+.cl-formButtonPrimary:hover {
+  background: linear-gradient(135deg, #38BDF8 0%, #0284C7 100%) !important;
+  box-shadow: 0 6px 22px rgba(2, 132, 199, 0.65) !important;
+  transform: translateY(-1px) !important;
+}
+
+/* Footer & Links */
+.cl-footerActionText {
+  color: #94A3B8 !important;
+  font-size: 0.85rem !important;
+}
+
+.cl-footerActionLink {
+  color: #38BDF8 !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+  transition: color 0.15s ease !important;
+}
+
+.cl-footerActionLink:hover {
+  color: #06B6D4 !important;
+  text-decoration: underline !important;
+}
+
+/* Modal Close Button */
+.cl-modalCloseButton {
+  color: #94A3B8 !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-radius: 9999px !important;
+  width: 32px !important;
+  height: 32px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  transition: all 0.2s ease !important;
+}
+
+.cl-modalCloseButton:hover {
+  color: #FFFFFF !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  transform: scale(1.08) !important;
+}
+
+/* Secured by Clerk Badge */
+.cl-footerItem p {
+  color: #64748B !important;
 }
 
 /* Checkbox (Terms and Conditions / Keep Signed In) */

@@ -3862,12 +3862,12 @@ document.addEventListener('DOMContentLoaded', () => {
           appearance: {
             variables: {
               colorPrimary: '#0284C7',
-              colorBackground: '#111827',
-              colorText: '#F8FAFC',
+              colorBackground: '#0B1120',
+              colorText: '#FFFFFF',
               colorTextSecondary: '#94A3B8',
-              colorInputBackground: '#1F2937',
+              colorInputBackground: '#131D31',
               colorInputText: '#FFFFFF',
-              borderRadius: '0.6rem'
+              borderRadius: '0.75rem'
             }
           }
         });
@@ -3878,12 +3878,12 @@ document.addEventListener('DOMContentLoaded', () => {
           appearance: {
             variables: {
               colorPrimary: '#0284C7',
-              colorBackground: '#111827',
-              colorText: '#F8FAFC',
+              colorBackground: '#0B1120',
+              colorText: '#FFFFFF',
               colorTextSecondary: '#94A3B8',
-              colorInputBackground: '#1F2937',
+              colorInputBackground: '#131D31',
               colorInputText: '#FFFFFF',
-              borderRadius: '0.6rem'
+              borderRadius: '0.75rem'
             }
           }
         });
@@ -3924,6 +3924,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnClerkSignIn) {
     btnClerkSignIn.addEventListener('click', async () => {
       clearAllAuthErrors();
+      hideAuthModal();
       try {
         if (!isClerkInitialized) {
           await initClerkAuth();
@@ -3959,6 +3960,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnGoogleSignIn) {
     btnGoogleSignIn.addEventListener('click', async () => {
       clearAllAuthErrors();
+      hideAuthModal();
       const txtLabel = document.getElementById('txtGoogleSignInLabel');
       const origText = txtLabel ? txtLabel.textContent : 'Continue with Google';
 
