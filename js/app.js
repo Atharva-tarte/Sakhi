@@ -554,7 +554,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (titleEl) {
       if (emergencyContactsList.length === 0) {
-        titleEl.textContent = 'Local beacon active (No emergency contacts configured)';
+        titleEl.textContent = 'No contacts configured; no contact alert confirmed';
       } else {
         titleEl.textContent = 'Dispatching alerts to chosen contacts...';
       }
@@ -615,11 +615,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (titleEl) {
       if (contacts.length === 0) {
-        titleEl.textContent = 'Local beacon active (No emergency contacts configured)';
+        titleEl.textContent = 'No contacts configured; no contact alert confirmed';
       } else if (hasUnconfigured || hasFailed) {
         titleEl.textContent = 'Alert dispatch status (Live delivery audit)';
       } else if (hasDelivered) {
-        titleEl.textContent = 'Emergency alerts delivered to contacts';
+        titleEl.textContent = 'Some alert activity confirmed; check details';
       } else {
         titleEl.textContent = 'Emergency alert dispatch in progress';
       }
@@ -654,7 +654,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (summary.sms?.status === 'delivered') {
       setChannelBadgeStatus('badgeActiveSms', 'delivered', 'Delivered');
     } else if (summary.sms?.status === 'sent') {
-      setChannelBadgeStatus('badgeActiveSms', 'sent', 'Sent');
+      setChannelBadgeStatus('badgeActiveSms', 'sent', 'At least one sent');
     } else if (summary.sms?.status === 'not_configured') {
       setChannelBadgeStatus('badgeActiveSms', 'not_configured', 'Unconfigured');
     } else if (summary.sms?.status === 'failed') {
@@ -3852,28 +3852,60 @@ document.addEventListener('DOMContentLoaded', () => {
 
   async function initClerkAuth() {
     if (isClerkInitialized) return;
-    if (window.Clerk) {
-      try {
-        await window.Clerk.load({
-          publishableKey: CLERK_PUBLISHABLE_KEY
+    try {
+      const uiCtor = window.__internal_ClerkUICtor;
+      if (uiCtor && window.Clerk && window.Clerk.constructor) {
+        const ClerkClass = window.Clerk.constructor;
+        const clerk = new ClerkClass(CLERK_PUBLISHABLE_KEY);
+        await clerk.load({
+          ui: { ClerkUI: uiCtor },
+          appearance: {
+            variables: {
+              colorPrimary: '#0284C7',
+              colorBackground: '#111827',
+              colorText: '#F8FAFC',
+              colorTextSecondary: '#94A3B8',
+              colorInputBackground: '#1F2937',
+              colorInputText: '#FFFFFF',
+              borderRadius: '0.6rem'
+            }
+          }
         });
-        isClerkInitialized = true;
-        console.log('[Clerk] SDK initialized successfully. Active user:', window.Clerk.user?.id || 'none');
+        window.Clerk = clerk;
+      } else if (window.Clerk && typeof window.Clerk.load === 'function') {
+        await window.Clerk.load({
+          publishableKey: CLERK_PUBLISHABLE_KEY,
+          appearance: {
+            variables: {
+              colorPrimary: '#0284C7',
+              colorBackground: '#111827',
+              colorText: '#F8FAFC',
+              colorTextSecondary: '#94A3B8',
+              colorInputBackground: '#1F2937',
+              colorInputText: '#FFFFFF',
+              borderRadius: '0.6rem'
+            }
+          }
+        });
+      }
+      isClerkInitialized = true;
+      console.log('[Clerk] SDK initialized successfully. Active user:', window.Clerk?.user?.id || 'none');
 
-        // Check if user is already signed in via Clerk session
-        if (window.Clerk.user && !window.SafetyApi.getToken()) {
-          await syncClerkUserWithBackend(window.Clerk.user);
-        }
+      // Check if user is already signed in via Clerk session
+      if (window.Clerk?.user && !window.SafetyApi.getToken()) {
+        await syncClerkUserWithBackend(window.Clerk.user);
+      }
 
-        // Listen for Clerk sign-in / sign-out state changes
+      // Listen for Clerk sign-in / sign-out state changes
+      if (window.Clerk?.addListener) {
         window.Clerk.addListener(async ({ user }) => {
           if (user) {
             await syncClerkUserWithBackend(user);
           }
         });
-      } catch (err) {
-        console.warn('[Clerk] Load notice:', err);
       }
+    } catch (err) {
+      console.warn('[Clerk] Load notice:', err);
     }
   }
 
@@ -3882,8 +3914,8 @@ document.addEventListener('DOMContentLoaded', () => {
     initClerkAuth();
   } else {
     window.addEventListener('load', () => {
-      setTimeout(initClerkAuth, 400);
-      setTimeout(initClerkAuth, 1500);
+      setTimeout(initClerkAuth, 300);
+      setTimeout(initClerkAuth, 1200);
     });
   }
 
@@ -3892,18 +3924,18 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnClerkSignIn) {
     btnClerkSignIn.addEventListener('click', async () => {
       clearAllAuthErrors();
-      if (window.Clerk) {
-        try {
-          if (!isClerkInitialized) {
-            await initClerkAuth();
-          }
-          window.Clerk.openSignIn();
-        } catch (cErr) {
-          console.warn('[Clerk] openSignIn notice:', cErr);
-          showAuthAlert('info', 'Connecting to Clerk identity service...', null, 'Clerk Authentication');
+      try {
+        if (!isClerkInitialized) {
+          await initClerkAuth();
         }
-      } else {
-        showAuthAlert('info', 'Connecting to Clerk authentication service...', null, 'Clerk Authentication');
+        if (window.Clerk) {
+          window.Clerk.openSignIn();
+        } else {
+          showAuthAlert('info', 'Connecting to Clerk authentication service...', null, 'Clerk Authentication');
+        }
+      } catch (cErr) {
+        console.warn('[Clerk] openSignIn notice:', cErr);
+        showAuthAlert('info', 'Connecting to Clerk identity service...', null, 'Clerk Authentication');
       }
     });
   }
@@ -3922,7 +3954,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Google Sign-In Handler
+  // Google Sign-In Handler (Powered by Clerk Official Google OAuth)
   const btnGoogleSignIn = document.getElementById('btnGoogleSignIn');
   if (btnGoogleSignIn) {
     btnGoogleSignIn.addEventListener('click', async () => {
@@ -3930,146 +3962,26 @@ document.addEventListener('DOMContentLoaded', () => {
       const txtLabel = document.getElementById('txtGoogleSignInLabel');
       const origText = txtLabel ? txtLabel.textContent : 'Continue with Google';
 
-      const isNativeAndroid = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety);
-      const googleClientId = (window.GOOGLE_CLIENT_ID || '').trim();
+      try {
+        btnGoogleSignIn.disabled = true;
+        if (txtLabel) txtLabel.textContent = 'Connecting to Google...';
 
-      // 1. NATIVE ANDROID GOOGLE PLAY SERVICES FLOW (Physical Android Devices)
-      if (isNativeAndroid) {
-        try {
-          btnGoogleSignIn.disabled = true;
-          if (txtLabel) txtLabel.textContent = 'Connecting to Google...';
-
-          console.log('[NativeSafety] Initiating native Google Sign-In with Play Services...');
-          const authRes = await window.Capacitor.Plugins.NativeSafety.nativeGoogleSignIn({
-            serverClientId: googleClientId
-          });
-
-          console.log('[NativeSafety] Native Google Sign-In result:', authRes);
-
-          if (authRes && authRes.success) {
-            // Case A: ID Token available -> Authenticate against backend
-            if (authRes.idToken) {
-              if (txtLabel) txtLabel.textContent = 'Verifying with Sakhi Vault...';
-              const res = await window.SafetyApi.googleLogin(authRes.idToken, {
-                email: authRes.email,
-                name: authRes.displayName
-              });
-
-              if (res && res.success && res.data?.token) {
-                window.SafetyApi.setToken(res.data.token);
-                await checkOnboardingAndEnterApp(res.data.user?.name || authRes.displayName || 'Sakhi User', Boolean(res.data.is_new_user));
-                return;
-              } else {
-                showAuthAlert('error', `Google verification failed: ${res?.message || 'Server rejected token'}`);
-              }
-            } else {
-              // Case B: Signed in locally via device Google Account, but Web OAuth Client ID not yet supplied for tokeninfo
-              const googleEmail = authRes.email || '';
-              const googleName = authRes.displayName || '';
-
-              showAuthAlert('info', `Signed in as ${googleEmail}. To enable one-tap Google backend token verification, register the Web Client ID in Google Cloud. You can create your safety profile instantly with this email below:`, {
-                label: 'Use This Email to Register',
-                onClick: () => {
-                  showAuthModal(true);
-                  const regName = document.getElementById('authRegName');
-                  const regEmail = document.getElementById('authRegEmail');
-                  const regPass = document.getElementById('authRegPassword');
-                  if (regName && googleName) regName.value = googleName;
-                  if (regEmail && googleEmail) regEmail.value = googleEmail;
-                  if (regPass) regPass.focus();
-                }
-              });
-            }
-          } else {
-            const errMsg = authRes?.errorMessage || 'Google authentication was not completed.';
-            showAuthAlert('warning', errMsg);
-          }
-        } catch (nativeErr) {
-          console.error('[NativeSafety] Google Sign-In error:', nativeErr);
-          const errStr = nativeErr?.message || String(nativeErr);
-
-          if (errStr.includes('USER_CANCELLED') || errStr.includes('12501')) {
-            showAuthAlert('warning', 'Google Sign-In was cancelled.');
-          } else if (errStr.includes('DEVELOPER_ERROR') || errStr.includes('Code 10') || errStr.includes('status code 10')) {
-            showAuthAlert('warning', 'Google Cloud OAuth Client needs registration: Package com.gavali.safetyapp, SHA-1: 4F:FE:27:7B:0B:26:0D:B5:E1:3D:C4:74:C6:AD:45:8C:95:2E:29:A8. In the meantime, please create your safety profile with email & password below.', {
-              label: 'Create Profile with Email',
-              onClick: () => {
-                showAuthModal(true);
-                const regEmail = document.getElementById('authRegEmail');
-                if (regEmail) regEmail.focus();
-              }
-            });
-          } else if (errStr.includes('NETWORK_ERROR') || errStr.includes('Code 7')) {
-            showAuthAlert('error', 'Network error connecting to Google Play Services. Please check your internet connection.');
-          } else {
-            showAuthAlert('error', `Google Sign-In: ${errStr}. Please use email registration below.`, {
-              label: 'Register with Email',
-              onClick: () => showAuthModal(true)
-            });
-          }
-        } finally {
-          btnGoogleSignIn.disabled = false;
-          if (txtLabel) txtLabel.textContent = origText;
+        if (!isClerkInitialized) {
+          await initClerkAuth();
         }
-        return;
-      }
 
-      // 2. WEB BROWSER GOOGLE IDENTITY SERVICES FLOW
-      const isRealClientId = Boolean(googleClientId && !googleClientId.includes('placeholder') && googleClientId.includes('.apps.googleusercontent.com'));
-
-      if (isRealClientId && typeof google !== 'undefined' && google.accounts && google.accounts.id) {
-        try {
-          google.accounts.id.initialize({
-            client_id: googleClientId,
-            callback: async (response) => {
-              if (response && response.credential) {
-                btnGoogleSignIn.disabled = true;
-                if (txtLabel) txtLabel.textContent = 'Verifying Google ID...';
-                try {
-                  const res = await window.SafetyApi.googleLogin(response.credential);
-                  if (res && res.success && res.data?.token) {
-                    window.SafetyApi.setToken(res.data.token);
-                    await checkOnboardingAndEnterApp(res.data.user?.name || 'Google Guardian', Boolean(res.data.is_new_user));
-                  } else {
-                    showAuthAlert('error', `Google Sign-In: ${res?.message || 'Verification failed'}`);
-                  }
-                } catch (err) {
-                  showAuthAlert('error', `Network error during Google login: ${err.message}`);
-                } finally {
-                  btnGoogleSignIn.disabled = false;
-                  if (txtLabel) txtLabel.textContent = origText;
-                }
-              }
-            }
-          });
-          google.accounts.id.prompt();
-          return;
-        } catch (gErr) {
-          console.warn('[GoogleAuth] Google Identity prompt error:', gErr);
-        }
-      }
-
-      // 3. Fallback: Use Clerk's Official OAuth / Identity Service
-      if (window.Clerk) {
-        try {
-          if (!isClerkInitialized) {
-            await initClerkAuth();
-          }
+        if (window.Clerk) {
           window.Clerk.openSignIn();
-          return;
-        } catch (cErr) {
-          console.warn('[Clerk] Fallback notice:', cErr);
+        } else {
+          showAuthAlert('info', 'Connecting to Google authentication service...', null, 'Google Sign-In');
         }
+      } catch (err) {
+        console.error('[Google/Clerk Auth] Error:', err);
+        showAuthAlert('error', 'Unable to open Google Authentication: ' + err.message, null, 'Google Sign-In');
+      } finally {
+        btnGoogleSignIn.disabled = false;
+        if (txtLabel) txtLabel.textContent = origText;
       }
-
-      showAuthAlert('info', 'Google OAuth client ID is not configured for this web domain. Please create your safety profile or sign in with email and password below.', {
-        label: 'Create Account with Email',
-        onClick: () => {
-          showAuthModal(true);
-          const regEmail = document.getElementById('authRegEmail');
-          if (regEmail) regEmail.focus();
-        }
-      });
     });
   }
 

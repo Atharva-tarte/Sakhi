@@ -7477,6 +7477,14 @@ input:checked + .toggle-slider:before {
   display: none !important;
 }
 
+/* Clerk Modal Backdrop Elevation Override */
+.cl-modalBackdrop {
+  z-index: 20000000 !important;
+}
+.cl-modalContent {
+  z-index: 20000001 !important;
+}
+
 /* Checkbox (Terms and Conditions / Keep Signed In) */
 .auth-checkbox-group {
   margin: 10px 0 12px 0 !important;

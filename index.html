@@ -3181,12 +3181,18 @@
   <!-- Google Identity Services (Zero paid auth libraries, official Google OAuth 2.0 Web Client) -->
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 
-  <!-- Clerk Official Frontend Authentication SDK -->
+  <!-- Clerk Official Frontend Authentication SDK & UI Bundle (v6 & UI v1) -->
+  <script
+    defer
+    crossorigin="anonymous"
+    src="https://correct-primate-6771.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"
+    type="text/javascript"
+  ></script>
   <script 
-    async 
+    defer 
     crossorigin="anonymous" 
     data-clerk-publishable-key="pk_test_Y29ycmVjdC1wcmltYXRlLTY3NzEuY2xlcmsuYWNjb3VudHMuZGV2JA" 
-    src="https://correct-primate-6771.clerk.accounts.dev/npm/@clerk/clerk-js@latest/dist/clerk.browser.js" 
+    src="https://correct-primate-6771.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js" 
     type="text/javascript"></script>
 
   <!-- MapLibre GL JS (Zero Google Maps dependencies) -->

@@ -244,6 +244,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // -------------------------------------------------------------------------
   let activeSosSessionId = null;
   let deliverySyncPollInterval = null;
+  // Invalidates delayed work when an SOS ends or a new one begins.
   let sosGeneration = 0;
 
   // Native Zero-Cost Emergency Communication Bridge (Device SIM SMS & Direct Calling)
@@ -271,6 +272,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const status = data.status; // 'sent_to_carrier', 'delivered', 'failed', 'undelivered'
 
     if (status === 'delivered') {
+      // One carrier receipt says nothing about the other contacts.
       setChannelBadgeStatus('badgeActiveSms', 'pending', 'A contact received SMS');
       showToast(`✅ SMS confirmed delivered to ${phone} by carrier.`);
     } else if (status === 'sent_to_carrier') {
@@ -338,6 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (res && res.success) {
           setChannelBadgeStatus('badgeActiveSms', 'pending', `● Sending (${res.queuedCount} via SIM)`);
           showToast(`SMS queued for ${res.queuedCount} contact(s); delivery is not yet confirmed.`);
+
           // A queued request is not proof of sending. Carrier callbacks report status later.
 
           return { success: true, count: res.queuedCount, native: true, results: res.results };
@@ -520,7 +523,8 @@ document.addEventListener('DOMContentLoaded', () => {
     // Reset session called contacts set
     sessionCalledContactIds.clear();
 
-    // Avoid overlapping the SMS permission prompt with the call or dialer.
+    // Finish the SMS permission/dispatch flow before opening the call permission or dialer.
+    // This prevents overlapping system dialogs from interrupting either action.
     const primaryCallContact = emergencyContactsList.find(c => (c.call || c.call_enabled) && c.phone);
     triggerNativeEmergencySmsWorkflow(generation).catch(err => {
       console.warn('[SOS] SMS workflow failed:', err);
@@ -550,7 +554,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (titleEl) {
       if (emergencyContactsList.length === 0) {
-        titleEl.textContent = 'Local beacon active (No emergency contacts configured)';
+        titleEl.textContent = 'No contacts configured; no contact alert confirmed';
       } else {
         titleEl.textContent = 'Dispatching alerts to chosen contacts...';
       }
@@ -568,6 +572,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const colors = { delivered: 'teal', sent: 'blue', pending: 'amber', dialing: 'amber', failed: 'red' };
     badge.className = 'channel-check-badge';
     badge.classList.add(colors[state] || 'slate');
+    // textContent avoids interpreting provider or contact data as HTML.
     badge.textContent = labelText || (state === 'failed' ? 'Failed' : 'Unavailable');
   }
 
@@ -610,11 +615,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (titleEl) {
       if (contacts.length === 0) {
-        titleEl.textContent = 'Local beacon active (No emergency contacts configured)';
+        titleEl.textContent = 'No contacts configured; no contact alert confirmed';
       } else if (hasUnconfigured || hasFailed) {
         titleEl.textContent = 'Alert dispatch status (Live delivery audit)';
       } else if (hasDelivered) {
-        titleEl.textContent = 'Emergency alerts delivered to contacts';
+        titleEl.textContent = 'Some alert activity confirmed; check details';
       } else {
         titleEl.textContent = 'Emergency alert dispatch in progress';
       }
@@ -649,7 +654,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } else if (summary.sms?.status === 'delivered') {
       setChannelBadgeStatus('badgeActiveSms', 'delivered', 'Delivered');
     } else if (summary.sms?.status === 'sent') {
-      setChannelBadgeStatus('badgeActiveSms', 'sent', 'Sent');
+      setChannelBadgeStatus('badgeActiveSms', 'sent', 'At least one sent');
     } else if (summary.sms?.status === 'not_configured') {
       setChannelBadgeStatus('badgeActiveSms', 'not_configured', 'Unconfigured');
     } else if (summary.sms?.status === 'failed') {
@@ -3574,36 +3579,46 @@ document.addEventListener('DOMContentLoaded', () => {
   // 23. REAL AUTHENTICATION & LOGIN/REGISTER MODAL CONTROLLER
   // =========================================================================
   const modalAuth = document.getElementById('modalAuth');
-  const tabAuthLogin = document.getElementById('tabAuthLogin');
-  const tabAuthRegister = document.getElementById('tabAuthRegister');
   const formAuthLogin = document.getElementById('formAuthLogin');
   const formAuthRegister = document.getElementById('formAuthRegister');
   const authModalTitle = document.getElementById('authModalTitle');
+  const authModalSubtitle = document.getElementById('authModalSubtitle');
+  const btnDismissAuthModal = document.getElementById('btnDismissAuthModal');
+  const btnToggleAuthMode = document.getElementById('btnToggleAuthMode');
+  const txtAuthFooterPrompt = document.getElementById('txtAuthFooterPrompt');
 
-  // Inline Auth Alert Banner Elements
+  // Inline Auth Alert Banner Elements (Exact Match to Reference Card)
   const authAlertBanner = document.getElementById('authAlertBanner');
+  const authAlertBadge = document.getElementById('authAlertBadge');
   const authAlertIcon = document.getElementById('authAlertIcon');
+  const authAlertTitle = document.getElementById('authAlertTitle');
   const authAlertText = document.getElementById('authAlertText');
   const authAlertActionContainer = document.getElementById('authAlertActionContainer');
   const btnAuthAlertAction = document.getElementById('btnAuthAlertAction');
   const btnDismissAuthAlert = document.getElementById('btnDismissAuthAlert');
 
-  // Field-level error elements mapping
+  // Field-level error elements mapping (including in-input red exclamation icons)
   const authFieldPairs = [
-    { input: 'authLoginEmail', err: 'errAuthLoginEmail' },
-    { input: 'authLoginPassword', err: 'errAuthLoginPassword' },
-    { input: 'authRegName', err: 'errAuthRegName' },
-    { input: 'authRegEmail', err: 'errAuthRegEmail' },
-    { input: 'authRegPhone', err: 'errAuthRegPhone' },
-    { input: 'authRegPassword', err: 'errAuthRegPassword' }
+    { input: 'authLoginEmail', err: 'errAuthLoginEmail', icon: 'iconErrAuthLoginEmail' },
+    { input: 'authLoginPassword', err: 'errAuthLoginPassword', icon: 'iconErrAuthLoginPassword' },
+    { input: 'authRegName', err: 'errAuthRegName', icon: 'iconErrAuthRegName' },
+    { input: 'authRegEmail', err: 'errAuthRegEmail', icon: 'iconErrAuthRegEmail' },
+    { input: 'authRegPhone', err: 'errAuthRegPhone', icon: 'iconErrAuthRegPhone' },
+    { input: 'authRegPassword', err: 'errAuthRegPassword', icon: 'iconErrAuthRegPassword' }
   ];
 
   function setFieldError(inputId, errId, message) {
     const input = document.getElementById(inputId);
     const errDiv = document.getElementById(errId);
+    const pair = authFieldPairs.find(p => p.input === inputId);
+
     if (input) {
       input.classList.add('auth-input-error');
       input.focus();
+    }
+    if (pair && pair.icon) {
+      const iconEl = document.getElementById(pair.icon);
+      if (iconEl) iconEl.classList.add('active');
     }
     if (errDiv) {
       errDiv.textContent = message;
@@ -3615,8 +3630,14 @@ document.addEventListener('DOMContentLoaded', () => {
   function clearFieldError(inputId, errId) {
     const input = document.getElementById(inputId);
     const errDiv = document.getElementById(errId);
+    const pair = authFieldPairs.find(p => p.input === inputId);
+
     if (input) {
       input.classList.remove('auth-input-error');
+    }
+    if (pair && pair.icon) {
+      const iconEl = document.getElementById(pair.icon);
+      if (iconEl) iconEl.classList.remove('active');
     }
     if (errDiv) {
       errDiv.textContent = '';
@@ -3629,6 +3650,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!authAlertBanner) return;
     authAlertBanner.style.display = 'none';
     if (authAlertText) authAlertText.textContent = '';
+    if (authAlertTitle) authAlertTitle.textContent = 'Invalid credentials';
     if (authAlertActionContainer) {
       authAlertActionContainer.style.display = 'none';
       if (btnAuthAlertAction) {
@@ -3641,36 +3663,74 @@ document.addEventListener('DOMContentLoaded', () => {
   function clearAllAuthErrors() {
     clearAuthAlert();
     authFieldPairs.forEach(p => clearFieldError(p.input, p.err));
+    const termsErr = document.getElementById('errAuthRegTerms');
+    if (termsErr) {
+      termsErr.textContent = '';
+      termsErr.classList.remove('active');
+      termsErr.style.display = 'none';
+    }
   }
 
   if (btnDismissAuthAlert) {
     btnDismissAuthAlert.addEventListener('click', clearAuthAlert);
   }
 
-  function showAuthAlert(type = 'error', message = '', actionConfig = null) {
+  if (btnDismissAuthModal) {
+    btnDismissAuthModal.addEventListener('click', hideAuthModal);
+  }
+
+  function showAuthAlert(type = 'error', message = '', actionConfig = null, customTitle = null) {
     if (!authAlertBanner) return;
     authAlertBanner.style.display = 'flex';
 
     if (type === 'error') {
-      authAlertBanner.style.background = 'rgba(239, 68, 68, 0.16)';
+      authAlertBanner.style.background = 'rgba(239, 68, 68, 0.12)';
       authAlertBanner.style.border = '1px solid rgba(239, 68, 68, 0.45)';
-      if (authAlertIcon) { authAlertIcon.textContent = '❌'; authAlertIcon.style.color = '#EF4444'; }
-      if (authAlertText) authAlertText.style.color = '#FCA5A5';
+      if (authAlertBadge) { authAlertBadge.style.background = '#EF4444'; authAlertBadge.style.color = '#FFFFFF'; }
+      if (authAlertIcon) { authAlertIcon.textContent = '!'; }
+      if (authAlertTitle) {
+        authAlertTitle.style.color = '#F87171';
+        authAlertTitle.textContent = customTitle || 'Invalid credentials';
+      }
+      if (authAlertText) {
+        authAlertText.style.color = '#FECACA';
+      }
     } else if (type === 'warning') {
-      authAlertBanner.style.background = 'rgba(245, 158, 11, 0.16)';
+      authAlertBanner.style.background = 'rgba(245, 158, 11, 0.14)';
       authAlertBanner.style.border = '1px solid rgba(245, 158, 11, 0.45)';
-      if (authAlertIcon) { authAlertIcon.textContent = '⚠️'; authAlertIcon.style.color = '#F59E0B'; }
-      if (authAlertText) authAlertText.style.color = '#FDE68A';
+      if (authAlertBadge) { authAlertBadge.style.background = '#F59E0B'; authAlertBadge.style.color = '#FFFFFF'; }
+      if (authAlertIcon) { authAlertIcon.textContent = '!'; }
+      if (authAlertTitle) {
+        authAlertTitle.style.color = '#FBBF24';
+        authAlertTitle.textContent = customTitle || 'Action Required';
+      }
+      if (authAlertText) {
+        authAlertText.style.color = '#FDE68A';
+      }
     } else if (type === 'info') {
-      authAlertBanner.style.background = 'rgba(45, 212, 191, 0.14)';
-      authAlertBanner.style.border = '1px solid rgba(45, 212, 191, 0.4)';
-      if (authAlertIcon) { authAlertIcon.textContent = 'ℹ️'; authAlertIcon.style.color = '#2DD4BF'; }
-      if (authAlertText) authAlertText.style.color = '#5EEAD4';
+      authAlertBanner.style.background = 'rgba(2, 132, 199, 0.14)';
+      authAlertBanner.style.border = '1px solid rgba(2, 132, 199, 0.45)';
+      if (authAlertBadge) { authAlertBadge.style.background = '#0284C7'; authAlertBadge.style.color = '#FFFFFF'; }
+      if (authAlertIcon) { authAlertIcon.textContent = 'i'; }
+      if (authAlertTitle) {
+        authAlertTitle.style.color = '#38BDF8';
+        authAlertTitle.textContent = customTitle || 'Information';
+      }
+      if (authAlertText) {
+        authAlertText.style.color = '#BAE6FD';
+      }
     } else if (type === 'success') {
-      authAlertBanner.style.background = 'rgba(16, 185, 129, 0.16)';
+      authAlertBanner.style.background = 'rgba(16, 185, 129, 0.14)';
       authAlertBanner.style.border = '1px solid rgba(16, 185, 129, 0.45)';
-      if (authAlertIcon) { authAlertIcon.textContent = '✅'; authAlertIcon.style.color = '#10B981'; }
-      if (authAlertText) authAlertText.style.color = '#6EE7B7';
+      if (authAlertBadge) { authAlertBadge.style.background = '#10B981'; authAlertBadge.style.color = '#FFFFFF'; }
+      if (authAlertIcon) { authAlertIcon.textContent = '✓'; }
+      if (authAlertTitle) {
+        authAlertTitle.style.color = '#34D399';
+        authAlertTitle.textContent = customTitle || 'Success';
+      }
+      if (authAlertText) {
+        authAlertText.style.color = '#A7F3D0';
+      }
     }
 
     if (authAlertText) authAlertText.textContent = message;
@@ -3695,29 +3755,36 @@ document.addEventListener('DOMContentLoaded', () => {
       el.addEventListener('input', () => {
         clearFieldError(item.input, item.err);
         if (authAlertBanner && authAlertBanner.style.display !== 'none') {
-          // If the banner contains a field error, dismiss it
-          authAlertBanner.style.display = 'none';
+          // If the banner contains an error, clear it when user edits
+          clearAuthAlert();
         }
       });
     }
   });
 
-  function showAuthModal(isRegister = false) {
+  // Track current mode (false = Sign In, true = Sign Up)
+  let isCurrentAuthRegister = true;
+
+  function showAuthModal(isRegister = true) {
     if (!modalAuth) return;
     modalAuth.classList.add('active');
     clearAllAuthErrors();
-    if (isRegister) {
-      if (tabAuthLogin) { tabAuthLogin.style.background = 'transparent'; tabAuthLogin.style.color = '#94A3B8'; }
-      if (tabAuthRegister) { tabAuthRegister.style.background = '#2DD4BF'; tabAuthRegister.style.color = '#070B14'; }
+    isCurrentAuthRegister = Boolean(isRegister);
+
+    if (isCurrentAuthRegister) {
       if (formAuthLogin) formAuthLogin.style.display = 'none';
       if (formAuthRegister) formAuthRegister.style.display = 'block';
-      if (authModalTitle) authModalTitle.textContent = 'Create Safety Profile';
+      if (authModalTitle) authModalTitle.textContent = 'Sign Up';
+      if (authModalSubtitle) authModalSubtitle.textContent = 'Create your account to get started';
+      if (txtAuthFooterPrompt) txtAuthFooterPrompt.textContent = 'Already have an account?';
+      if (btnToggleAuthMode) btnToggleAuthMode.textContent = 'Sign In';
     } else {
-      if (tabAuthLogin) { tabAuthLogin.style.background = '#2DD4BF'; tabAuthLogin.style.color = '#070B14'; }
-      if (tabAuthRegister) { tabAuthRegister.style.background = 'transparent'; tabAuthRegister.style.color = '#94A3B8'; }
       if (formAuthLogin) formAuthLogin.style.display = 'block';
       if (formAuthRegister) formAuthRegister.style.display = 'none';
-      if (authModalTitle) authModalTitle.textContent = 'Sign In to Sakhi';
+      if (authModalTitle) authModalTitle.textContent = 'Sign In';
+      if (authModalSubtitle) authModalSubtitle.textContent = 'Enter your credentials to access your safety vault';
+      if (txtAuthFooterPrompt) txtAuthFooterPrompt.textContent = "Don't have an account?";
+      if (btnToggleAuthMode) btnToggleAuthMode.textContent = 'Sign Up';
     }
   }
 
@@ -3726,8 +3793,152 @@ document.addEventListener('DOMContentLoaded', () => {
     clearAllAuthErrors();
   }
 
-  if (tabAuthLogin) tabAuthLogin.addEventListener('click', () => showAuthModal(false));
-  if (tabAuthRegister) tabAuthRegister.addEventListener('click', () => showAuthModal(true));
+  if (btnToggleAuthMode) {
+    btnToggleAuthMode.addEventListener('click', (e) => {
+      e.preventDefault();
+      showAuthModal(!isCurrentAuthRegister);
+    });
+  }
+
+  const linkTermsAndConditions = document.getElementById('linkTermsAndConditions');
+  if (linkTermsAndConditions) {
+    linkTermsAndConditions.addEventListener('click', (e) => {
+      e.preventDefault();
+      showToast('🛡️ SAKHI Safety & Privacy: Your data is encrypted locally and in your private vault.');
+    });
+  }
+
+  // =========================================================================
+  // 23B. CLERK AUTHENTICATION INTEGRATION (OFFICIAL CLERK SDK)
+  // =========================================================================
+  const CLERK_PUBLISHABLE_KEY = 'pk_test_Y29ycmVjdC1wcmltYXRlLTY3NzEuY2xlcmsuYWNjb3VudHMuZGV2JA';
+  let isClerkInitialized = false;
+
+  async function syncClerkUserWithBackend(clerkUser) {
+    if (!clerkUser) return false;
+    const email = clerkUser.primaryEmailAddress?.emailAddress || (clerkUser.emailAddresses && clerkUser.emailAddresses[0]?.emailAddress) || '';
+    const name = clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() || 'Guardian';
+    const phone = clerkUser.primaryPhoneNumber?.phoneNumber || '';
+    let sessionToken = '';
+    try {
+      if (window.Clerk && window.Clerk.session) {
+        sessionToken = await window.Clerk.session.getToken();
+      }
+    } catch (tErr) {
+      console.warn('[Clerk] Token retrieval notice:', tErr);
+    }
+
+    try {
+      const res = await window.SafetyApi.clerkLogin({
+        clerk_user_id: clerkUser.id,
+        email: email,
+        name: name,
+        phone: phone,
+        session_token: sessionToken
+      });
+
+      if (res && res.success && res.data?.token) {
+        window.SafetyApi.setToken(res.data.token);
+        await checkOnboardingAndEnterApp(res.data.user?.name || name, Boolean(res.data.is_new_user));
+        return true;
+      } else {
+        console.warn('[Clerk] Backend sync response:', res);
+      }
+    } catch (err) {
+      console.error('[Clerk] User sync error:', err);
+    }
+    return false;
+  }
+
+  async function initClerkAuth() {
+    if (isClerkInitialized) return;
+    try {
+      const uiCtor = window.__internal_ClerkUICtor;
+      if (uiCtor && window.Clerk && window.Clerk.constructor) {
+        const ClerkClass = window.Clerk.constructor;
+        const clerk = new ClerkClass(CLERK_PUBLISHABLE_KEY);
+        await clerk.load({
+          ui: { ClerkUI: uiCtor },
+          appearance: {
+            variables: {
+              colorPrimary: '#0284C7',
+              colorBackground: '#111827',
+              colorText: '#F8FAFC',
+              colorTextSecondary: '#94A3B8',
+              colorInputBackground: '#1F2937',
+              colorInputText: '#FFFFFF',
+              borderRadius: '0.6rem'
+            }
+          }
+        });
+        window.Clerk = clerk;
+      } else if (window.Clerk && typeof window.Clerk.load === 'function') {
+        await window.Clerk.load({
+          publishableKey: CLERK_PUBLISHABLE_KEY,
+          appearance: {
+            variables: {
+              colorPrimary: '#0284C7',
+              colorBackground: '#111827',
+              colorText: '#F8FAFC',
+              colorTextSecondary: '#94A3B8',
+              colorInputBackground: '#1F2937',
+              colorInputText: '#FFFFFF',
+              borderRadius: '0.6rem'
+            }
+          }
+        });
+      }
+      isClerkInitialized = true;
+      console.log('[Clerk] SDK initialized successfully. Active user:', window.Clerk?.user?.id || 'none');
+
+      // Check if user is already signed in via Clerk session
+      if (window.Clerk?.user && !window.SafetyApi.getToken()) {
+        await syncClerkUserWithBackend(window.Clerk.user);
+      }
+
+      // Listen for Clerk sign-in / sign-out state changes
+      if (window.Clerk?.addListener) {
+        window.Clerk.addListener(async ({ user }) => {
+          if (user) {
+            await syncClerkUserWithBackend(user);
+          }
+        });
+      }
+    } catch (err) {
+      console.warn('[Clerk] Load notice:', err);
+    }
+  }
+
+  // Initialize Clerk as soon as script is ready
+  if (window.Clerk) {
+    initClerkAuth();
+  } else {
+    window.addEventListener('load', () => {
+      setTimeout(initClerkAuth, 300);
+      setTimeout(initClerkAuth, 1200);
+    });
+  }
+
+  // Clerk Button Click Handler
+  const btnClerkSignIn = document.getElementById('btnClerkSignIn');
+  if (btnClerkSignIn) {
+    btnClerkSignIn.addEventListener('click', async () => {
+      clearAllAuthErrors();
+      try {
+        if (!isClerkInitialized) {
+          await initClerkAuth();
+        }
+        if (window.Clerk) {
+          window.Clerk.openSignIn();
+        } else {
+          showAuthAlert('info', 'Connecting to Clerk authentication service...', null, 'Clerk Authentication');
+        }
+      } catch (cErr) {
+        console.warn('[Clerk] openSignIn notice:', cErr);
+        showAuthAlert('info', 'Connecting to Clerk identity service...', null, 'Clerk Authentication');
+      }
+    });
+  }
 
   async function checkOnboardingAndEnterApp(userName = 'Guardian', isNewUser = false) {
     hideAuthModal();
@@ -3743,7 +3954,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  // Google Sign-In Handler
+  // Google Sign-In Handler (Powered by Clerk Official Google OAuth)
   const btnGoogleSignIn = document.getElementById('btnGoogleSignIn');
   if (btnGoogleSignIn) {
     btnGoogleSignIn.addEventListener('click', async () => {
@@ -3751,134 +3962,26 @@ document.addEventListener('DOMContentLoaded', () => {
       const txtLabel = document.getElementById('txtGoogleSignInLabel');
       const origText = txtLabel ? txtLabel.textContent : 'Continue with Google';
 
-      const isNativeAndroid = Boolean(window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety);
-      const googleClientId = (window.GOOGLE_CLIENT_ID || '').trim();
+      try {
+        btnGoogleSignIn.disabled = true;
+        if (txtLabel) txtLabel.textContent = 'Connecting to Google...';
 
-      // 1. NATIVE ANDROID GOOGLE PLAY SERVICES FLOW (Physical Android Devices)
-      if (isNativeAndroid) {
-        try {
-          btnGoogleSignIn.disabled = true;
-          if (txtLabel) txtLabel.textContent = 'Connecting to Google...';
-
-          console.log('[NativeSafety] Initiating native Google Sign-In with Play Services...');
-          const authRes = await window.Capacitor.Plugins.NativeSafety.nativeGoogleSignIn({
-            serverClientId: googleClientId
-          });
-
-          console.log('[NativeSafety] Native Google Sign-In result:', authRes);
-
-          if (authRes && authRes.success) {
-            // Case A: ID Token available -> Authenticate against backend
-            if (authRes.idToken) {
-              if (txtLabel) txtLabel.textContent = 'Verifying with Sakhi Vault...';
-              const res = await window.SafetyApi.googleLogin(authRes.idToken, {
-                email: authRes.email,
-                name: authRes.displayName
-              });
-
-              if (res && res.success && res.data?.token) {
-                window.SafetyApi.setToken(res.data.token);
-                await checkOnboardingAndEnterApp(res.data.user?.name || authRes.displayName || 'Sakhi User', Boolean(res.data.is_new_user));
-                return;
-              } else {
-                showAuthAlert('error', `Google verification failed: ${res?.message || 'Server rejected token'}`);
-              }
-            } else {
-              // Case B: Signed in locally via device Google Account, but Web OAuth Client ID not yet supplied for tokeninfo
-              const googleEmail = authRes.email || '';
-              const googleName = authRes.displayName || '';
-
-              showAuthAlert('info', `Signed in as ${googleEmail}. To enable one-tap Google backend token verification, register the Web Client ID in Google Cloud. You can create your safety profile instantly with this email below:`, {
-                label: 'Use This Email to Register',
-                onClick: () => {
-                  showAuthModal(true);
-                  const regName = document.getElementById('authRegName');
-                  const regEmail = document.getElementById('authRegEmail');
-                  const regPass = document.getElementById('authRegPassword');
-                  if (regName && googleName) regName.value = googleName;
-                  if (regEmail && googleEmail) regEmail.value = googleEmail;
-                  if (regPass) regPass.focus();
-                }
-              });
-            }
-          } else {
-            const errMsg = authRes?.errorMessage || 'Google authentication was not completed.';
-            showAuthAlert('warning', errMsg);
-          }
-        } catch (nativeErr) {
-          console.error('[NativeSafety] Google Sign-In error:', nativeErr);
-          const errStr = nativeErr?.message || String(nativeErr);
-
-          if (errStr.includes('USER_CANCELLED') || errStr.includes('12501')) {
-            showAuthAlert('warning', 'Google Sign-In was cancelled.');
-          } else if (errStr.includes('DEVELOPER_ERROR') || errStr.includes('Code 10') || errStr.includes('status code 10')) {
-            showAuthAlert('warning', 'Google Cloud OAuth Client needs registration: Package com.gavali.safetyapp, SHA-1: 4F:FE:27:7B:0B:26:0D:B5:E1:3D:C4:74:C6:AD:45:8C:95:2E:29:A8. In the meantime, please create your safety profile with email & password below.', {
-              label: 'Create Profile with Email',
-              onClick: () => {
-                showAuthModal(true);
-                const regEmail = document.getElementById('authRegEmail');
-                if (regEmail) regEmail.focus();
-              }
-            });
-          } else if (errStr.includes('NETWORK_ERROR') || errStr.includes('Code 7')) {
-            showAuthAlert('error', 'Network error connecting to Google Play Services. Please check your internet connection.');
-          } else {
-            showAuthAlert('error', `Google Sign-In: ${errStr}. Please use email registration below.`, {
-              label: 'Register with Email',
-              onClick: () => showAuthModal(true)
-            });
-          }
-        } finally {
-          btnGoogleSignIn.disabled = false;
-          if (txtLabel) txtLabel.textContent = origText;
+        if (!isClerkInitialized) {
+          await initClerkAuth();
         }
-        return;
+
+        if (window.Clerk) {
+          window.Clerk.openSignIn();
+        } else {
+          showAuthAlert('info', 'Connecting to Google authentication service...', null, 'Google Sign-In');
+        }
+      } catch (err) {
+        console.error('[Google/Clerk Auth] Error:', err);
+        showAuthAlert('error', 'Unable to open Google Authentication: ' + err.message, null, 'Google Sign-In');
+      } finally {
+        btnGoogleSignIn.disabled = false;
+        if (txtLabel) txtLabel.textContent = origText;
       }
-
-      // 2. WEB BROWSER GOOGLE IDENTITY SERVICES FLOW
-      const isRealClientId = Boolean(googleClientId && !googleClientId.includes('placeholder') && googleClientId.includes('.apps.googleusercontent.com'));
-
-      if (isRealClientId && typeof google !== 'undefined' && google.accounts && google.accounts.id) {
-        try {
-          google.accounts.id.initialize({
-            client_id: googleClientId,
-            callback: async (response) => {
-              if (response && response.credential) {
-                btnGoogleSignIn.disabled = true;
-                if (txtLabel) txtLabel.textContent = 'Verifying Google ID...';
-                try {
-                  const res = await window.SafetyApi.googleLogin(response.credential);
-                  if (res && res.success && res.data?.token) {
-                    window.SafetyApi.setToken(res.data.token);
-                    await checkOnboardingAndEnterApp(res.data.user?.name || 'Google Guardian', Boolean(res.data.is_new_user));
-                  } else {
-                    showAuthAlert('error', `Google Sign-In: ${res?.message || 'Verification failed'}`);
-                  }
-                } catch (err) {
-                  showAuthAlert('error', `Network error during Google login: ${err.message}`);
-                } finally {
-                  btnGoogleSignIn.disabled = false;
-                  if (txtLabel) txtLabel.textContent = origText;
-                }
-              }
-            }
-          });
-          google.accounts.id.prompt();
-          return;
-        } catch (gErr) {
-          console.warn('[GoogleAuth] Google Identity prompt error:', gErr);
-        }
-      }
-
-      // 3. Fallback: Friendly guidance for browser / unconfigured client
-      showAuthAlert('info', 'Google OAuth client ID is not configured for this web domain. Please create your safety profile or sign in with email and password below.', {
-        label: 'Create Account with Email',
-        onClick: () => {
-          showAuthModal(true);
-          const regEmail = document.getElementById('authRegEmail');
-          if (regEmail) regEmail.focus();
-        }
-      });
     });
   }
 
@@ -3893,25 +3996,35 @@ document.addEventListener('DOMContentLoaded', () => {
       const email = emailInput?.value.trim() || '';
       const password = passInput?.value || '';
 
-      // Client-side validations with direct field-level messages
+      // Client-side validations with direct field-level messages and top alert banner
+      if (!email && !password) {
+        setFieldError('authLoginEmail', 'errAuthLoginEmail', '');
+        setFieldError('authLoginPassword', 'errAuthLoginPassword', '');
+        showAuthAlert('error', 'The email address or password is incorrect.', null, 'Invalid credentials');
+        return;
+      }
+
       if (!email) {
-        setFieldError('authLoginEmail', 'errAuthLoginEmail', 'Please enter your registered email address.');
+        setFieldError('authLoginEmail', 'errAuthLoginEmail', '');
+        showAuthAlert('error', 'The email address or password is incorrect.', null, 'Invalid credentials');
         return;
       }
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        setFieldError('authLoginEmail', 'errAuthLoginEmail', 'Please enter a valid email address (e.g. name@domain.com).');
+        setFieldError('authLoginEmail', 'errAuthLoginEmail', '');
+        showAuthAlert('error', 'The email address or password is incorrect.', null, 'Invalid credentials');
         return;
       }
 
       if (!password) {
-        setFieldError('authLoginPassword', 'errAuthLoginPassword', 'Please enter your account password.');
+        setFieldError('authLoginPassword', 'errAuthLoginPassword', '');
+        showAuthAlert('error', 'The email address or password is incorrect.', null, 'Invalid credentials');
         return;
       }
 
       const btn = document.getElementById('btnSubmitLogin');
       const txtSubmit = document.getElementById('txtSubmitLogin');
-      const origText = txtSubmit ? txtSubmit.textContent : 'Enter Protected Zone';
+      const origText = txtSubmit ? txtSubmit.textContent : 'Sign In';
 
       if (btn) btn.disabled = true;
       if (txtSubmit) txtSubmit.textContent = 'Verifying Credentials...';
@@ -3922,19 +4035,22 @@ document.addEventListener('DOMContentLoaded', () => {
           window.SafetyApi.setToken(res.data.token);
           await checkOnboardingAndEnterApp(res.data.user?.name || 'Guardian', false);
         } else {
-          const errMsg = res?.message || 'Invalid email or password.';
-          setFieldError('authLoginPassword', 'errAuthLoginPassword', 'The email or password entered is incorrect.');
-          showAuthAlert('error', 'The email or password entered is incorrect. Please check your details or create an account.', {
+          // Exactly as shown in the reference image:
+          // Top banner: "Invalid credentials" / "The email address or password is incorrect."
+          // Both inputs outlined in red with circular exclamation badge
+          setFieldError('authLoginEmail', 'errAuthLoginEmail', '');
+          setFieldError('authLoginPassword', 'errAuthLoginPassword', '');
+          showAuthAlert('error', 'The email address or password is incorrect.', {
             label: 'Create New Account',
             onClick: () => {
               showAuthModal(true);
               const regEmail = document.getElementById('authRegEmail');
               if (regEmail) { regEmail.value = email; }
             }
-          });
+          }, 'Invalid credentials');
         }
       } catch (err) {
-        showAuthAlert('error', `Connection error: ${err.message || 'Unable to reach backend server'}. Please check your connection.`);
+        showAuthAlert('error', `Connection error: ${err.message || 'Unable to reach backend server'}. Please check your connection.`, null, 'Server Error');
       } finally {
         if (btn) btn.disabled = false;
         if (txtSubmit) txtSubmit.textContent = origText;
@@ -3952,47 +4068,60 @@ document.addEventListener('DOMContentLoaded', () => {
       const emailInput = document.getElementById('authRegEmail');
       const phoneInput = document.getElementById('authRegPhone');
       const passInput = document.getElementById('authRegPassword');
+      const termsInput = document.getElementById('authRegTerms');
 
       const name = nameInput?.value.trim() || '';
       const email = emailInput?.value.trim() || '';
       const phone = phoneInput?.value.trim() || '';
       const password = passInput?.value || '';
+      const agreedToTerms = termsInput ? termsInput.checked : true;
 
-      // Client-side validations with direct, visible feedback under each field
+      // Client-side validations matching reference style
       if (!name) {
-        setFieldError('authRegName', 'errAuthRegName', 'Please enter your full name for your safety profile.');
+        setFieldError('authRegName', 'errAuthRegName', '');
+        showAuthAlert('error', 'Please provide your full name to create an account.', null, 'Invalid credentials');
         return;
       }
 
       if (!email) {
-        setFieldError('authRegEmail', 'errAuthRegEmail', 'Please enter your email address.');
+        setFieldError('authRegEmail', 'errAuthRegEmail', '');
+        showAuthAlert('error', 'The email address or password is incorrect.', null, 'Invalid credentials');
         return;
       }
 
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        setFieldError('authRegEmail', 'errAuthRegEmail', 'Please enter a valid email address (e.g. name@domain.com).');
+        setFieldError('authRegEmail', 'errAuthRegEmail', '');
+        showAuthAlert('error', 'The email address or password is incorrect.', null, 'Invalid credentials');
         return;
       }
 
       const digitsOnly = phone.replace(/\D/g, '');
       if (!phone || digitsOnly.length < 10) {
-        setFieldError('authRegPhone', 'errAuthRegPhone', 'Please enter a valid 10-digit mobile number (+91).');
+        setFieldError('authRegPhone', 'errAuthRegPhone', '');
+        showAuthAlert('error', 'A valid 10-digit mobile number is required for emergency SOS.', null, 'Invalid credentials');
         return;
       }
 
       if (!password) {
-        setFieldError('authRegPassword', 'errAuthRegPassword', 'Please create a password for your safety profile.');
+        setFieldError('authRegPassword', 'errAuthRegPassword', '');
+        showAuthAlert('error', 'The email address or password is incorrect.', null, 'Invalid credentials');
         return;
       }
 
       if (password.length < 6) {
-        setFieldError('authRegPassword', 'errAuthRegPassword', `Password must contain at least 6 characters (you entered ${password.length} character${password.length === 1 ? '' : 's'}).`);
+        setFieldError('authRegPassword', 'errAuthRegPassword', '');
+        showAuthAlert('error', 'Password must be at least 6 characters long.', null, 'Invalid credentials');
+        return;
+      }
+
+      if (!agreedToTerms) {
+        showAuthAlert('warning', 'Please review and accept the Terms and Conditions to proceed.', null, 'Agreement Required');
         return;
       }
 
       const btn = document.getElementById('btnSubmitRegister');
       const txtSubmit = document.getElementById('txtSubmitRegister');
-      const origText = txtSubmit ? txtSubmit.textContent : 'Create Safety Profile';
+      const origText = txtSubmit ? txtSubmit.textContent : 'Sign Up';
 
       if (btn) btn.disabled = true;
       if (txtSubmit) txtSubmit.textContent = 'Securing Your Vault...';
@@ -4103,9 +4232,9 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Initial check: if no auth token is present, present auth modal
+  // Initial check: if no auth token is present, present auth modal in Sign Up mode
   if (!window.SafetyApi.getToken()) {
-    showAuthModal(false);
+    showAuthModal(true);
   } else {
     // Initial render of contacts list, history, and active sessions
     loadEmergencyContactsFromBackend().then(() => {

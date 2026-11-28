@@ -90,6 +90,7 @@ window.SafetyApi = (function () {
     login: (email, password) => request('/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) }),
     register: (userData) => request('/auth/register', { method: 'POST', body: JSON.stringify(userData) }),
     googleLogin: (idToken, extraPayload = {}) => request('/auth/google', { method: 'POST', body: JSON.stringify({ id_token: idToken, ...extraPayload }) }),
+    clerkLogin: (payload) => request('/auth/clerk', { method: 'POST', body: JSON.stringify(payload || {}) }),
     logout: () => request('/auth/logout', { method: 'POST' }),
 
     // User Profile
