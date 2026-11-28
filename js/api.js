@@ -6,6 +6,15 @@
  */
 
 window.SafetyApi = (function () {
+  // Check if running inside native mobile APK (Capacitor runtime)
+  const isCapacitorNative = (typeof window.Capacitor !== 'undefined' && 
+                             typeof window.Capacitor.isNativePlatform === 'function' && 
+                             window.Capacitor.isNativePlatform()) ||
+                            (window.location.protocol === 'https:' && window.location.hostname === 'localhost' && !window.location.port);
+
+  // Production backend API URL for mobile APK connectivity
+  const PRODUCTION_API_URL = 'http://techbridge.byethost17.com/api';
+
   // Determine base API url dynamically for root or subfolder deployments (e.g., http://localhost/Gavali App/)
   const currentPath = window.location.pathname;
   let computedBase = '/api';
@@ -17,7 +26,7 @@ window.SafetyApi = (function () {
       computedBase = `/${encodeURIComponent(decodeURIComponent(segments[0]))}/api`;
     }
   }
-  const BASE_URL = computedBase;
+  const BASE_URL = isCapacitorNative ? PRODUCTION_API_URL : computedBase;
 
   function getToken() {
     return localStorage.getItem('safety_auth_token') || sessionStorage.getItem('safety_auth_token') || '';
