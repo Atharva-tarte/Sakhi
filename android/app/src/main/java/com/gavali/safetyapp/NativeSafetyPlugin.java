@@ -277,8 +277,13 @@ public class NativeSafetyPlugin extends Plugin {
                 return;
             }
 
+            Integer simNumber = call.getInt("simNumber");
+            if (simNumber == null) {
+                simNumber = call.getInt("simSlot");
+            }
+
             // Resolve appropriate SmsManager (Dual-SIM / Android 12+ aware)
-            SmsManager smsManager = getDeviceSmsManager(context);
+            SmsManager smsManager = getDeviceSmsManager(context, simNumber);
             if (smsManager == null) {
                 call.reject("Device does not have an active SMS service or SIM card.", "NO_SMS_MANAGER");
                 return;
@@ -361,16 +366,49 @@ public class NativeSafetyPlugin extends Plugin {
         }
     }
 
-    private SmsManager getDeviceSmsManager(Context context) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            // Android 12+ standard
-            return context.getSystemService(SmsManager.class);
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-            // Android 5.1 to 11: handle default SMS subscription
+    private SmsManager getDeviceSmsManager(Context context, Integer simNumber) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
+            SubscriptionManager sm;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                sm = context.getSystemService(SubscriptionManager.class);
+            } else {
+                sm = SubscriptionManager.from(context);
+            }
+
+            if (sm != null && simNumber != null && simNumber > 0) {
+                try {
+                    int targetSlotIndex = simNumber - 1; // 1-based (SIM 1 -> index 0, SIM 2 -> index 1)
+                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
+                        List<SubscriptionInfo> subs = sm.getActiveSubscriptionInfoList();
+                        if (subs != null) {
+                            for (SubscriptionInfo info : subs) {
+                                if (info.getSimSlotIndex() == targetSlotIndex) {
+                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                                        SmsManager defaultMgr = context.getSystemService(SmsManager.class);
+                                        return defaultMgr != null ? defaultMgr.createForSubscriptionId(info.getSubscriptionId()) : SmsManager.getSmsManagerForSubscriptionId(info.getSubscriptionId());
+                                    } else {
+                                        return SmsManager.getSmsManagerForSubscriptionId(info.getSubscriptionId());
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } catch (Exception ignored) {}
+            }
+
             int subId = SubscriptionManager.getDefaultSmsSubscriptionId();
             if (subId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
-                return SmsManager.getSmsManagerForSubscriptionId(subId);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    SmsManager defaultMgr = context.getSystemService(SmsManager.class);
+                    return defaultMgr != null ? defaultMgr.createForSubscriptionId(subId) : SmsManager.getSmsManagerForSubscriptionId(subId);
+                } else {
+                    return SmsManager.getSmsManagerForSubscriptionId(subId);
+                }
             }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            return context.getSystemService(SmsManager.class);
         }
         return SmsManager.getDefault();
     }

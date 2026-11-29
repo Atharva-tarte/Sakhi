@@ -33,10 +33,15 @@ class Environment
             'RATE_LIMIT_WINDOW_SEC' => '60',
             'RATE_LIMIT_MAX_REQUESTS' => '120',
             'TELEPHONY_PROVIDER' => 'mock',
-            'SMS_PROVIDER' => 'mock',
+            'SMS_PROVIDER' => 'mock', // 'mock', 'twilio', 'android_gateway'
             'TWILIO_ACCOUNT_SID' => '',
             'TWILIO_AUTH_TOKEN' => '',
             'TWILIO_PHONE_NUMBER' => '',
+            'SMS_GATEWAY_URL' => 'http://127.0.0.1:8080/message', // Android SMS Gateway endpoint (Local Ktor or Cloud)
+            'SMS_GATEWAY_USER' => '', // Basic Auth user / device login
+            'SMS_GATEWAY_PASSWORD' => '', // Basic Auth password / device password
+            'SMS_GATEWAY_TOKEN' => '', // Bearer JWT token (optional)
+            'SMS_GATEWAY_SIM' => '1', // Default SIM slot (1 or 2)
             'WHATSAPP_PROVIDER' => 'mock', // 'mock', 'cloud_api', 'meta_graph'
             'WHATSAPP_PHONE_NUMBER_ID' => '',
             'WHATSAPP_ACCESS_TOKEN' => '',
