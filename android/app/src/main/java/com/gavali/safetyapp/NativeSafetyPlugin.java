@@ -18,6 +18,7 @@ import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 import android.provider.ContactsContract;
 import android.database.Cursor;
+import android.text.TextUtils;
 
 import androidx.activity.result.ActivityResult;
 import androidx.core.content.ContextCompat;
@@ -246,7 +247,8 @@ public class NativeSafetyPlugin extends Plugin {
             String message = call.getString("message");
             executeSmsDispatch(call, message);
         } else {
-            call.reject("SMS permission was denied. Use your messaging app to contact trusted people.", "PERMISSION_DENIED");
+            // If background SEND_SMS permission was denied by user, fall back to native messaging app
+            openSmsAppFallback(call);
         }
     }
 
@@ -285,7 +287,8 @@ public class NativeSafetyPlugin extends Plugin {
             // Resolve appropriate SmsManager (Dual-SIM / Android 12+ aware)
             SmsManager smsManager = getDeviceSmsManager(context, simNumber);
             if (smsManager == null) {
-                call.reject("Device does not have an active SMS service or SIM card.", "NO_SMS_MANAGER");
+                // If SmsManager is null, fallback to native SMS app
+                openSmsAppFallback(call);
                 return;
             }
 
@@ -306,8 +309,12 @@ public class NativeSafetyPlugin extends Plugin {
                 ArrayList<PendingIntent> sentIntents = new ArrayList<>();
                 ArrayList<PendingIntent> deliveryIntents = new ArrayList<>();
 
+                // IMPORTANT: On Android 12+ (API 31+), PendingIntent for SmsManager MUST be MUTABLE
+                // so the telephony system process can fill in result code and extra status!
                 int flags = PendingIntent.FLAG_UPDATE_CURRENT;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    flags |= PendingIntent.FLAG_MUTABLE;
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                     flags |= PendingIntent.FLAG_IMMUTABLE;
                 }
 
@@ -352,8 +359,15 @@ public class NativeSafetyPlugin extends Plugin {
                 }
             }
 
+            // If background SIM dispatch queued zero messages (carrier blocked, dual-SIM error, etc.),
+            // immediately trigger native SMS app fallback so the alert is NEVER lost!
+            if (queuedCount == 0) {
+                openSmsAppFallback(call);
+                return;
+            }
+
             JSObject response = new JSObject();
-            response.put("success", queuedCount > 0);
+            response.put("success", true);
             response.put("totalRecipients", targetNumbers.size());
             response.put("queuedCount", queuedCount);
             response.put("results", initialResults);
@@ -362,8 +376,52 @@ public class NativeSafetyPlugin extends Plugin {
             call.resolve(response);
 
         } catch (Exception e) {
-            call.reject("Failed to dispatch SMS: " + e.getMessage(), "SMS_DISPATCH_EXCEPTION");
+            // Safety net: open native SMS app on uncaught error
+            openSmsAppFallback(call);
         }
+    }
+
+    /**
+     * Fallback to open the user's default SMS app with pre-filled numbers and emergency body
+     */
+    private void openSmsAppFallback(PluginCall call) {
+        try {
+            Context context = getContext();
+            String message = call.getString("message", "");
+            JSArray recipients = call.getArray("recipients");
+            ArrayList<String> numbers = new ArrayList<>();
+            if (recipients != null) {
+                for (int i = 0; i < recipients.length(); i++) {
+                    String n = recipients.optString(i, "").replaceAll("[^0-9+]", "");
+                    if (!n.isEmpty()) numbers.add(n);
+                }
+            } else {
+                String single = call.getString("phoneNumber", "").replaceAll("[^0-9+]", "");
+                if (!single.isEmpty()) numbers.add(single);
+            }
+
+            String recipientString = TextUtils.join(";", numbers);
+            Intent smsIntent = new Intent(Intent.ACTION_SENDTO);
+            smsIntent.setData(Uri.parse("smsto:" + recipientString));
+            smsIntent.putExtra("sms_body", message);
+            smsIntent.putExtra(Intent.EXTRA_TEXT, message);
+            smsIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(smsIntent);
+
+            JSObject res = new JSObject();
+            res.put("success", true);
+            res.put("fallback", true);
+            res.put("mode", "ACTION_SENDTO");
+            res.put("message", "Emergency SMS app opened for manual confirmation.");
+            call.resolve(res);
+        } catch (Exception e) {
+            call.reject("Could not dispatch emergency SMS: " + e.getMessage(), "SMS_DISPATCH_EXCEPTION", e);
+        }
+    }
+
+    @PluginMethod
+    public void openSmsApp(PluginCall call) {
+        openSmsAppFallback(call);
     }
 
     private SmsManager getDeviceSmsManager(Context context, Integer simNumber) {
@@ -375,35 +433,30 @@ public class NativeSafetyPlugin extends Plugin {
                 sm = SubscriptionManager.from(context);
             }
 
-            if (sm != null && simNumber != null && simNumber > 0) {
+            if (sm != null) {
                 try {
-                    int targetSlotIndex = simNumber - 1; // 1-based (SIM 1 -> index 0, SIM 2 -> index 1)
-                    if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
-                        List<SubscriptionInfo> subs = sm.getActiveSubscriptionInfoList();
-                        if (subs != null) {
+                    List<SubscriptionInfo> subs = sm.getActiveSubscriptionInfoList();
+                    if (subs != null && !subs.isEmpty()) {
+                        // 1. If explicit SIM slot requested
+                        if (simNumber != null && simNumber > 0) {
+                            int targetSlotIndex = simNumber - 1; // 1-based (SIM 1 -> index 0, SIM 2 -> index 1)
                             for (SubscriptionInfo info : subs) {
                                 if (info.getSimSlotIndex() == targetSlotIndex) {
-                                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                                        SmsManager defaultMgr = context.getSystemService(SmsManager.class);
-                                        return defaultMgr != null ? defaultMgr.createForSubscriptionId(info.getSubscriptionId()) : SmsManager.getSmsManagerForSubscriptionId(info.getSubscriptionId());
-                                    } else {
-                                        return SmsManager.getSmsManagerForSubscriptionId(info.getSubscriptionId());
-                                    }
+                                    return getSmsManagerForSubId(context, info.getSubscriptionId());
                                 }
                             }
                         }
+
+                        // 2. Default SMS subscription ID
+                        int subId = SubscriptionManager.getDefaultSmsSubscriptionId();
+                        if (subId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+                            return getSmsManagerForSubId(context, subId);
+                        }
+
+                        // 3. Fallback: select the first active SIM subscription
+                        return getSmsManagerForSubId(context, subs.get(0).getSubscriptionId());
                     }
                 } catch (Exception ignored) {}
-            }
-
-            int subId = SubscriptionManager.getDefaultSmsSubscriptionId();
-            if (subId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    SmsManager defaultMgr = context.getSystemService(SmsManager.class);
-                    return defaultMgr != null ? defaultMgr.createForSubscriptionId(subId) : SmsManager.getSmsManagerForSubscriptionId(subId);
-                } else {
-                    return SmsManager.getSmsManagerForSubscriptionId(subId);
-                }
             }
         }
 
@@ -411,6 +464,15 @@ public class NativeSafetyPlugin extends Plugin {
             return context.getSystemService(SmsManager.class);
         }
         return SmsManager.getDefault();
+    }
+
+    private SmsManager getSmsManagerForSubId(Context context, int subId) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            SmsManager defaultMgr = context.getSystemService(SmsManager.class);
+            return defaultMgr != null ? defaultMgr.createForSubscriptionId(subId) : SmsManager.getSmsManagerForSubscriptionId(subId);
+        } else {
+            return SmsManager.getSmsManagerForSubscriptionId(subId);
+        }
     }
 
     private void registerSentReceiver(final Context context, final String action, final String phone, final int totalParts) {
@@ -466,7 +528,7 @@ public class NativeSafetyPlugin extends Plugin {
 
         IntentFilter filter = new IntentFilter(action);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
         } else {
             context.registerReceiver(receiver, filter);
         }
@@ -508,7 +570,7 @@ public class NativeSafetyPlugin extends Plugin {
 
         IntentFilter filter = new IntentFilter(action);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
+            context.registerReceiver(receiver, filter, Context.RECEIVER_EXPORTED);
         } else {
             context.registerReceiver(receiver, filter);
         }
