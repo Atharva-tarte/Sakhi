@@ -505,17 +505,16 @@ document.addEventListener('DOMContentLoaded', () => {
     startNativeForegroundSafetyService();
 
     // Trigger Real GPS & MapLibre Live Ingestion via safetyLiveSync
+    // NOTE: Official helplines (112, 1091) are NEVER auto-dispatched or auto-called.
+    // Only user-selected emergency contacts are notified automatically.
     const contactNames = emergencyContactsList.map(c => c.name);
-    if (contactNames.length === 0) {
-      contactNames.push('National Police 112');
-    }
 
     if (window.safetyLiveSync) {
       window.safetyLiveSync.startSosEmergency(contactNames);
     }
 
     if (emergencyContactsList.length === 0) {
-      showToast("No trusted contacts configured. No SMS sent. Call emergency services if needed.");
+      showToast("🚨 SOS Active. No personal contacts saved. Tap Police (112) or Women Helpline (1091) below if you need emergency services.");
     } else {
       showToast("🚨 SOS ACTIVE: Dispatching alerts to configured contacts...");
     }
@@ -523,14 +522,25 @@ document.addEventListener('DOMContentLoaded', () => {
     // Reset session called contacts set
     sessionCalledContactIds.clear();
 
+    // Auto-calling policy: Only personal contacts with calling enabled are called automatically.
+    // Official helplines (112, 1091) are never auto-called and remain explicit user options.
+    const primaryCallContact = emergencyContactsList.find(c => {
+      if (!(c.call || c.call_enabled) || !c.phone) return false;
+      const clean = String(c.phone).replace(/[^0-9]/g, '');
+      return !['112', '100', '101', '102', '108', '1091', '181', '1098', '911'].includes(clean);
+    });
+
     // Finish the SMS permission/dispatch flow before opening the call permission or dialer.
     // This prevents overlapping system dialogs from interrupting either action.
-    const primaryCallContact = emergencyContactsList.find(c => (c.call || c.call_enabled) && c.phone);
     triggerNativeEmergencySmsWorkflow(generation).catch(err => {
       console.warn('[SOS] SMS workflow failed:', err);
       setChannelBadgeStatus('badgeActiveSms', 'failed', 'SMS failed');
     }).finally(() => {
-      if (generation === sosGeneration && primaryCallContact) dispatchNativeEmergencyCall(primaryCallContact);
+      if (generation === sosGeneration && primaryCallContact) {
+        dispatchNativeEmergencyCall(primaryCallContact);
+      } else if (!primaryCallContact) {
+        setChannelBadgeStatus('badgeActiveCalls', 'slate', '0 enabled');
+      }
     });
 
     // Start polling delivery receipts from backend
@@ -696,9 +706,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const enabledSms = contacts.filter(c => c.sms_enabled ?? c.sms);
     const enabledApp = contacts.filter(c => c.push_enabled ?? c.app);
 
-    if (subCallsCount) subCallsCount.textContent = `${enabledCalls.length} contact${enabledCalls.length === 1 ? '' : 's'} enabled`;
-    if (subSmsCount) subSmsCount.textContent = `${enabledSms.length} contact${enabledSms.length === 1 ? '' : 's'} enabled`;
-    if (subAppCount) subAppCount.textContent = `${enabledApp.length} contact${enabledApp.length === 1 ? '' : 's'} enabled`;
+    if (subCallsCount) subCallsCount.textContent = `${enabledCalls.length} contact${enabledCalls.length === 1 ? '' : 's'} selected`;
+    if (subSmsCount) subSmsCount.textContent = `${enabledSms.length} contact${enabledSms.length === 1 ? '' : 's'} selected`;
+    if (subAppCount) subAppCount.textContent = `${enabledApp.length} contact${enabledApp.length === 1 ? '' : 's'} selected`;
 
     // 1. Calls breakdown
     if (callChips) {
@@ -901,6 +911,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Channel cards & View Details -> Open Details Drawer
   const openDetailsHandler = () => {
+    syncAppContactsState();
     if (drawerEmergencyDetails) {
       drawerEmergencyDetails.classList.add('active');
     }
@@ -910,6 +921,21 @@ document.addEventListener('DOMContentLoaded', () => {
   if (cardActiveCalls) cardActiveCalls.addEventListener('click', openDetailsHandler);
   if (cardActiveSms) cardActiveSms.addEventListener('click', openDetailsHandler);
   if (cardActiveNotifs) cardActiveNotifs.addEventListener('click', openDetailsHandler);
+
+  // Official Helpline Buttons in Active SOS Screen (Explicit User Discretion)
+  const btnSosCallPolice = document.getElementById('btnSosCallPolice');
+  if (btnSosCallPolice) {
+    btnSosCallPolice.addEventListener('click', () => {
+      dispatchNativeEmergencyCall({ name: 'Police Control Room (112)', phone: '112' });
+    });
+  }
+
+  const btnSosCallWomenHelpline = document.getElementById('btnSosCallWomenHelpline');
+  if (btnSosCallWomenHelpline) {
+    btnSosCallWomenHelpline.addEventListener('click', () => {
+      dispatchNativeEmergencyCall({ name: 'Women Helpline (1091)', phone: '1091' });
+    });
+  }
 
   if (btnCloseDetailsDrawer) {
     btnCloseDetailsDrawer.addEventListener('click', () => {
@@ -928,6 +954,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Call Contact Button -> Open Quick Call Drawer
   if (btnActiveCallContact) {
     btnActiveCallContact.addEventListener('click', () => {
+      syncAppContactsState();
       if (drawerCallContact) drawerCallContact.classList.add('active');
     });
   }
@@ -3205,7 +3232,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
       }
 
-      showToast(`✅ Selected: ${selectedName} (${cleanedPhone}). Review toggles and tap 'Save Emergency Contact'.`);
+      showToast(`✅ Selected: ${selectedName} (${cleanedPhone})`);
     } else {
       // If contact picker is unavailable or cancelled, open modal with manual input focus
       if (modalAddContact) modalAddContact.classList.add('active');
@@ -3474,14 +3501,25 @@ document.addEventListener('DOMContentLoaded', () => {
       drawerCallContactList.appendChild(whBtn);
     }
 
-    // 4. Update Emergency Details Drawer Chips (drawerEmergencyDetails)
+    // 4. Update Emergency Details Drawer Chips & Counters (drawerEmergencyDetails)
     const callChips = document.querySelector('#drawerEmergencyDetails .details-channel-group:nth-of-type(1) .details-contact-pill-list');
     const smsChips = document.querySelector('#drawerEmergencyDetails .details-channel-group:nth-of-type(2) .details-contact-pill-list');
     const appChips = document.querySelector('#drawerEmergencyDetails .details-channel-group:nth-of-type(3) .details-contact-pill-list');
 
+    const subCallsCount = document.getElementById('subCallsCount');
+    const subSmsCount = document.getElementById('subSmsCount');
+    const subAppCount = document.getElementById('subAppCount');
+
+    const enabledCalls = emergencyContactsList.filter(c => c.call);
+    const enabledSms = emergencyContactsList.filter(c => c.sms);
+    const enabledApp = emergencyContactsList.filter(c => c.app);
+
+    if (subCallsCount) subCallsCount.textContent = `${enabledCalls.length} contact${enabledCalls.length === 1 ? '' : 's'} selected`;
+    if (subSmsCount) subSmsCount.textContent = `${enabledSms.length} contact${enabledSms.length === 1 ? '' : 's'} selected`;
+    if (subAppCount) subAppCount.textContent = `${enabledApp.length} contact${enabledApp.length === 1 ? '' : 's'} selected`;
+
     if (callChips) {
       callChips.innerHTML = '';
-      const enabledCalls = emergencyContactsList.filter(c => c.call);
       if (enabledCalls.length === 0) {
         callChips.innerHTML = '<span style="font-size: 11.5px; color: #64748B; padding: 4px 8px;">No contacts set for call</span>';
       } else {
@@ -3496,7 +3534,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (smsChips) {
       smsChips.innerHTML = '';
-      const enabledSms = emergencyContactsList.filter(c => c.sms);
       if (enabledSms.length === 0) {
         smsChips.innerHTML = '<span style="font-size: 11.5px; color: #64748B; padding: 4px 8px;">No contacts set for SMS</span>';
       } else {
@@ -3511,7 +3548,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (appChips) {
       appChips.innerHTML = '';
-      const enabledApp = emergencyContactsList.filter(c => c.app);
       if (enabledApp.length === 0) {
         appChips.innerHTML = '<span style="font-size: 11.5px; color: #64748B; padding: 4px 8px;">No contacts set for App/WhatsApp</span>';
       } else {
@@ -3846,6 +3882,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function showAuthModal(isRegister = true) {
     if (!modalAuth) return;
+    modalAuth.style.display = 'flex';
     modalAuth.classList.add('active');
     clearAllAuthErrors();
     isCurrentAuthRegister = Boolean(isRegister);
@@ -3868,7 +3905,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function hideAuthModal() {
-    if (modalAuth) modalAuth.classList.remove('active');
+    if (modalAuth) {
+      modalAuth.classList.remove('active');
+      modalAuth.style.display = 'none';
+    }
     clearAllAuthErrors();
   }
 
@@ -4342,5 +4382,8 @@ document.addEventListener('DOMContentLoaded', () => {
   window.closeEmergencyContactsFlow = closeEmergencyContactsFlow;
   window.openEditContactScreen = openEditContactScreen;
   window.showAuthModal = showAuthModal;
+  window.getEmergencyContactsList = () => emergencyContactsList;
+  window.setEmergencyContactsList = (list) => { emergencyContactsList = list; syncAppContactsState(); };
+  window.syncAppContactsState = syncAppContactsState;
 });
 

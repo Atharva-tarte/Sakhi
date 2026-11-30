@@ -2144,21 +2144,24 @@ input:checked + .toggle-slider:before {
 }
 .chat-send-btn svg { width: 15px; height: 15px; }
 
-/* Toast */
+/* Toast Notification - Sleek Floating Pill, Safe Viewport Containment */
 .toast-notification {
-  position: absolute;
-  top: 56px;
+  position: fixed;
+  top: 18px;
   left: 50%;
   transform: translateX(-50%) translateY(-20px);
-  background: rgba(15, 23, 42, 0.95);
-  border: 1px solid rgba(45, 212, 191, 0.4);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
-  padding: 8px 16px;
-  border-radius: var(--radius-full);
-  z-index: 150;
+  background: rgba(15, 23, 42, 0.96);
+  border: 1px solid rgba(45, 212, 191, 0.5);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.65);
+  padding: 10px 18px;
+  border-radius: 12px;
+  max-width: min(92vw, 360px);
+  width: max-content;
+  z-index: 999999;
   pointer-events: none;
   opacity: 0;
-  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: opacity 0.25s cubic-bezier(0.16, 1, 0.3, 1), transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  box-sizing: border-box;
 }
 
 .toast-notification.show {
@@ -2167,9 +2170,12 @@ input:checked + .toggle-slider:before {
 }
 
 .toast-message {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 600;
   color: #F8FAFC;
+  line-height: 1.4;
+  text-align: center;
+  word-break: break-word;
 }
 
 /* ==========================================================================
@@ -2618,12 +2624,14 @@ input:checked + .toggle-slider:before {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px 16px;
+  padding: 10px 14px;
   border-radius: 14px;
   background: #131E2F;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   cursor: pointer;
   transition: transform 0.15s ease, background 0.15s ease;
+  min-height: 52px;
+  gap: 10px;
 }
 
 .sos-channel-card:hover {
@@ -2634,7 +2642,9 @@ input:checked + .toggle-slider:before {
 .channel-card-left {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .channel-icon-box {
@@ -2645,6 +2655,7 @@ input:checked + .toggle-slider:before {
   justify-content: center;
   align-items: center;
   border: 1px solid;
+  flex-shrink: 0;
 }
 
 .channel-icon-box svg {
@@ -2671,35 +2682,44 @@ input:checked + .toggle-slider:before {
 }
 
 .channel-title {
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 600;
   color: #F8FAFC;
+  white-space: nowrap;
 }
 
 .channel-card-right {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .channel-recipient-count {
-  font-size: 13.5px;
+  font-size: 12.5px;
   font-weight: 500;
   color: #94A3B8;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .channel-check-badge {
   min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
+  min-height: 24px;
+  height: auto;
+  padding: 3px 8px;
   border-radius: 6px;
-  display: flex;
+  display: inline-flex;
   justify-content: center;
   align-items: center;
   border: 1.2px solid;
   font-size: 11px;
   font-weight: 600;
   gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  box-sizing: border-box;
 }
 
 .channel-check-badge.teal {
@@ -2735,6 +2755,147 @@ input:checked + .toggle-slider:before {
 .channel-check-badge svg {
   width: 12px;
   height: 12px;
+  flex-shrink: 0;
+}
+
+/* Official Emergency Helplines Bar in Active SOS */
+.sos-helpline-options-bar {
+  margin: 4px 0 14px 0;
+  padding: 10px 12px;
+  background: rgba(17, 28, 46, 0.7);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  border-radius: 14px;
+  backdrop-filter: blur(8px);
+}
+
+.helpline-options-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  padding: 0 2px;
+}
+
+.helpline-header-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #F87171;
+}
+
+.helpline-header-sub {
+  font-size: 10px;
+  color: #94A3B8;
+  font-weight: 500;
+}
+
+.helpline-buttons-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.btn-helpline-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(15, 23, 42, 0.88);
+  cursor: pointer;
+  transition: all 0.18s ease;
+  min-height: 44px;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.btn-helpline-option:active {
+  transform: scale(0.97);
+}
+
+.btn-helpline-option.btn-police {
+  border-color: rgba(239, 68, 68, 0.35);
+}
+
+.btn-helpline-option.btn-police:hover {
+  background: rgba(239, 68, 68, 0.15);
+  border-color: #EF4444;
+}
+
+.btn-helpline-option.btn-women {
+  border-color: rgba(244, 63, 94, 0.35);
+}
+
+.btn-helpline-option.btn-women:hover {
+  background: rgba(244, 63, 94, 0.15);
+  border-color: #FB7185;
+}
+
+.helpline-btn-left {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  text-align: left;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.helpline-icon {
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.helpline-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.helpline-meta strong {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #F8FAFC;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.helpline-meta span {
+  font-size: 9px;
+  color: #94A3B8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.helpline-dial-pill {
+  padding: 3px 6px;
+  border-radius: 5px;
+  font-size: 9.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.btn-police .helpline-dial-pill {
+  background: rgba(239, 68, 68, 0.2);
+  color: #FCA5A5;
+  border: 1px solid rgba(239, 68, 68, 0.4);
+}
+
+.btn-women .helpline-dial-pill {
+  background: rgba(244, 63, 94, 0.2);
+  color: #FDA4AF;
+  border: 1px solid rgba(244, 63, 94, 0.4);
 }
 
 /* View Details Link */
@@ -7203,7 +7364,7 @@ input:checked + .toggle-slider:before {
   background: rgba(4, 7, 14, 0.88) !important;
   backdrop-filter: blur(10px) !important;
   -webkit-backdrop-filter: blur(10px) !important;
-  display: flex !important;
+  display: none !important;
   justify-content: center !important;
   align-items: center !important;
   padding: 16px !important;
@@ -7216,6 +7377,7 @@ input:checked + .toggle-slider:before {
 }
 
 #modalAuth.contacts-dialog-backdrop.active {
+  display: flex !important;
   opacity: 1 !important;
   pointer-events: auto !important;
 }
