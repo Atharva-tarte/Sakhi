@@ -425,16 +425,16 @@ public class NativeSafetyPlugin extends Plugin {
     }
 
     private SmsManager getDeviceSmsManager(Context context, Integer simNumber) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP_MR1) {
-            SubscriptionManager sm;
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                sm = context.getSystemService(SubscriptionManager.class);
-            } else {
-                sm = SubscriptionManager.from(context);
-            }
+        SubscriptionManager sm;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            sm = context.getSystemService(SubscriptionManager.class);
+        } else {
+            sm = SubscriptionManager.from(context);
+        }
 
-            if (sm != null) {
-                try {
+        if (sm != null) {
+            try {
+                if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
                     List<SubscriptionInfo> subs = sm.getActiveSubscriptionInfoList();
                     if (subs != null && !subs.isEmpty()) {
                         // 1. If explicit SIM slot requested
@@ -447,17 +447,24 @@ public class NativeSafetyPlugin extends Plugin {
                             }
                         }
 
-                        // 2. Default SMS subscription ID
-                        int subId = SubscriptionManager.getDefaultSmsSubscriptionId();
-                        if (subId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
-                            return getSmsManagerForSubId(context, subId);
+                        // 2. Default SMS subscription ID (API 24+)
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                            int subId = SubscriptionManager.getDefaultSmsSubscriptionId();
+                            if (subId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+                                return getSmsManagerForSubId(context, subId);
+                            }
                         }
 
                         // 3. Fallback: select the first active SIM subscription
                         return getSmsManagerForSubId(context, subs.get(0).getSubscriptionId());
                     }
-                } catch (Exception ignored) {}
-            }
+                } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+                    int subId = SubscriptionManager.getDefaultSmsSubscriptionId();
+                    if (subId != SubscriptionManager.INVALID_SUBSCRIPTION_ID) {
+                        return getSmsManagerForSubId(context, subId);
+                    }
+                }
+            } catch (Exception ignored) {}
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
