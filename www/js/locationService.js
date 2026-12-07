@@ -71,24 +71,48 @@
 
     /**
      * Native Background Geolocation Bridge Interface
-     * Supports Capacitor Background Geolocation or custom Android/iOS WebView bridge
+     * Supports Capacitor NativeSafety continuous multi-provider GPS + custom native bridges
      */
     _bindNativeBridge() {
-      if (window.NativeLocationBridge && typeof window.NativeLocationBridge.onLocationUpdate === 'function') {
-        window.NativeLocationBridge.onLocationUpdate((nativePos) => {
-          this._handlePositionSuccess({
-            coords: {
-              latitude: nativePos.latitude,
-              longitude: nativePos.longitude,
-              accuracy: nativePos.accuracy,
-              altitude: nativePos.altitude,
-              speed: nativePos.speed,
-              heading: nativePos.heading
-            },
-            timestamp: nativePos.timestamp || Date.now()
+      this._nativeListenerAttached = false;
+      const attachBridge = () => {
+        if (window.NativeLocationBridge && typeof window.NativeLocationBridge.onLocationUpdate === 'function') {
+          window.NativeLocationBridge.onLocationUpdate((nativePos) => {
+            this.ingestNativePosition(nativePos);
           });
-        });
+        }
+        if (!this._nativeListenerAttached && window.Capacitor?.Plugins?.NativeSafety?.addListener) {
+          try {
+            window.Capacitor.Plugins.NativeSafety.addListener('nativeLocationUpdate', (nativePos) => {
+              this.ingestNativePosition(nativePos);
+            });
+            this._nativeListenerAttached = true;
+          } catch (e) {
+            console.warn('[LocationService] Capacitor nativeLocationUpdate bind notice:', e);
+          }
+        }
+      };
+
+      attachBridge();
+      if (!this._nativeListenerAttached) {
+        window.addEventListener('DOMContentLoaded', attachBridge);
+        setTimeout(attachBridge, 800);
       }
+    }
+
+    ingestNativePosition(nativePos) {
+      if (!nativePos || nativePos.latitude == null || nativePos.longitude == null) return;
+      this._handlePositionSuccess({
+        coords: {
+          latitude: Number(nativePos.latitude),
+          longitude: Number(nativePos.longitude),
+          accuracy: nativePos.accuracy != null ? Number(nativePos.accuracy) : 25,
+          altitude: nativePos.altitude != null ? Number(nativePos.altitude) : null,
+          speed: nativePos.speed != null ? Number(nativePos.speed) : null,
+          heading: nativePos.heading != null ? Number(nativePos.heading) : null
+        },
+        timestamp: nativePos.timestamp || Date.now()
+      });
     }
 
     /**
@@ -109,6 +133,17 @@
       });
 
       console.log(`[LocationService] Subscribed: '${consumerId}' (Active consumers: ${this.consumers.size})`);
+
+      // Ensure native Android multi-provider location updates also start immediately
+      if (window.Capacitor?.Plugins?.NativeSafety?.startNativeLocationUpdates) {
+        window.Capacitor.Plugins.NativeSafety.startNativeLocationUpdates()
+          .then((res) => {
+            if (res && res.latitude != null && res.longitude != null) {
+              this.ingestNativePosition(res);
+            }
+          })
+          .catch(() => {});
+      }
 
       // Ensure hardware watcher is active
       if (this.watchId === null) {
@@ -192,6 +227,17 @@
         return false;
       }
 
+      // Also pull fast native LocationManager fix concurrently when in Android APK
+      if (window.Capacitor?.Plugins?.NativeSafety?.getBestLocation) {
+        window.Capacitor.Plugins.NativeSafety.getBestLocation()
+          .then((res) => {
+            if (res && res.success && res.latitude != null && res.longitude != null) {
+              this.ingestNativePosition(res);
+            }
+          })
+          .catch(() => {});
+      }
+
       this._resetStaleWatchdog();
       return true;
     }
@@ -212,9 +258,22 @@
     }
 
     /**
-     * Fetch a single immediate position fix
+     * Fetch a single immediate position fix (Native Android first, then WebView GPS/Network)
      */
     async getCurrentPosition() {
+      // 1. Try instant native LocationManager fix first on Android APK
+      if (window.Capacitor?.Plugins?.NativeSafety?.getBestLocation) {
+        try {
+          const nativeLoc = await window.Capacitor.Plugins.NativeSafety.getBestLocation();
+          if (nativeLoc && nativeLoc.success && nativeLoc.latitude != null && nativeLoc.longitude != null) {
+            this.ingestNativePosition(nativeLoc);
+            return this.lastPosition;
+          }
+        } catch (e) {
+          console.warn('[LocationService] Native getBestLocation fallback:', e);
+        }
+      }
+
       return new Promise((resolve, reject) => {
         if (!('geolocation' in navigator)) {
           reject(new Error('Geolocation is not supported'));
@@ -223,8 +282,8 @@
 
         const options = {
           enableHighAccuracy: true,
-          timeout: 10000,
-          maximumAge: 0
+          timeout: 5000,
+          maximumAge: 60000
         };
 
         navigator.geolocation.getCurrentPosition(
@@ -234,7 +293,19 @@
             this.lastTimestamp = Date.now();
             resolve(data);
           },
-          (err) => reject(err),
+          () => {
+            // Coarse network location fallback so indoor GPS never hangs
+            navigator.geolocation.getCurrentPosition(
+              (coarsePos) => {
+                const data = this._formatPosition(coarsePos);
+                this.lastPosition = data;
+                this.lastTimestamp = Date.now();
+                resolve(data);
+              },
+              (err2) => reject(err2),
+              { enableHighAccuracy: false, timeout: 6000, maximumAge: 300000 }
+            );
+          },
           options
         );
       });
@@ -279,11 +350,19 @@
           this.gpsState = 'unavailable';
           break;
         case error.POSITION_UNAVAILABLE:
-          this.gpsState = 'unavailable';
+          if (!this.lastPosition) this.gpsState = 'unavailable';
           break;
         case error.TIMEOUT:
           if (!this.lastPosition) {
             this.gpsState = 'unavailable';
+            // Fallback to native Android multi-provider fix or coarse WebView location
+            if (window.Capacitor?.Plugins?.NativeSafety?.getBestLocation) {
+              window.Capacitor.Plugins.NativeSafety.getBestLocation()
+                .then((res) => {
+                  if (res && res.success && res.latitude != null) this.ingestNativePosition(res);
+                })
+                .catch(() => {});
+            }
           }
           break;
         default:

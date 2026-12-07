@@ -23,11 +23,13 @@ import android.telephony.SubscriptionInfo;
 import android.telephony.SubscriptionManager;
 import android.telephony.TelephonyManager;
 import android.provider.ContactsContract;
+import android.provider.Settings;
 import android.database.Cursor;
 import android.text.TextUtils;
 
 import androidx.activity.result.ActivityResult;
 import androidx.core.content.ContextCompat;
+import androidx.core.location.LocationManagerCompat;
 
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
@@ -70,14 +72,23 @@ import java.util.concurrent.atomic.AtomicInteger;
                 Manifest.permission.CALL_PHONE,
                 Manifest.permission.ACCESS_FINE_LOCATION,
                 Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.READ_CONTACTS,
                 Manifest.permission.READ_PHONE_STATE
             }
+        ),
+        @Permission(
+            alias = "notifications",
+            strings = { Manifest.permission.POST_NOTIFICATIONS }
         )
     }
 )
 public class NativeSafetyPlugin extends Plugin {
 
     private static final AtomicInteger actionCounter = new AtomicInteger(1000);
+    private static volatile Location latestKnownNativeLocation = null;
+    private LocationListener continuousNetListener = null;
+    private LocationListener continuousGpsListener = null;
+    private LocationListener continuousFusedListener = null;
     private static final Set<String> INDIAN_EMERGENCY_NUMBERS = new HashSet<>(
         Arrays.asList("112", "100", "101", "102", "108", "1091", "181", "1098", "911")
     );
@@ -219,46 +230,244 @@ public class NativeSafetyPlugin extends Plugin {
         call.resolve(ret);
     }
 
+    private JSObject buildPermissionsStatusObject(Context context) {
+        boolean hasSms = ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
+        boolean hasCall = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
+        boolean hasFine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean hasCoarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean hasLoc = hasFine || hasCoarse;
+        boolean hasContacts = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED;
+        boolean hasPhoneState = ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED;
+        boolean hasNotifs = true;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            hasNotifs = ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;
+        }
+        boolean locationEnabled = true;
+        try {
+            LocationManager lm = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
+            if (lm != null) {
+                locationEnabled = LocationManagerCompat.isLocationEnabled(lm);
+            }
+        } catch (Exception ignored) {}
+
+        boolean coreGranted = hasSms && hasCall && hasLoc && hasContacts;
+        boolean allGranted = coreGranted && hasPhoneState && hasNotifs;
+
+        JSObject ret = new JSObject();
+        ret.put("granted", coreGranted);
+        ret.put("allGranted", allGranted);
+        ret.put("sms", hasSms);
+        ret.put("call", hasCall);
+        ret.put("location", hasLoc);
+        ret.put("fineLocation", hasFine);
+        ret.put("contacts", hasContacts);
+        ret.put("phoneState", hasPhoneState);
+        ret.put("notifications", hasNotifs);
+        ret.put("locationEnabled", locationEnabled);
+        ret.put("apiLevel", Build.VERSION.SDK_INT);
+        return ret;
+    }
+
+    @PluginMethod
+    public void getPermissionsStatus(PluginCall call) {
+        call.resolve(buildPermissionsStatusObject(getContext()));
+    }
+
     /**
-     * Proactively request core emergency permissions (SMS, Call, Location, Phone State).
+     * Proactively request ALL core emergency permissions (SMS, Call, Location, Contacts, Phone State, Notifications).
      */
     @PluginMethod
     public void requestEmergencyPermissions(PluginCall call) {
         Context context = getContext();
-        boolean hasSms = ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
-        boolean hasCall = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
-        boolean hasLoc = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-            || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
-        if (hasSms && hasCall && hasLoc) {
-            JSObject ret = new JSObject();
-            ret.put("granted", true);
-            ret.put("sms", true);
-            ret.put("call", true);
-            ret.put("location", true);
-            call.resolve(ret);
+        JSObject status = buildPermissionsStatusObject(context);
+        if (status.optBoolean("allGranted", false)) {
+            startContinuousListenersInternal(context);
+            status.put("alreadyGranted", true);
+            call.resolve(status);
             return;
         }
-        requestPermissionForAlias("emergency", call, "emergencyPermissionsCallback");
+
+        boolean coreMissing = !status.optBoolean("sms", false)
+            || !status.optBoolean("call", false)
+            || !status.optBoolean("location", false)
+            || !status.optBoolean("contacts", false)
+            || !status.optBoolean("phoneState", false);
+
+        if (coreMissing) {
+            requestPermissionForAlias("emergency", call, "emergencyPermissionsCallback");
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !status.optBoolean("notifications", true)) {
+            requestPermissionForAlias("notifications", call, "notificationsPermissionsCallback");
+        } else {
+            call.resolve(status);
+        }
     }
 
     @PermissionCallback
     private void emergencyPermissionsCallback(PluginCall call) {
         Context context = getContext();
-        boolean hasSms = ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
-        boolean hasCall = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
-        boolean hasLoc = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-            || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
-        JSObject ret = new JSObject();
-        ret.put("granted", hasSms && hasCall && hasLoc);
-        ret.put("sms", hasSms);
-        ret.put("call", hasCall);
-        ret.put("location", hasLoc);
-        call.resolve(ret);
+        JSObject status = buildPermissionsStatusObject(context);
+        if (status.optBoolean("location", false)) {
+            startContinuousListenersInternal(context);
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !status.optBoolean("notifications", true)) {
+            requestPermissionForAlias("notifications", call, "notificationsPermissionsCallback");
+            return;
+        }
+        call.resolve(status);
+    }
+
+    @PermissionCallback
+    private void notificationsPermissionsCallback(PluginCall call) {
+        Context context = getContext();
+        JSObject status = buildPermissionsStatusObject(context);
+        if (status.optBoolean("location", false)) {
+            startContinuousListenersInternal(context);
+        }
+        call.resolve(status);
     }
 
     /**
-     * Fast Native Location Acquisition (Fused/Network/GPS last-known + 2.5s active update fallback).
+     * Open Android App Info / Permissions screen directly in 1 tap.
      */
+    @PluginMethod
+    public void openAppSettings(PluginCall call) {
+        try {
+            Context context = getContext();
+            Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+            intent.setData(Uri.fromParts("package", context.getPackageName(), null));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            JSObject ret = new JSObject();
+            ret.put("opened", true);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Unable to open App Settings: " + e.getMessage(), "SETTINGS_ERROR", e);
+        }
+    }
+
+    /**
+     * Open Android Device Location / GPS toggle settings directly in 1 tap.
+     */
+    @PluginMethod
+    public void openLocationSettings(PluginCall call) {
+        try {
+            Context context = getContext();
+            Intent intent = new Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(intent);
+            JSObject ret = new JSObject();
+            ret.put("opened", true);
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("Unable to open Location Settings: " + e.getMessage(), "SETTINGS_ERROR", e);
+        }
+    }
+
+    /**
+     * Fast Native Multi-Provider Location Acquisition + Continuous Pre-Warming.
+     * Listens concurrently to NETWORK_PROVIDER (instant indoor Wi-Fi/Cell fix),
+     * GPS_PROVIDER (high accuracy), and FUSED_PROVIDER (API 31+), pushing live
+     * coordinates straight into WebView LocationService via nativeLocationUpdate events.
+     */
+    @PluginMethod
+    public void startNativeLocationUpdates(PluginCall call) {
+        Context context = getContext();
+        boolean hasFine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean hasCoarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        if (!hasFine && !hasCoarse) {
+            JSObject ret = new JSObject();
+            ret.put("started", false);
+            ret.put("reason", "PERMISSION_DENIED");
+            call.resolve(ret);
+            return;
+        }
+        startContinuousListenersInternal(context);
+        JSObject ret = new JSObject();
+        ret.put("started", true);
+        if (latestKnownNativeLocation != null) {
+            ret.put("latitude", latestKnownNativeLocation.getLatitude());
+            ret.put("longitude", latestKnownNativeLocation.getLongitude());
+            ret.put("accuracy", latestKnownNativeLocation.getAccuracy());
+        }
+        call.resolve(ret);
+    }
+
+    private void emitNativeLocationToJs(Location loc) {
+        if (loc == null) return;
+        if (latestKnownNativeLocation == null || loc.getTime() >= latestKnownNativeLocation.getTime()
+            || loc.getAccuracy() < latestKnownNativeLocation.getAccuracy()) {
+            latestKnownNativeLocation = loc;
+        }
+        JSObject event = new JSObject();
+        event.put("latitude", loc.getLatitude());
+        event.put("longitude", loc.getLongitude());
+        event.put("accuracy", loc.getAccuracy());
+        event.put("altitude", loc.hasAltitude() ? loc.getAltitude() : null);
+        event.put("speed", loc.hasSpeed() ? loc.getSpeed() : null);
+        event.put("heading", loc.hasBearing() ? loc.getBearing() : null);
+        event.put("provider", loc.getProvider() != null ? loc.getProvider() : "native");
+        event.put("timestamp", loc.getTime() > 0 ? loc.getTime() : System.currentTimeMillis());
+        notifyListeners("nativeLocationUpdate", event);
+    }
+
+    private void startContinuousListenersInternal(Context context) {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
+            && ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            return;
+        }
+        LocationManager lm = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
+        if (lm == null) return;
+
+        // Seed cache immediately with freshest last-known location
+        Location cached = pickBestLastKnownLocation(context, lm);
+        if (cached != null) {
+            emitNativeLocationToJs(cached);
+        }
+
+        Handler mainHandler = new Handler(Looper.getMainLooper());
+        mainHandler.post(() -> {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
+                && ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                return;
+            }
+            try {
+                if (continuousNetListener == null && lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+                    continuousNetListener = new LocationListener() {
+                        @Override public void onLocationChanged(Location loc) { emitNativeLocationToJs(loc); }
+                        @Override public void onStatusChanged(String p, int s, Bundle e) {}
+                        @Override public void onProviderEnabled(String p) {}
+                        @Override public void onProviderDisabled(String p) {}
+                    };
+                    lm.requestLocationUpdates(LocationManager.NETWORK_PROVIDER, 4000L, 5f, continuousNetListener, Looper.getMainLooper());
+                }
+            } catch (Exception ignored) {}
+
+            try {
+                if (continuousGpsListener == null && lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                    continuousGpsListener = new LocationListener() {
+                        @Override public void onLocationChanged(Location loc) { emitNativeLocationToJs(loc); }
+                        @Override public void onStatusChanged(String p, int s, Bundle e) {}
+                        @Override public void onProviderEnabled(String p) {}
+                        @Override public void onProviderDisabled(String p) {}
+                    };
+                    lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 3000L, 3f, continuousGpsListener, Looper.getMainLooper());
+                }
+            } catch (Exception ignored) {}
+
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && continuousFusedListener == null && lm.isProviderEnabled(LocationManager.FUSED_PROVIDER)) {
+                    continuousFusedListener = new LocationListener() {
+                        @Override public void onLocationChanged(Location loc) { emitNativeLocationToJs(loc); }
+                        @Override public void onStatusChanged(String p, int s, Bundle e) {}
+                        @Override public void onProviderEnabled(String p) {}
+                        @Override public void onProviderDisabled(String p) {}
+                    };
+                    lm.requestLocationUpdates(LocationManager.FUSED_PROVIDER, 3500L, 5f, continuousFusedListener, Looper.getMainLooper());
+                }
+            } catch (Exception ignored) {}
+        });
+    }
+
     @PluginMethod
     public void getBestLocation(PluginCall call) {
         Context context = getContext();
@@ -306,45 +515,56 @@ public class NativeSafetyPlugin extends Plugin {
             return;
         }
 
+        // Start continuous listeners immediately so WebView map stays alive even after call resolves
+        startContinuousListenersInternal(context);
+
         Location bestLast = pickBestLastKnownLocation(context, lm);
+        if (latestKnownNativeLocation != null && (bestLast == null || latestKnownNativeLocation.getTime() > bestLast.getTime())) {
+            bestLast = latestKnownNativeLocation;
+        }
+
         long now = System.currentTimeMillis();
-        // If we already have a location younger than 2 minutes, return it immediately!
-        if (bestLast != null && (now - bestLast.getTime()) < 120000L) {
+        // If we already have a location younger than 5 minutes, return it immediately!
+        if (bestLast != null && (now - bestLast.getTime()) < 300000L) {
             resolveLocationSuccess(call, bestLast);
             return;
         }
 
-        // Otherwise try a quick 2.5s active location fix using FUSED / NETWORK / GPS
-        final boolean[] completed = {false};
-        final Handler mainHandler = new Handler(Looper.getMainLooper());
-        final CancellationSignal cancelSignal = new CancellationSignal();
-
-        String activeProvider = null;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && lm.isProviderEnabled(LocationManager.FUSED_PROVIDER)) {
-            activeProvider = LocationManager.FUSED_PROVIDER;
-        } else if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
-            activeProvider = LocationManager.NETWORK_PROVIDER;
-        } else if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
-            activeProvider = LocationManager.GPS_PROVIDER;
-        }
-
-        if (activeProvider == null) {
+        if (!LocationManagerCompat.isLocationEnabled(lm)) {
             if (bestLast != null) {
                 resolveLocationSuccess(call, bestLast);
             } else {
                 JSObject ret = new JSObject();
                 ret.put("success", false);
-                ret.put("reason", "LOCATION_PROVIDERS_DISABLED");
+                ret.put("reason", "LOCATION_DISABLED_ON_DEVICE");
                 call.resolve(ret);
             }
             return;
         }
 
+        // Race NETWORK_PROVIDER, GPS_PROVIDER, and FUSED_PROVIDER concurrently for up to 4.5s
+        final boolean[] completed = {false};
+        final Handler mainHandler = new Handler(Looper.getMainLooper());
+        final CancellationSignal cancelSignal = new CancellationSignal();
+        final List<LocationListener> tempListeners = new ArrayList<>();
+
+        final Runnable cleanupTemp = () -> {
+            for (LocationListener l : tempListeners) {
+                try { lm.removeUpdates(l); } catch (Exception ignored) {}
+            }
+            tempListeners.clear();
+            try { cancelSignal.cancel(); } catch (Exception ignored) {}
+        };
+
+        final Location cachedFallback = bestLast;
+
         mainHandler.postDelayed(() -> {
             if (!completed[0]) {
                 completed[0] = true;
-                try { cancelSignal.cancel(); } catch (Exception ignored) {}
+                cleanupTemp.run();
                 Location fallbackLoc = pickBestLastKnownLocation(context, lm);
+                if (fallbackLoc == null) fallbackLoc = cachedFallback;
+                if (fallbackLoc == null) fallbackLoc = latestKnownNativeLocation;
                 if (fallbackLoc != null) {
                     resolveLocationSuccess(call, fallbackLoc);
                 } else {
@@ -354,51 +574,72 @@ public class NativeSafetyPlugin extends Plugin {
                     call.resolve(ret);
                 }
             }
-        }, 2500);
+        }, 4500);
 
-        try {
-            if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
-                || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                    lm.getCurrentLocation(activeProvider, cancelSignal, ContextCompat.getMainExecutor(context), loc -> {
-                        if (!completed[0]) {
+        mainHandler.post(() -> {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
+                && ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+                return;
+            }
+            List<String> raceProviders = new ArrayList<>();
+            if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) raceProviders.add(LocationManager.NETWORK_PROVIDER);
+            if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) raceProviders.add(LocationManager.GPS_PROVIDER);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && lm.isProviderEnabled(LocationManager.FUSED_PROVIDER)) {
+                raceProviders.add(LocationManager.FUSED_PROVIDER);
+            }
+
+            if (raceProviders.isEmpty()) {
+                if (!completed[0]) {
+                    completed[0] = true;
+                    cleanupTemp.run();
+                    if (cachedFallback != null) {
+                        resolveLocationSuccess(call, cachedFallback);
+                    } else {
+                        JSObject ret = new JSObject();
+                        ret.put("success", false);
+                        ret.put("reason", "LOCATION_PROVIDERS_DISABLED");
+                        call.resolve(ret);
+                    }
+                }
+                return;
+            }
+
+            for (String provider : raceProviders) {
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                        lm.getCurrentLocation(provider, cancelSignal, ContextCompat.getMainExecutor(context), loc -> {
                             if (loc != null) {
-                                completed[0] = true;
-                                resolveLocationSuccess(call, loc);
-                            } else if (bestLast != null) {
-                                completed[0] = true;
-                                resolveLocationSuccess(call, bestLast);
+                                emitNativeLocationToJs(loc);
+                                if (!completed[0]) {
+                                    completed[0] = true;
+                                    cleanupTemp.run();
+                                    resolveLocationSuccess(call, loc);
+                                }
                             }
-                        }
-                    });
-                } else {
-                    lm.requestSingleUpdate(activeProvider, new LocationListener() {
-                        @Override
-                        public void onLocationChanged(Location loc) {
-                            if (!completed[0] && loc != null) {
-                                completed[0] = true;
-                                resolveLocationSuccess(call, loc);
+                        });
+                    } else {
+                        LocationListener listener = new LocationListener() {
+                            @Override
+                            public void onLocationChanged(Location loc) {
+                                if (loc != null) {
+                                    emitNativeLocationToJs(loc);
+                                    if (!completed[0]) {
+                                        completed[0] = true;
+                                        cleanupTemp.run();
+                                        resolveLocationSuccess(call, loc);
+                                    }
+                                }
                             }
-                        }
-                        @Override public void onStatusChanged(String p, int s, Bundle e) {}
-                        @Override public void onProviderEnabled(String p) {}
-                        @Override public void onProviderDisabled(String p) {}
-                    }, Looper.getMainLooper());
-                }
+                            @Override public void onStatusChanged(String p, int s, Bundle e) {}
+                            @Override public void onProviderEnabled(String p) {}
+                            @Override public void onProviderDisabled(String p) {}
+                        };
+                        tempListeners.add(listener);
+                        lm.requestSingleUpdate(provider, listener, Looper.getMainLooper());
+                    }
+                } catch (Exception ignored) {}
             }
-        } catch (Exception ex) {
-            if (!completed[0]) {
-                completed[0] = true;
-                if (bestLast != null) {
-                    resolveLocationSuccess(call, bestLast);
-                } else {
-                    JSObject ret = new JSObject();
-                    ret.put("success", false);
-                    ret.put("reason", ex.getMessage());
-                    call.resolve(ret);
-                }
-            }
-        }
+        });
     }
 
     private Location pickBestLastKnownLocation(Context context, LocationManager lm) {
@@ -407,11 +648,11 @@ public class NativeSafetyPlugin extends Plugin {
             return null;
         }
         List<String> providers = new ArrayList<>();
+        providers.add(LocationManager.NETWORK_PROVIDER);
+        providers.add(LocationManager.GPS_PROVIDER);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             providers.add(LocationManager.FUSED_PROVIDER);
         }
-        providers.add(LocationManager.GPS_PROVIDER);
-        providers.add(LocationManager.NETWORK_PROVIDER);
         providers.add(LocationManager.PASSIVE_PROVIDER);
 
         Location best = null;
@@ -428,6 +669,7 @@ public class NativeSafetyPlugin extends Plugin {
     }
 
     private void resolveLocationSuccess(PluginCall call, Location loc) {
+        emitNativeLocationToJs(loc);
         JSObject ret = new JSObject();
         ret.put("success", true);
         ret.put("latitude", loc.getLatitude());
@@ -436,6 +678,63 @@ public class NativeSafetyPlugin extends Plugin {
         ret.put("provider", loc.getProvider() != null ? loc.getProvider() : "native");
         ret.put("timestamp", loc.getTime());
         call.resolve(ret);
+    }
+
+    /**
+     * Open WhatsApp directly to a chosen emergency contact's chat pre-filled with the live location alert.
+     */
+    @PluginMethod
+    public void shareOnWhatsApp(PluginCall call) {
+        Context context = getContext();
+        String phone = call.getString("phoneNumber", "");
+        String message = call.getString("message", "");
+        String cleanDigits = phone.replaceAll("[^0-9]", "");
+        // Auto-prepend India country code 91 for standard 10-digit numbers
+        if (cleanDigits.length() == 10) {
+            cleanDigits = "91" + cleanDigits;
+        }
+
+        if (cleanDigits.isEmpty()) {
+            call.reject("Invalid contact phone number for WhatsApp.", "INVALID_PHONE");
+            return;
+        }
+
+        String waUrl = "https://api.whatsapp.com/send?phone=" + cleanDigits + "&text=" + Uri.encode(message);
+        try {
+            PackageManager pm = context.getPackageManager();
+            Intent waIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(waUrl));
+            waIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+
+            // Prefer official WhatsApp, then WhatsApp Business, otherwise system handler
+            boolean targeted = false;
+            for (String pkg : new String[]{"com.whatsapp", "com.whatsapp.w4b"}) {
+                try {
+                    pm.getPackageInfo(pkg, 0);
+                    waIntent.setPackage(pkg);
+                    targeted = true;
+                    break;
+                } catch (PackageManager.NameNotFoundException ignored) {}
+            }
+
+            context.startActivity(waIntent);
+            JSObject ret = new JSObject();
+            ret.put("success", true);
+            ret.put("targetedWhatsApp", targeted);
+            ret.put("phone", cleanDigits);
+            call.resolve(ret);
+        } catch (Exception e) {
+            try {
+                Intent fallback = new Intent(Intent.ACTION_VIEW, Uri.parse(waUrl));
+                fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.startActivity(fallback);
+                JSObject ret = new JSObject();
+                ret.put("success", true);
+                ret.put("fallbackBrowser", true);
+                call.resolve(ret);
+            } catch (Exception e2) {
+                call.reject("Could not open WhatsApp: " + e2.getMessage(), "WHATSAPP_ERROR", e2);
+            }
+        }
     }
 
     /**

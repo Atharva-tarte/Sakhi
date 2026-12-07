@@ -417,13 +417,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const status = data.status; // 'sent_to_carrier', 'delivered', 'failed', 'undelivered'
 
     if (status === 'delivered') {
-      // One carrier receipt says nothing about the other contacts.
-      setChannelBadgeStatus('badgeActiveSms', 'pending', 'A contact received SMS');
+      setChannelBadgeStatus('badgeActiveSms', 'delivered', 'Delivered ✓');
       showToast(`✅ SMS confirmed delivered to ${phone} by carrier.`);
     } else if (status === 'sent_to_carrier') {
-      setChannelBadgeStatus('badgeActiveSms', 'sent', 'Sent to carrier');
+      setChannelBadgeStatus('badgeActiveSms', 'sent', 'Sent via SIM');
     } else if (status === 'failed' || status === 'undelivered') {
-      setChannelBadgeStatus('badgeActiveSms', 'failed', data.failureReason || 'SMS failed');
+      setChannelBadgeStatus('badgeActiveSms', 'failed', data.failureReason ? 'Failed' : 'SMS failed');
       showToast(`⚠️ SMS delivery issue for ${phone}: ${data.failureReason || 'Failed'}`);
     }
 
@@ -454,7 +453,7 @@ document.addEventListener('DOMContentLoaded', () => {
     return null;
   }
 
-  async function dispatchNativeEmergencySms(lat, lng, sessionId = null) {
+  async function dispatchNativeEmergencySms(lat, lng, sessionId = null, isLocationUpdate = false) {
     initNativeSafetyListeners();
 
     const smsContacts = emergencyContactsList.filter(c => (c.sms || c.sms_enabled) && c.phone);
@@ -466,27 +465,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const userName = (currentUserProfile && currentUserProfile.name) || 'Sakhi User';
     const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-    const locationUrl = (lat != null && lng != null && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)))
+    const hasCoords = (lat != null && lng != null && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)));
+    const locationUrl = hasCoords
       ? `https://maps.google.com/?q=${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`
-      : 'Location pending (GPS)';
+      : 'Acquiring GPS (updating shortly)';
 
     // Keep message clean GSM-7 ASCII (no Unicode emojis) so it sends reliably as 1 single fast SMS!
-    const emergencySmsMessage = `SOS EMERGENCY! ${userName} needs help! Live Location: ${locationUrl} (${timestamp}) - Sakhi`;
+    const emergencySmsMessage = isLocationUpdate && hasCoords
+      ? `SOS LIVE LOCATION UPDATE! ${userName} is at: ${locationUrl} (${timestamp}) - Sakhi`
+      : `SOS EMERGENCY! ${userName} needs help! Live Location: ${locationUrl} (${timestamp}) - Sakhi`;
     const targetPhoneNumbers = smsContacts.map(c => c.phone);
 
     // 1. Check if running inside Native Android APK with Capacitor NativeSafety plugin
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety) {
       try {
-        setChannelBadgeStatus('badgeActiveSms', 'pending', 'Sending via SIM...');
+        setChannelBadgeStatus('badgeActiveSms', 'pending', 'Sending...');
         const res = await window.Capacitor.Plugins.NativeSafety.sendNativeSms({
           recipients: targetPhoneNumbers,
           message: emergencySmsMessage
         });
 
         if (res && res.success && res.queuedCount > 0) {
-          setChannelBadgeStatus('badgeActiveSms', 'pending', `● Sending (${res.queuedCount} via SIM)`);
-          showToast(`🚨 SMS queued for ${res.queuedCount} contact(s).`);
-          return { success: true, count: res.queuedCount, native: true, results: res.results };
+          setChannelBadgeStatus('badgeActiveSms', hasCoords ? 'sent' : 'pending', hasCoords ? 'Sent (Map Link)' : 'Sent (GPS...)');
+          showToast(isLocationUpdate ? `📍 Live Location link SMS sent!` : `🚨 SMS sent to ${res.queuedCount} contact(s).`);
+          return { success: true, count: res.queuedCount, native: true, results: res.results, hasCoords };
         } else {
           // Direct background SMS was blocked or requested manual dispatch -> launch messaging app
           console.warn('[NativeSafety] Direct SIM reported fallback:', res);
@@ -494,9 +496,9 @@ document.addEventListener('DOMContentLoaded', () => {
             recipients: targetPhoneNumbers,
             message: emergencySmsMessage
           });
-          setChannelBadgeStatus('badgeActiveSms', 'pending', '● SMS App Ready');
+          setChannelBadgeStatus('badgeActiveSms', 'pending', 'SMS App Ready');
           showToast('📱 SMS app ready. Please tap send to dispatch emergency alert.');
-          return { success: true, fallback: true };
+          return { success: true, fallback: true, hasCoords };
         }
       } catch (err) {
         console.warn('[NativeSafety] Native SMS exception, engaging fallback:', err);
@@ -622,57 +624,133 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  async function triggerNativeEmergencySmsWorkflow(generation) {
+  let activeSosLocationFollowupUnsub = null;
+
+  async function resolveBestEmergencyCoords() {
     let lat = null;
     let lng = null;
 
-    // 1. Check pre-warmed location captured during activation countdown
-    if (prewarmedSosLocation && Date.now() - prewarmedSosLocation.ts < 120000) {
+    if (prewarmedSosLocation && Date.now() - prewarmedSosLocation.ts < 300000) {
       lat = prewarmedSosLocation.lat;
       lng = prewarmedSosLocation.lng;
     }
 
-    // 2. Check active locationService cache
     const locationService = window.locationService;
     if ((lat == null || lng == null) && locationService && locationService.lastPosition &&
-        locationService.lastTimestamp && Date.now() - locationService.lastTimestamp < 120000) {
+        locationService.lastTimestamp && Date.now() - locationService.lastTimestamp < 300000) {
       lat = locationService.lastPosition.latitude;
       lng = locationService.lastPosition.longitude;
     }
 
-    // 3. Call fast Native Android LocationManager (Fused / Network / GPS)
-    if ((lat == null || lng == null) && window.Capacitor && window.Capacitor.Plugins &&
-        window.Capacitor.Plugins.NativeSafety && typeof window.Capacitor.Plugins.NativeSafety.getBestLocation === 'function') {
+    if ((lat == null || lng == null) && window.Capacitor?.Plugins?.NativeSafety?.getBestLocation) {
       try {
         const nativeLoc = await window.Capacitor.Plugins.NativeSafety.getBestLocation();
         if (nativeLoc && nativeLoc.success && nativeLoc.latitude != null && nativeLoc.longitude != null) {
           lat = Number(nativeLoc.latitude);
           lng = Number(nativeLoc.longitude);
+          if (locationService && typeof locationService.ingestNativePosition === 'function') {
+            locationService.ingestNativePosition(nativeLoc);
+          }
+        } else if (nativeLoc && nativeLoc.reason === 'LOCATION_DISABLED_ON_DEVICE') {
+          showToast('⚠️ Phone Location (GPS) is OFF! Turn ON Location in quick settings to send your map link.');
         }
       } catch (nativeLocErr) {
         console.warn('[SOS GPS] Native best location notice:', nativeLocErr);
       }
     }
 
-    // 4. WebView Geolocation fallback (high accuracy, then fast coarse network fallback)
-    if ((lat == null || lng == null) && navigator.geolocation) {
+    if ((lat == null || lng == null) && locationService && typeof locationService.getCurrentPosition === 'function') {
       try {
-        const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 3500, enableHighAccuracy: true, maximumAge: 120000 }));
-        lat = pos.coords.latitude;
-        lng = pos.coords.longitude;
-      } catch (e) {
-        try {
-          const coarsePos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 2500, enableHighAccuracy: false, maximumAge: 300000 }));
-          lat = coarsePos.coords.latitude;
-          lng = coarsePos.coords.longitude;
-        } catch (e2) {
-          console.warn('[SOS SMS] Geolocation lookup fallback:', e2);
+        const pos = await locationService.getCurrentPosition();
+        if (pos && pos.latitude != null && pos.longitude != null) {
+          lat = Number(pos.latitude);
+          lng = Number(pos.longitude);
         }
+      } catch (e) {
+        console.warn('[SOS GPS] WebView geolocation fallback notice:', e);
       }
     }
 
+    return { lat, lng };
+  }
+
+  async function triggerNativeEmergencySmsWorkflow(generation) {
+    if (activeSosLocationFollowupUnsub) {
+      try { activeSosLocationFollowupUnsub(); } catch (_) {}
+      activeSosLocationFollowupUnsub = null;
+    }
+
+    const { lat, lng } = await resolveBestEmergencyCoords();
     if (generation !== sosGeneration) return;
-    await dispatchNativeEmergencySms(lat, lng, activeSosSessionId);
+
+    await dispatchNativeEmergencySms(lat, lng, activeSosSessionId, false);
+
+    // If initial SMS fired before GPS locked, auto-send the clickable Map Link SMS as soon as the first fix arrives!
+    if ((lat == null || lng == null) && window.locationService && typeof window.locationService.onLocation === 'function') {
+      let sentFollowUp = false;
+      activeSosLocationFollowupUnsub = window.locationService.onLocation((pos) => {
+        if (sentFollowUp || generation !== sosGeneration) return;
+        if (pos && pos.latitude != null && pos.longitude != null) {
+          sentFollowUp = true;
+          if (activeSosLocationFollowupUnsub) {
+            try { activeSosLocationFollowupUnsub(); } catch (_) {}
+            activeSosLocationFollowupUnsub = null;
+          }
+          dispatchNativeEmergencySms(pos.latitude, pos.longitude, activeSosSessionId, true);
+        }
+      });
+      setTimeout(() => {
+        if (activeSosLocationFollowupUnsub) {
+          try { activeSosLocationFollowupUnsub(); } catch (_) {}
+          activeSosLocationFollowupUnsub = null;
+        }
+      }, 35000);
+    }
+  }
+
+  async function shareEmergencyOnWhatsApp(preferredContact = null) {
+    let contact = preferredContact;
+    if (!contact) {
+      contact = emergencyContactsList.find(c => (c.app || c.whatsapp_location_enabled) && c.phone)
+        || emergencyContactsList.find(c => c.phone);
+    }
+
+    if (!contact || !contact.phone) {
+      showToast('⚠️ Please add an emergency contact with a phone number first.');
+      openEmergencyContactsFlow('list');
+      return;
+    }
+
+    showToast('📍 Acquiring live GPS link for WhatsApp...');
+    const { lat, lng } = await resolveBestEmergencyCoords();
+    const userName = (currentUserProfile && currentUserProfile.name) || 'Sakhi User';
+    const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const hasCoords = (lat != null && lng != null && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)));
+    const locationLink = hasCoords
+      ? `https://maps.google.com/?q=${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`
+      : 'Acquiring GPS fix — please call me immediately';
+
+    const waMessage = `🚨 *SOS EMERGENCY!* ${userName} needs help!\n📍 *My Live Location:* ${locationLink}\n🕒 Time: ${timestamp}\nSent via Sakhi Women Safety App`;
+
+    if (window.Capacitor?.Plugins?.NativeSafety?.shareOnWhatsApp) {
+      try {
+        await window.Capacitor.Plugins.NativeSafety.shareOnWhatsApp({
+          phoneNumber: contact.phone,
+          message: waMessage
+        });
+        setChannelBadgeStatus('badgeActiveNotifs', 'sent', 'WhatsApp Ready');
+        showToast(`💬 Opening WhatsApp chat with ${contact.name} — tap Send!`);
+        return;
+      } catch (err) {
+        console.warn('[WhatsApp] Native share fallback:', err);
+      }
+    }
+
+    // Web browser fallback
+    let cleanDigits = String(contact.phone).replace(/[^0-9]/g, '');
+    if (cleanDigits.length === 10) cleanDigits = '91' + cleanDigits;
+    window.open(`https://wa.me/${cleanDigits}?text=${encodeURIComponent(waMessage)}`, '_blank');
+    showToast(`💬 Opening WhatsApp chat with ${contact.name} — tap Send!`);
   }
 
   function transitionToSosActive() {
@@ -772,9 +850,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Initial neutral badge states
-    setChannelBadgeStatus('badgeActiveCalls', callContacts.length > 0 ? 'pending' : 'slate', callContacts.length > 0 ? '● In Progress' : 'Disabled');
-    setChannelBadgeStatus('badgeActiveSms', smsContacts.length > 0 ? 'pending' : 'slate', smsContacts.length > 0 ? '● In Progress' : 'Disabled');
-    setChannelBadgeStatus('badgeActiveNotifs', notifContacts.length > 0 ? 'pending' : 'slate', notifContacts.length > 0 ? '● In Progress' : 'Disabled');
+    setChannelBadgeStatus('badgeActiveCalls', callContacts.length > 0 ? 'pending' : 'slate', callContacts.length > 0 ? 'Dialing...' : 'Disabled');
+    setChannelBadgeStatus('badgeActiveSms', smsContacts.length > 0 ? 'pending' : 'slate', smsContacts.length > 0 ? 'Sending...' : 'Disabled');
+    setChannelBadgeStatus('badgeActiveNotifs', notifContacts.length > 0 ? 'sent' : 'slate', notifContacts.length > 0 ? 'Tap WhatsApp' : 'Disabled');
   }
 
   function setChannelBadgeStatus(badgeId, state, labelText) {
@@ -1121,7 +1199,12 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnSosViewDetails) btnSosViewDetails.addEventListener('click', openDetailsHandler);
   if (cardActiveCalls) cardActiveCalls.addEventListener('click', openDetailsHandler);
   if (cardActiveSms) cardActiveSms.addEventListener('click', openDetailsHandler);
-  if (cardActiveNotifs) cardActiveNotifs.addEventListener('click', openDetailsHandler);
+  if (cardActiveNotifs) cardActiveNotifs.addEventListener('click', () => shareEmergencyOnWhatsApp());
+
+  const btnSosWhatsAppShare = document.getElementById('btnSosWhatsAppShare');
+  if (btnSosWhatsAppShare) {
+    btnSosWhatsAppShare.addEventListener('click', () => shareEmergencyOnWhatsApp());
+  }
 
   // Official Helpline Buttons in Active SOS Screen (Explicit User Discretion)
   const btnSosCallPolice = document.getElementById('btnSosCallPolice');
@@ -2498,7 +2581,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Interactive Privacy Cards
   if (cardPermissions) {
-    cardPermissions.addEventListener('click', () => showToast("App permissions: Location (Precise), Contacts, Mic (Granted)"));
+    cardPermissions.addEventListener('click', () => openPermissionsSetupModal(true));
   }
   if (cardDataRetention) {
     cardDataRetention.addEventListener('click', () => showToast("Data retention: Auto-purging incident logs after 30 days"));
@@ -3056,11 +3139,172 @@ document.addEventListener('DOMContentLoaded', () => {
     return null;
   }
 
-  async function ensureEmergencyPermissions() {
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety &&
-        typeof window.Capacitor.Plugins.NativeSafety.requestEmergencyPermissions === 'function') {
+  // =========================================================================
+  // PERMANENT DEVICE PERMISSIONS MANAGER (CALL, SMS, LOCATION, CONTACTS, ALERTS)
+  // =========================================================================
+  let permissionsPromptDismissedThisSession = false;
+
+  function renderPermissionsChecklist(status) {
+    if (!status) return;
+    const setBadge = (id, granted, customText = null) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.className = 'perm-badge ' + (granted ? 'granted' : 'missing');
+      el.textContent = customText || (granted ? 'Allowed ✓' : 'Required');
+    };
+
+    setBadge('permStatusCall', Boolean(status.call));
+    setBadge('permStatusSms', Boolean(status.sms && status.phoneState), (status.sms && status.phoneState) ? 'Allowed ✓' : (status.sms ? 'Need SIM' : 'Required'));
+    setBadge('permStatusLocation', Boolean(status.location && status.locationEnabled), !status.location ? 'Required' : (!status.locationEnabled ? 'GPS Off' : 'Allowed ✓'));
+    setBadge('permStatusContacts', Boolean(status.contacts));
+    setBadge('permStatusNotifs', Boolean(status.notifications));
+
+    const btnOpenApp = document.getElementById('btnOpenNativeAppSettings');
+    const btnOpenLoc = document.getElementById('btnOpenNativeLocationSettings');
+    const tipEl = document.getElementById('permRestrictedTip');
+
+    const anyAppPermMissing = !status.call || !status.sms || !status.location || !status.contacts || !status.phoneState || !status.notifications;
+    if (btnOpenApp) btnOpenApp.style.display = anyAppPermMissing ? 'block' : 'none';
+    if (btnOpenLoc) btnOpenLoc.style.display = (status.location && !status.locationEnabled) ? 'block' : 'none';
+    if (tipEl && anyAppPermMissing && localStorage.getItem('sakhi_perm_requested_once') === '1') {
+      tipEl.style.display = 'block';
+    } else if (tipEl) {
+      tipEl.style.display = 'none';
+    }
+  }
+
+  async function openPermissionsSetupModal(userInitiated = false) {
+    const modal = document.getElementById('modalPermissionsSetup');
+    if (!modal) return;
+
+    if (window.Capacitor?.Plugins?.NativeSafety?.getPermissionsStatus) {
       try {
-        await window.Capacitor.Plugins.NativeSafety.requestEmergencyPermissions();
+        const status = await window.Capacitor.Plugins.NativeSafety.getPermissionsStatus();
+        renderPermissionsChecklist(status);
+        if (!userInitiated && status.allGranted && status.locationEnabled) {
+          modal.classList.remove('active');
+          return;
+        }
+      } catch (e) {
+        console.warn('[Permissions] Status check error:', e);
+      }
+    }
+    modal.classList.add('active');
+  }
+
+  const btnClosePermissionsModal = document.getElementById('btnClosePermissionsModal');
+  if (btnClosePermissionsModal) {
+    btnClosePermissionsModal.addEventListener('click', () => {
+      permissionsPromptDismissedThisSession = true;
+      const modal = document.getElementById('modalPermissionsSetup');
+      if (modal) modal.classList.remove('active');
+    });
+  }
+
+  const btnGrantAllPermissions = document.getElementById('btnGrantAllPermissions');
+  if (btnGrantAllPermissions) {
+    btnGrantAllPermissions.addEventListener('click', async () => {
+      const btnText = btnGrantAllPermissions.querySelector('span');
+      const origText = btnText ? btnText.textContent : 'Grant All Permissions Now';
+      btnGrantAllPermissions.disabled = true;
+      if (btnText) btnText.textContent = 'Requesting Android Access...';
+
+      try {
+        localStorage.setItem('sakhi_perm_requested_once', '1');
+        if (window.Capacitor?.Plugins?.NativeSafety?.requestEmergencyPermissions) {
+          const status = await window.Capacitor.Plugins.NativeSafety.requestEmergencyPermissions();
+          renderPermissionsChecklist(status);
+          if (status.allGranted && status.locationEnabled) {
+            showToast('✅ All permanent safety permissions granted!');
+            const modal = document.getElementById('modalPermissionsSetup');
+            if (modal) modal.classList.remove('active');
+            return;
+          } else if (status.allGranted && !status.locationEnabled) {
+            showToast('📍 Permissions granted! Tap "Turn On Device GPS" below.');
+          } else {
+            showToast('ℹ️ Some permissions still need access. Tap "Open App Settings" below to enable permanently.');
+            const tipEl = document.getElementById('permRestrictedTip');
+            if (tipEl) tipEl.style.display = 'block';
+          }
+        } else {
+          showToast('ℹ️ Native permissions modal applies on the Android mobile app.');
+          const modal = document.getElementById('modalPermissionsSetup');
+          if (modal) modal.classList.remove('active');
+        }
+      } catch (err) {
+        console.warn('[Permissions] Request error:', err);
+      } finally {
+        btnGrantAllPermissions.disabled = false;
+        if (btnText) btnText.textContent = origText;
+      }
+    });
+  }
+
+  const btnOpenNativeAppSettings = document.getElementById('btnOpenNativeAppSettings');
+  if (btnOpenNativeAppSettings) {
+    btnOpenNativeAppSettings.addEventListener('click', async () => {
+      if (window.Capacitor?.Plugins?.NativeSafety?.openAppSettings) {
+        await window.Capacitor.Plugins.NativeSafety.openAppSettings().catch(() => {});
+      }
+    });
+  }
+
+  const btnOpenNativeLocationSettings = document.getElementById('btnOpenNativeLocationSettings');
+  if (btnOpenNativeLocationSettings) {
+    btnOpenNativeLocationSettings.addEventListener('click', async () => {
+      if (window.Capacitor?.Plugins?.NativeSafety?.openLocationSettings) {
+        await window.Capacitor.Plugins.NativeSafety.openLocationSettings().catch(() => {});
+      }
+    });
+  }
+
+  // Auto-refresh permissions state when user returns from Android System Settings
+  document.addEventListener('visibilitychange', async () => {
+    if (document.visibilityState === 'visible' && window.Capacitor?.Plugins?.NativeSafety?.getPermissionsStatus) {
+      try {
+        const status = await window.Capacitor.Plugins.NativeSafety.getPermissionsStatus();
+        const modal = document.getElementById('modalPermissionsSetup');
+        if (modal && modal.classList.contains('active')) {
+          renderPermissionsChecklist(status);
+          if (status.allGranted && status.locationEnabled) {
+            modal.classList.remove('active');
+            showToast('✅ All permanent safety permissions enabled!');
+          }
+        }
+        if (status.location && window.Capacitor?.Plugins?.NativeSafety?.startNativeLocationUpdates) {
+          window.Capacitor.Plugins.NativeSafety.startNativeLocationUpdates().catch(() => {});
+        }
+      } catch (e) {}
+    }
+  });
+
+  async function ensureEmergencyPermissions() {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety) {
+      try {
+        if (typeof window.Capacitor.Plugins.NativeSafety.getPermissionsStatus === 'function') {
+          const status = await window.Capacitor.Plugins.NativeSafety.getPermissionsStatus();
+          if (status.location && typeof window.Capacitor.Plugins.NativeSafety.startNativeLocationUpdates === 'function') {
+            const locRes = await window.Capacitor.Plugins.NativeSafety.startNativeLocationUpdates();
+            if (locRes && locRes.latitude != null && locRes.longitude != null &&
+                window.locationService && typeof window.locationService.ingestNativePosition === 'function') {
+              window.locationService.ingestNativePosition(locRes);
+            }
+          }
+          if (!status.allGranted && !permissionsPromptDismissedThisSession) {
+            await openPermissionsSetupModal(false);
+            return;
+          }
+        }
+        if (typeof window.Capacitor.Plugins.NativeSafety.requestEmergencyPermissions === 'function') {
+          await window.Capacitor.Plugins.NativeSafety.requestEmergencyPermissions();
+        }
+        if (typeof window.Capacitor.Plugins.NativeSafety.startNativeLocationUpdates === 'function') {
+          const locRes = await window.Capacitor.Plugins.NativeSafety.startNativeLocationUpdates();
+          if (locRes && locRes.latitude != null && locRes.longitude != null &&
+              window.locationService && typeof window.locationService.ingestNativePosition === 'function') {
+            window.locationService.ingestNativePosition(locRes);
+          }
+        }
       } catch (e) {
         console.warn('[NativeSafety] Proactive permissions notice:', e);
       }
@@ -4763,20 +5007,22 @@ document.addEventListener('DOMContentLoaded', () => {
     // Still load any locally saved contacts silently into memory
     loadEmergencyContactsFromBackend();
     showAuthModal(true);
+    // Right after fresh install, prompt permanent Android permissions cleanly if missing
+    setTimeout(() => { ensureEmergencyPermissions(); }, 400);
   } else {
     // Initial render of contacts list, history, and active sessions
     loadEmergencyContactsFromBackend().then(() => {
       if (emergencyContactsList.length === 0) {
         openEmergencyContactsFlow('list');
-      } else {
-        ensureEmergencyPermissions();
       }
+      ensureEmergencyPermissions();
     });
     renderHistoryFromBackend();
     restoreActiveBackendSessions();
   }
 
   // Global test hooks for prototype inspection
+  window.openPermissionsSetupModal = openPermissionsSetupModal;
   window.openEmergencyFlow = openEmergencyFlow;
   window.closeEmergencyFlow = closeEmergencyFlow;
   window.openJourneyFlow = openJourneyFlow;

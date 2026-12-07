@@ -963,23 +963,31 @@
                     <span class="helpline-icon">🚨</span>
                     <div class="helpline-meta">
                       <strong>Police 112</strong>
-                      <span>PCR Control</span>
+                      <span>PCR</span>
                     </div>
                   </div>
-                  <span class="helpline-dial-pill">Call 📞</span>
+                  <span class="helpline-dial-pill">Call</span>
                 </button>
                 <button type="button" class="btn-helpline-option btn-women" id="btnSosCallWomenHelpline" title="Dial Women Helpline 1091">
                   <div class="helpline-btn-left">
                     <span class="helpline-icon">🛡️</span>
                     <div class="helpline-meta">
                       <strong>Women 1091</strong>
-                      <span>Helpline 24x7</span>
+                      <span>24x7 Help</span>
                     </div>
                   </div>
-                  <span class="helpline-dial-pill">Call 📞</span>
+                  <span class="helpline-dial-pill">Call</span>
                 </button>
               </div>
             </div>
+
+            <!-- 1-Tap WhatsApp Live Location Share to Emergency Contact -->
+            <button type="button" class="sos-whatsapp-share-btn" id="btnSosWhatsAppShare">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.07c-.24.68-1.41 1.3-1.95 1.38-.5.08-1.13.11-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.19-1.18-1.57-1.18-3s.75-2.13 1.01-2.42c.27-.29.58-.36.77-.36h.56c.18 0 .42-.07.66.5.24.58.82 2 .89 2.14.07.15.12.32.02.51-.1.19-.15.32-.29.49-.15.17-.31.38-.44.51-.15.15-.3.31-.13.6.17.29.75 1.24 1.61 2.01 1.11.99 2.04 1.3 2.33 1.44.29.15.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.66-.14.27.1 1.71.81 2 .95.29.15.48.22.55.34.07.12.07.7-.17 1.38z"/>
+              </svg>
+              <span>Share Live Location on WhatsApp</span>
+            </button>
 
             <!-- Bottom Action Buttons: Call Contact & End Emergency -->
             <div class="sos-active-bottom-actions">
@@ -1682,7 +1690,7 @@
                 </div>
                 <div class="privacy-card-texts">
                   <h4 class="privacy-card-title">Permissions</h4>
-                  <p class="privacy-card-desc">Location, contacts, microphone</p>
+                  <p class="privacy-card-desc">Calls, SMS, location, contacts, alerts</p>
                 </div>
               </div>
               <div class="privacy-card-chevron">
@@ -3038,6 +3046,105 @@
         <button type="button" id="btnToggleAuthMode" class="auth-toggle-link">Sign In</button>
       </div>
 
+    </div>
+  </div>
+
+  <!-- 13. Permanent Device Permissions Setup Dialog -->
+  <div class="contacts-dialog-backdrop" id="modalPermissionsSetup" role="dialog" aria-modal="true" style="z-index: 100001;">
+    <div class="contacts-dialog-box permissions-dialog-box">
+      <div class="auth-header-wrapper" style="margin-bottom: 10px;">
+        <div class="auth-header-identity">
+          <div class="dialog-icon-box cyan-icon" style="margin-bottom: 0; width: 42px; height: 42px;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              <polyline points="9 12 11 14 15 10"></polyline>
+            </svg>
+          </div>
+          <div class="auth-header-text">
+            <h2 class="auth-title">Enable Safety Permissions</h2>
+            <p class="auth-subtitle">Required once so SOS works automatically anytime</p>
+          </div>
+        </div>
+        <button type="button" class="auth-close-btn" id="btnClosePermissionsModal" title="Later" aria-label="Close">
+          <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="perm-checklist" id="permChecklist">
+        <div class="perm-row">
+          <div class="perm-row-left">
+            <span class="perm-icon">📞</span>
+            <div class="perm-meta">
+              <strong>Emergency Calls</strong>
+              <span>Call emergency contacts &amp; helplines</span>
+            </div>
+          </div>
+          <span class="perm-badge missing" id="permStatusCall">Required</span>
+        </div>
+
+        <div class="perm-row">
+          <div class="perm-row-left">
+            <span class="perm-icon">💬</span>
+            <div class="perm-meta">
+              <strong>SMS &amp; SIM Access</strong>
+              <span>Send instant background SOS SMS</span>
+            </div>
+          </div>
+          <span class="perm-badge missing" id="permStatusSms">Required</span>
+        </div>
+
+        <div class="perm-row">
+          <div class="perm-row-left">
+            <span class="perm-icon">📍</span>
+            <div class="perm-meta">
+              <strong>Precise Location (GPS)</strong>
+              <span>Send live Google Maps link during SOS</span>
+            </div>
+          </div>
+          <span class="perm-badge missing" id="permStatusLocation">Required</span>
+        </div>
+
+        <div class="perm-row">
+          <div class="perm-row-left">
+            <span class="perm-icon">👥</span>
+            <div class="perm-meta">
+              <strong>Phone Contacts</strong>
+              <span>Pick trusted contacts from phonebook</span>
+            </div>
+          </div>
+          <span class="perm-badge missing" id="permStatusContacts">Required</span>
+        </div>
+
+        <div class="perm-row">
+          <div class="perm-row-left">
+            <span class="perm-icon">🔔</span>
+            <div class="perm-meta">
+              <strong>Safety Notifications</strong>
+              <span>Keep active SOS tracking alive</span>
+            </div>
+          </div>
+          <span class="perm-badge missing" id="permStatusNotifs">Required</span>
+        </div>
+      </div>
+
+      <div class="perm-restricted-tip" id="permRestrictedTip" style="display: none;">
+        <strong>Android Security Tip:</strong> If SMS or Contacts stayed blocked, tap <strong>Open App Settings</strong> below &rarr; <strong>Permissions</strong> (on Android 13+, tap the top-right <strong>&#8942;</strong> menu in App Info &rarr; <em>Allow restricted settings</em>).
+      </div>
+
+      <div class="perm-actions-stack">
+        <button type="button" class="btn-action-primary teal" id="btnGrantAllPermissions">
+          <span>Grant All Permissions Now</span>
+        </button>
+        <button type="button" class="perm-secondary-btn" id="btnOpenNativeLocationSettings" style="display: none;">
+          <span>Turn On Device GPS</span>
+        </button>
+        <button type="button" class="perm-secondary-btn" id="btnOpenNativeAppSettings" style="display: none;">
+          <span>Open App Settings (1-Tap)</span>
+        </button>
+      </div>
     </div>
   </div>
 
