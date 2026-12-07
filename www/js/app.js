@@ -306,9 +306,33 @@ document.addEventListener('DOMContentLoaded', () => {
   // -------------------------------------------------------------------------
   // STATE A: SOS ACTIVATION / COUNTDOWN LOGIC
   // -------------------------------------------------------------------------
+  let prewarmedSosLocation = null;
+
+  async function prewarmSosLocation() {
+    try {
+      if (window.locationService && typeof window.locationService.subscribe === 'function') {
+        window.locationService.subscribe('sos-prewarm', (pos) => {
+          if (pos && pos.latitude != null && pos.longitude != null) {
+            prewarmedSosLocation = { lat: pos.latitude, lng: pos.longitude, ts: Date.now() };
+          }
+        });
+      }
+      if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety &&
+          typeof window.Capacitor.Plugins.NativeSafety.getBestLocation === 'function') {
+        const loc = await window.Capacitor.Plugins.NativeSafety.getBestLocation();
+        if (loc && loc.success && loc.latitude != null && loc.longitude != null) {
+          prewarmedSosLocation = { lat: Number(loc.latitude), lng: Number(loc.longitude), ts: Date.now() };
+        }
+      }
+    } catch (e) {
+      console.warn('[SOS GPS Prewarm] Notice:', e);
+    }
+  }
+
   function startActivationCountdown() {
     stopActivationCountdown();
     activationRemainingMs = ACTIVATION_TOTAL_MS;
+    prewarmSosLocation();
 
     const startTimestamp = Date.now();
     const initialSeconds = Math.ceil(activationRemainingMs / 1000);
@@ -440,13 +464,14 @@ document.addEventListener('DOMContentLoaded', () => {
       return { success: false, reason: 'NO_SMS_CONTACTS' };
     }
 
-    const userName = (currentUserProfile && currentUserProfile.name) || 'Atharva Tarte';
+    const userName = (currentUserProfile && currentUserProfile.name) || 'Sakhi User';
     const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     const locationUrl = (lat != null && lng != null && Number.isFinite(Number(lat)) && Number.isFinite(Number(lng)))
-      ? `https://www.google.com/maps?q=${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`
-      : 'Coordinates unavailable (Acquiring GPS fix)';
+      ? `https://maps.google.com/?q=${Number(lat).toFixed(6)},${Number(lng).toFixed(6)}`
+      : 'Location pending (GPS)';
 
-    const emergencySmsMessage = `🚨 EMERGENCY ALERT! ${userName} has activated SOS in Sakhi. Current Location: ${locationUrl}. Time: ${timestamp}. Please check on them immediately!`;
+    // Keep message clean GSM-7 ASCII (no Unicode emojis) so it sends reliably as 1 single fast SMS!
+    const emergencySmsMessage = `SOS EMERGENCY! ${userName} needs help! Live Location: ${locationUrl} (${timestamp}) - Sakhi`;
     const targetPhoneNumbers = smsContacts.map(c => c.phone);
 
     // 1. Check if running inside Native Android APK with Capacitor NativeSafety plugin
@@ -600,17 +625,49 @@ document.addEventListener('DOMContentLoaded', () => {
   async function triggerNativeEmergencySmsWorkflow(generation) {
     let lat = null;
     let lng = null;
+
+    // 1. Check pre-warmed location captured during activation countdown
+    if (prewarmedSosLocation && Date.now() - prewarmedSosLocation.ts < 120000) {
+      lat = prewarmedSosLocation.lat;
+      lng = prewarmedSosLocation.lng;
+    }
+
+    // 2. Check active locationService cache
     const locationService = window.locationService;
-    if (locationService && locationService.lastPosition && locationService.lastTimestamp && Date.now() - locationService.lastTimestamp < 120000) {
+    if ((lat == null || lng == null) && locationService && locationService.lastPosition &&
+        locationService.lastTimestamp && Date.now() - locationService.lastTimestamp < 120000) {
       lat = locationService.lastPosition.latitude;
       lng = locationService.lastPosition.longitude;
-    } else if (navigator.geolocation) {
+    }
+
+    // 3. Call fast Native Android LocationManager (Fused / Network / GPS)
+    if ((lat == null || lng == null) && window.Capacitor && window.Capacitor.Plugins &&
+        window.Capacitor.Plugins.NativeSafety && typeof window.Capacitor.Plugins.NativeSafety.getBestLocation === 'function') {
       try {
-        const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 4000, enableHighAccuracy: true }));
+        const nativeLoc = await window.Capacitor.Plugins.NativeSafety.getBestLocation();
+        if (nativeLoc && nativeLoc.success && nativeLoc.latitude != null && nativeLoc.longitude != null) {
+          lat = Number(nativeLoc.latitude);
+          lng = Number(nativeLoc.longitude);
+        }
+      } catch (nativeLocErr) {
+        console.warn('[SOS GPS] Native best location notice:', nativeLocErr);
+      }
+    }
+
+    // 4. WebView Geolocation fallback (high accuracy, then fast coarse network fallback)
+    if ((lat == null || lng == null) && navigator.geolocation) {
+      try {
+        const pos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 3500, enableHighAccuracy: true, maximumAge: 120000 }));
         lat = pos.coords.latitude;
         lng = pos.coords.longitude;
       } catch (e) {
-        console.warn('[SOS SMS] Geolocation lookup fallback:', e);
+        try {
+          const coarsePos = await new Promise((res, rej) => navigator.geolocation.getCurrentPosition(res, rej, { timeout: 2500, enableHighAccuracy: false, maximumAge: 300000 }));
+          lat = coarsePos.coords.latitude;
+          lng = coarsePos.coords.longitude;
+        } catch (e2) {
+          console.warn('[SOS SMS] Geolocation lookup fallback:', e2);
+        }
       }
     }
 
@@ -667,7 +724,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     // Finish the SMS permission/dispatch flow before opening the call permission or dialer.
-    // A 1.2s delay prevents the phone dialer activity from immediately backgrounding the app before SMS queues.
+    // A 2.2s delay ensures direct carrier SMS broadcasts finish queuing before phone dialer activity takes focus.
     (async () => {
       try {
         await triggerNativeEmergencySmsWorkflow(generation);
@@ -681,7 +738,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (generation === sosGeneration) {
             dispatchNativeEmergencyCall(primaryCallContact);
           }
-        }, 1200);
+        }, 2200);
       } else if (!primaryCallContact) {
         setChannelBadgeStatus('badgeActiveCalls', 'slate', '0 enabled');
       }
@@ -2960,15 +3017,71 @@ document.addEventListener('DOMContentLoaded', () => {
   const previewSequenceList = document.getElementById('previewSequenceList');
   const btnClosePreviewAlerts = document.getElementById('btnClosePreviewAlerts');
 
-  // Default Contacts - Synchronized with Database via SafetyApi
+  // Default Contacts - Permanently persisted locally + synchronized with Backend via SafetyApi
   let emergencyContactsList = [];
+  const CONTACTS_LOCAL_STORAGE_KEY = 'sakhi_emergency_contacts_v1';
+
+  function getContactsUserStorageKey() {
+    const email = (currentUserProfile && currentUserProfile.email) ? currentUserProfile.email.trim().toLowerCase() : '';
+    return email ? `sakhi_emergency_contacts_${email}` : CONTACTS_LOCAL_STORAGE_KEY;
+  }
+
+  function persistEmergencyContactsLocally() {
+    try {
+      const payload = JSON.stringify(emergencyContactsList || []);
+      localStorage.setItem(CONTACTS_LOCAL_STORAGE_KEY, payload);
+      const userKey = getContactsUserStorageKey();
+      if (userKey !== CONTACTS_LOCAL_STORAGE_KEY) {
+        localStorage.setItem(userKey, payload);
+      }
+      localStorage.setItem('sakhi_contacts_configured', emergencyContactsList.length > 0 ? '1' : '0');
+    } catch (e) {
+      console.warn('[Contacts] Local persistence save notice:', e);
+    }
+  }
+
+  function loadCachedContactsLocally() {
+    try {
+      const userKey = getContactsUserStorageKey();
+      const raw = localStorage.getItem(userKey) || localStorage.getItem(CONTACTS_LOCAL_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      console.warn('[Contacts] Local cache read notice:', e);
+    }
+    return null;
+  }
+
+  async function ensureEmergencyPermissions() {
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety &&
+        typeof window.Capacitor.Plugins.NativeSafety.requestEmergencyPermissions === 'function') {
+      try {
+        await window.Capacitor.Plugins.NativeSafety.requestEmergencyPermissions();
+      } catch (e) {
+        console.warn('[NativeSafety] Proactive permissions notice:', e);
+      }
+    }
+  }
 
   async function loadEmergencyContactsFromBackend() {
+    // 1. Immediately restore saved contacts from permanent local storage (0ms delay, works offline)
+    const cached = loadCachedContactsLocally();
+    if (Array.isArray(cached) && cached.length > 0) {
+      emergencyContactsList = cached;
+      renderContactsCardsList();
+      syncAppContactsState();
+    }
+
+    // 2. Attempt background sync with backend if remote token is active
     try {
       if (window.SafetyApi) {
         const res = await window.SafetyApi.getContacts();
         if (res && res.success && Array.isArray(res.data?.contacts)) {
-          emergencyContactsList = res.data.contacts.map((c, index) => ({
+          const remoteContacts = res.data.contacts.map((c, index) => ({
             id: c.id,
             name: c.name,
             relation: c.relationship || 'Emergency Contact',
@@ -2981,19 +3094,26 @@ document.addEventListener('DOMContentLoaded', () => {
             sms: Boolean(c.sms_enabled),
             app: Boolean(c.push_enabled || c.whatsapp_location_enabled)
           }));
-          renderContactsCardsList();
-          syncAppContactsState();
+
+          // Only overwrite local cache if backend actually returned contacts (never wipe saved contacts with empty/stale backend)
+          if (remoteContacts.length > 0) {
+            emergencyContactsList = remoteContacts;
+            persistEmergencyContactsLocally();
+            renderContactsCardsList();
+            syncAppContactsState();
+          }
           return;
         }
       }
     } catch (e) {
-      console.warn('[Contacts] Failed to fetch from backend:', e);
+      console.warn('[Contacts] Failed to fetch from backend (using local saved contacts):', e);
     }
 
-    // New/unconfigured accounts start with zero contacts
-    emergencyContactsList = [];
-    renderContactsCardsList();
-    syncAppContactsState();
+    if (!Array.isArray(cached) || cached.length === 0) {
+      emergencyContactsList = [];
+      renderContactsCardsList();
+      syncAppContactsState();
+    }
   }
 
   let currentEditingContactId = null;
@@ -3120,7 +3240,9 @@ document.addEventListener('DOMContentLoaded', () => {
         chipCall.addEventListener('click', (e) => {
           e.stopPropagation();
           contact.call = !contact.call;
+          persistEmergencyContactsLocally();
           renderContactsCardsList();
+          syncAppContactsState();
           showToast(`Emergency Call for ${contact.name}: ${contact.call ? 'ENABLED' : 'DISABLED'}`);
         });
       }
@@ -3129,7 +3251,9 @@ document.addEventListener('DOMContentLoaded', () => {
         chipSms.addEventListener('click', (e) => {
           e.stopPropagation();
           contact.sms = !contact.sms;
+          persistEmergencyContactsLocally();
           renderContactsCardsList();
+          syncAppContactsState();
           showToast(`Emergency SMS for ${contact.name}: ${contact.sms ? 'ENABLED' : 'DISABLED'}`);
         });
       }
@@ -3138,7 +3262,9 @@ document.addEventListener('DOMContentLoaded', () => {
         chipApp.addEventListener('click', (e) => {
           e.stopPropagation();
           contact.app = !contact.app;
+          persistEmergencyContactsLocally();
           renderContactsCardsList();
+          syncAppContactsState();
           showToast(`App Alert for ${contact.name}: ${contact.app ? 'ENABLED' : 'DISABLED'}`);
         });
       }
@@ -3167,7 +3293,9 @@ document.addEventListener('DOMContentLoaded', () => {
           emergencyContactsList.splice(targetIndex, 0, movedContact);
           // Recalculate priorities
           emergencyContactsList.forEach((c, i) => c.priority = i + 1);
+          persistEmergencyContactsLocally();
           renderContactsCardsList();
+          syncAppContactsState();
           showToast(`Priority updated: ${movedContact.name} is now #${movedContact.priority}`);
           if (window.SafetyApi) {
             window.SafetyApi.reorderContacts(emergencyContactsList.map(c => c.id)).catch(err => {
@@ -3246,6 +3374,8 @@ document.addEventListener('DOMContentLoaded', () => {
         contact.call = toggleEditCall.classList.contains('active');
         contact.sms = toggleEditSms.classList.contains('active');
         contact.app = toggleEditApp.classList.contains('active');
+        persistEmergencyContactsLocally();
+        syncAppContactsState();
         showToast(`Settings saved for ${contact.name}`);
 
         if (window.SafetyApi) {
@@ -3296,6 +3426,7 @@ document.addEventListener('DOMContentLoaded', () => {
       emergencyContactsList = emergencyContactsList.filter(c => c.id !== deletedId);
       // Recalculate priorities
       emergencyContactsList.forEach((c, i) => c.priority = i + 1);
+      persistEmergencyContactsLocally();
       showContactsListScreen();
       syncAppContactsState();
       showToast("🗑️ Contact removed from emergency alerts.");
@@ -3459,10 +3590,12 @@ document.addEventListener('DOMContentLoaded', () => {
       };
 
       emergencyContactsList.push(newContact);
+      persistEmergencyContactsLocally();
       if (modalAddContact) modalAddContact.classList.remove('active');
       renderContactsCardsList();
       syncAppContactsState();
       showToast(`✅ Added ${name} to Emergency Contacts (Priority #${newContact.priority})`);
+      ensureEmergencyPermissions();
 
       if (window.SafetyApi) {
         try {
@@ -3479,6 +3612,7 @@ document.addEventListener('DOMContentLoaded', () => {
           });
           if (res && res.success && res.data?.contact) {
             newContact.id = res.data.contact.id;
+            persistEmergencyContactsLocally();
           }
         } catch (err) {
           console.warn('[Contacts] Error adding contact to backend:', err);
@@ -4195,19 +4329,32 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnClerkSignIn) {
     btnClerkSignIn.addEventListener('click', async () => {
       clearAllAuthErrors();
+      const isCapacitorHost = Boolean(window.Capacitor && (window.Capacitor.isNativePlatform?.() || window.location.hostname === 'localhost'));
+      if (isCapacitorHost) {
+        // Never redirect inside Capacitor APK to unreachable https://localhost
+        if (window.Capacitor?.Plugins?.NativeSafety?.pickGoogleAccount) {
+          btnGoogleSignIn?.click();
+          return;
+        }
+        showAuthAlert('info', 'Please sign in with your Email & Password or Google account below.', null, 'Quick Sign-In');
+        return;
+      }
+
       hideAuthModal();
       try {
         if (!isClerkInitialized) {
           await initClerkAuth();
         }
         if (window.Clerk) {
-          window.Clerk.openSignIn();
+          window.Clerk.openSignIn({ redirectUrl: window.location.href });
         } else {
+          showAuthModal(false);
           showAuthAlert('info', 'Connecting to Clerk authentication service...', null, 'Clerk Authentication');
         }
       } catch (cErr) {
         console.warn('[Clerk] openSignIn notice:', cErr);
-        showAuthAlert('info', 'Connecting to Clerk identity service...', null, 'Clerk Authentication');
+        showAuthModal(false);
+        showAuthAlert('info', 'Please sign in directly with Email & Password below.', null, 'Authentication');
       }
     });
   }
@@ -4222,16 +4369,16 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast(`👋 Welcome, ${userName}! Please configure your emergency contacts.`);
       openEmergencyContactsFlow('list');
     } else {
+      ensureEmergencyPermissions();
       showToast(isNewUser ? `🎉 Welcome to Sakhi, ${userName}!` : `✅ Welcome back, ${userName}!`);
     }
   }
 
-  // Google Sign-In Handler (Powered by Clerk Official Google OAuth)
+  // Google Sign-In Handler (Native Android Account Picker on APK + Clerk OAuth on Web)
   const btnGoogleSignIn = document.getElementById('btnGoogleSignIn');
   if (btnGoogleSignIn) {
     btnGoogleSignIn.addEventListener('click', async () => {
       clearAllAuthErrors();
-      hideAuthModal();
       const txtLabel = document.getElementById('txtGoogleSignInLabel');
       const origText = txtLabel ? txtLabel.textContent : 'Continue with Google';
 
@@ -4239,18 +4386,68 @@ document.addEventListener('DOMContentLoaded', () => {
         btnGoogleSignIn.disabled = true;
         if (txtLabel) txtLabel.textContent = 'Connecting to Google...';
 
+        // 1. Inside Native Android APK: use official Android Google Account Chooser (never broken localhost OAuth)
+        if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety &&
+            typeof window.Capacitor.Plugins.NativeSafety.pickGoogleAccount === 'function') {
+          const gRes = await window.Capacitor.Plugins.NativeSafety.pickGoogleAccount();
+          if (gRes && gRes.success && gRes.email) {
+            const email = gRes.email.trim();
+            const displayName = extractDisplayNameFromIdentity('', email);
+            updateUserProfileDisplay(displayName, email, '');
+
+            // Persist local Google auth session token immediately
+            window.SafetyApi.setToken('sakhi_google_token_' + Date.now());
+
+            // Non-blocking backend profile sync if reachable
+            if (window.SafetyApi && typeof window.SafetyApi.clerkLogin === 'function') {
+              window.SafetyApi.clerkLogin({
+                clerk_user_id: 'google_' + email.toLowerCase(),
+                email: email,
+                name: displayName,
+                phone: ''
+              }).then(res => {
+                if (res && res.success && res.data?.token) {
+                  window.SafetyApi.setToken(res.data.token);
+                }
+              }).catch(() => {});
+            }
+
+            await checkOnboardingAndEnterApp(displayName, false);
+            return;
+          }
+
+          // User cancelled or no Google account on device -> keep user on clean Auth modal
+          showAuthModal(false);
+          if (gRes && gRes.cancelled) {
+            showToast('ℹ️ Google sign-in cancelled. Select your Google account or sign in with Email.');
+          } else {
+            showAuthAlert('info', 'No Google account selected. Please sign in or create an account with your email below.', null, 'Google Sign-In');
+          }
+          return;
+        }
+
+        // 2. On Hosted Web Browser (non-APK): use Clerk OAuth with explicit real origin redirectUrl
+        const isCapacitorLocalhost = Boolean(window.Capacitor && window.location.hostname === 'localhost');
+        if (isCapacitorLocalhost) {
+          showAuthAlert('info', 'Please sign in or create an account below.', null, 'Sign-In');
+          return;
+        }
+
+        hideAuthModal();
         if (!isClerkInitialized) {
           await initClerkAuth();
         }
 
         if (window.Clerk) {
-          window.Clerk.openSignIn();
+          window.Clerk.openSignIn({ redirectUrl: window.location.href });
         } else {
+          showAuthModal(false);
           showAuthAlert('info', 'Connecting to Google authentication service...', null, 'Google Sign-In');
         }
       } catch (err) {
         console.error('[Google/Clerk Auth] Error:', err);
-        showAuthAlert('error', 'Unable to open Google Authentication: ' + err.message, null, 'Google Sign-In');
+        showAuthModal(false);
+        showAuthAlert('error', 'Unable to open Google Authentication: ' + (err.message || err), null, 'Google Sign-In');
       } finally {
         btnGoogleSignIn.disabled = false;
         if (txtLabel) txtLabel.textContent = origText;
@@ -4499,10 +4696,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnLogout = document.querySelector('.profile-logout-btn, #btnLogout');
   if (btnLogout) {
     btnLogout.addEventListener('click', async () => {
-      await window.SafetyApi.logout();
+      await window.SafetyApi.logout().catch(() => {});
       window.SafetyApi.setToken(null);
-      emergencyContactsList = [];
-      syncAppContactsState();
+      if (window.Clerk && typeof window.Clerk.signOut === 'function') {
+        window.Clerk.signOut().catch(() => {});
+      }
       showToast("🔒 Logged out safely.");
       showAuthModal(false);
     });
@@ -4562,12 +4760,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initial check: if no auth token is present, present auth modal in Sign Up mode
   if (!window.SafetyApi.getToken()) {
+    // Still load any locally saved contacts silently into memory
+    loadEmergencyContactsFromBackend();
     showAuthModal(true);
   } else {
     // Initial render of contacts list, history, and active sessions
     loadEmergencyContactsFromBackend().then(() => {
       if (emergencyContactsList.length === 0) {
         openEmergencyContactsFlow('list');
+      } else {
+        ensureEmergencyPermissions();
       }
     });
     renderHistoryFromBackend();

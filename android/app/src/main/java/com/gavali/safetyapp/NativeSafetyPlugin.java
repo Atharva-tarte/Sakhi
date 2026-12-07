@@ -1,6 +1,7 @@
 package com.gavali.safetyapp;
 
 import android.Manifest;
+import android.accounts.AccountManager;
 import android.app.Activity;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
@@ -8,8 +9,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Bundle;
+import android.os.CancellationSignal;
 import android.os.Handler;
 import android.os.Looper;
 import android.telephony.SmsManager;
@@ -56,6 +62,16 @@ import java.util.concurrent.atomic.AtomicInteger;
         @Permission(
             alias = "location",
             strings = { Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION }
+        ),
+        @Permission(
+            alias = "emergency",
+            strings = {
+                Manifest.permission.SEND_SMS,
+                Manifest.permission.CALL_PHONE,
+                Manifest.permission.ACCESS_FINE_LOCATION,
+                Manifest.permission.ACCESS_COARSE_LOCATION,
+                Manifest.permission.READ_PHONE_STATE
+            }
         )
     }
 )
@@ -145,14 +161,280 @@ public class NativeSafetyPlugin extends Plugin {
     }
 
     /**
-     * Standalone Google Sign-In status (Zero external cloud dependency)
+     * Native Android Google Account Picker (Zero localhost redirect failure).
      */
     @PluginMethod
-    public void nativeGoogleSignIn(PluginCall call) {
+    public void pickGoogleAccount(PluginCall call) {
+        try {
+            Intent intent;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                intent = AccountManager.newChooseAccountIntent(
+                    null,
+                    null,
+                    new String[]{"com.google"},
+                    "Choose your Google account to sign in to Sakhi",
+                    null,
+                    null,
+                    null
+                );
+            } else {
+                intent = AccountManager.newChooseAccountIntent(
+                    null,
+                    null,
+                    new String[]{"com.google"},
+                    true,
+                    "Choose your Google account to sign in to Sakhi",
+                    null,
+                    null,
+                    null
+                );
+            }
+            startActivityForResult(call, intent, "pickGoogleAccountResult");
+        } catch (Exception e) {
+            JSObject ret = new JSObject();
+            ret.put("success", false);
+            ret.put("error", e.getMessage());
+            call.resolve(ret);
+        }
+    }
+
+    @ActivityCallback
+    private void pickGoogleAccountResult(PluginCall call, ActivityResult result) {
+        if (call == null) return;
+        if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
+            String accountName = result.getData().getStringExtra(AccountManager.KEY_ACCOUNT_NAME);
+            String accountType = result.getData().getStringExtra(AccountManager.KEY_ACCOUNT_TYPE);
+            if (accountName != null && !accountName.trim().isEmpty()) {
+                JSObject ret = new JSObject();
+                ret.put("success", true);
+                ret.put("email", accountName.trim());
+                ret.put("accountType", accountType != null ? accountType : "com.google");
+                call.resolve(ret);
+                return;
+            }
+        }
         JSObject ret = new JSObject();
         ret.put("success", false);
-        ret.put("offlineMode", true);
-        ret.put("message", "Google Sign-In requires active cloud credentials. Please use Email Sign-In or Register directly.");
+        ret.put("cancelled", true);
+        call.resolve(ret);
+    }
+
+    /**
+     * Proactively request core emergency permissions (SMS, Call, Location, Phone State).
+     */
+    @PluginMethod
+    public void requestEmergencyPermissions(PluginCall call) {
+        Context context = getContext();
+        boolean hasSms = ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
+        boolean hasCall = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
+        boolean hasLoc = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        if (hasSms && hasCall && hasLoc) {
+            JSObject ret = new JSObject();
+            ret.put("granted", true);
+            ret.put("sms", true);
+            ret.put("call", true);
+            ret.put("location", true);
+            call.resolve(ret);
+            return;
+        }
+        requestPermissionForAlias("emergency", call, "emergencyPermissionsCallback");
+    }
+
+    @PermissionCallback
+    private void emergencyPermissionsCallback(PluginCall call) {
+        Context context = getContext();
+        boolean hasSms = ContextCompat.checkSelfPermission(context, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED;
+        boolean hasCall = ContextCompat.checkSelfPermission(context, Manifest.permission.CALL_PHONE) == PackageManager.PERMISSION_GRANTED;
+        boolean hasLoc = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+            || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        JSObject ret = new JSObject();
+        ret.put("granted", hasSms && hasCall && hasLoc);
+        ret.put("sms", hasSms);
+        ret.put("call", hasCall);
+        ret.put("location", hasLoc);
+        call.resolve(ret);
+    }
+
+    /**
+     * Fast Native Location Acquisition (Fused/Network/GPS last-known + 2.5s active update fallback).
+     */
+    @PluginMethod
+    public void getBestLocation(PluginCall call) {
+        Context context = getContext();
+        boolean hasFine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean hasCoarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        if (!hasFine && !hasCoarse) {
+            requestPermissionForAlias("location", call, "locationPermissionCallback");
+            return;
+        }
+        resolveBestLocationInternal(call);
+    }
+
+    @PermissionCallback
+    private void locationPermissionCallback(PluginCall call) {
+        Context context = getContext();
+        boolean hasFine = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        boolean hasCoarse = ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+        if (hasFine || hasCoarse) {
+            resolveBestLocationInternal(call);
+        } else {
+            JSObject ret = new JSObject();
+            ret.put("success", false);
+            ret.put("reason", "LOCATION_PERMISSION_DENIED");
+            call.resolve(ret);
+        }
+    }
+
+    private void resolveBestLocationInternal(PluginCall call) {
+        Context context = getContext();
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
+            && ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            JSObject ret = new JSObject();
+            ret.put("success", false);
+            ret.put("reason", "LOCATION_PERMISSION_DENIED");
+            call.resolve(ret);
+            return;
+        }
+
+        LocationManager lm = (LocationManager) context.getSystemService(Context.LOCATION_SERVICE);
+        if (lm == null) {
+            JSObject ret = new JSObject();
+            ret.put("success", false);
+            ret.put("reason", "NO_LOCATION_MANAGER");
+            call.resolve(ret);
+            return;
+        }
+
+        Location bestLast = pickBestLastKnownLocation(context, lm);
+        long now = System.currentTimeMillis();
+        // If we already have a location younger than 2 minutes, return it immediately!
+        if (bestLast != null && (now - bestLast.getTime()) < 120000L) {
+            resolveLocationSuccess(call, bestLast);
+            return;
+        }
+
+        // Otherwise try a quick 2.5s active location fix using FUSED / NETWORK / GPS
+        final boolean[] completed = {false};
+        final Handler mainHandler = new Handler(Looper.getMainLooper());
+        final CancellationSignal cancelSignal = new CancellationSignal();
+
+        String activeProvider = null;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && lm.isProviderEnabled(LocationManager.FUSED_PROVIDER)) {
+            activeProvider = LocationManager.FUSED_PROVIDER;
+        } else if (lm.isProviderEnabled(LocationManager.NETWORK_PROVIDER)) {
+            activeProvider = LocationManager.NETWORK_PROVIDER;
+        } else if (lm.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+            activeProvider = LocationManager.GPS_PROVIDER;
+        }
+
+        if (activeProvider == null) {
+            if (bestLast != null) {
+                resolveLocationSuccess(call, bestLast);
+            } else {
+                JSObject ret = new JSObject();
+                ret.put("success", false);
+                ret.put("reason", "LOCATION_PROVIDERS_DISABLED");
+                call.resolve(ret);
+            }
+            return;
+        }
+
+        mainHandler.postDelayed(() -> {
+            if (!completed[0]) {
+                completed[0] = true;
+                try { cancelSignal.cancel(); } catch (Exception ignored) {}
+                Location fallbackLoc = pickBestLastKnownLocation(context, lm);
+                if (fallbackLoc != null) {
+                    resolveLocationSuccess(call, fallbackLoc);
+                } else {
+                    JSObject ret = new JSObject();
+                    ret.put("success", false);
+                    ret.put("reason", "LOCATION_TIMEOUT");
+                    call.resolve(ret);
+                }
+            }
+        }, 2500);
+
+        try {
+            if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    lm.getCurrentLocation(activeProvider, cancelSignal, ContextCompat.getMainExecutor(context), loc -> {
+                        if (!completed[0]) {
+                            if (loc != null) {
+                                completed[0] = true;
+                                resolveLocationSuccess(call, loc);
+                            } else if (bestLast != null) {
+                                completed[0] = true;
+                                resolveLocationSuccess(call, bestLast);
+                            }
+                        }
+                    });
+                } else {
+                    lm.requestSingleUpdate(activeProvider, new LocationListener() {
+                        @Override
+                        public void onLocationChanged(Location loc) {
+                            if (!completed[0] && loc != null) {
+                                completed[0] = true;
+                                resolveLocationSuccess(call, loc);
+                            }
+                        }
+                        @Override public void onStatusChanged(String p, int s, Bundle e) {}
+                        @Override public void onProviderEnabled(String p) {}
+                        @Override public void onProviderDisabled(String p) {}
+                    }, Looper.getMainLooper());
+                }
+            }
+        } catch (Exception ex) {
+            if (!completed[0]) {
+                completed[0] = true;
+                if (bestLast != null) {
+                    resolveLocationSuccess(call, bestLast);
+                } else {
+                    JSObject ret = new JSObject();
+                    ret.put("success", false);
+                    ret.put("reason", ex.getMessage());
+                    call.resolve(ret);
+                }
+            }
+        }
+    }
+
+    private Location pickBestLastKnownLocation(Context context, LocationManager lm) {
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
+            && ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            return null;
+        }
+        List<String> providers = new ArrayList<>();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            providers.add(LocationManager.FUSED_PROVIDER);
+        }
+        providers.add(LocationManager.GPS_PROVIDER);
+        providers.add(LocationManager.NETWORK_PROVIDER);
+        providers.add(LocationManager.PASSIVE_PROVIDER);
+
+        Location best = null;
+        for (String provider : providers) {
+            try {
+                Location loc = lm.getLastKnownLocation(provider);
+                if (loc == null) continue;
+                if (best == null || loc.getTime() > best.getTime()) {
+                    best = loc;
+                }
+            } catch (Exception ignored) {}
+        }
+        return best;
+    }
+
+    private void resolveLocationSuccess(PluginCall call, Location loc) {
+        JSObject ret = new JSObject();
+        ret.put("success", true);
+        ret.put("latitude", loc.getLatitude());
+        ret.put("longitude", loc.getLongitude());
+        ret.put("accuracy", loc.getAccuracy());
+        ret.put("provider", loc.getProvider() != null ? loc.getProvider() : "native");
+        ret.put("timestamp", loc.getTime());
         call.resolve(ret);
     }
 
@@ -225,9 +507,31 @@ public class NativeSafetyPlugin extends Plugin {
             return;
         }
 
-        // 2. Check SIM Card State
+        // 2. Check SIM Card State (Dual-SIM safe: allow if ANY slot/subscription is active)
         TelephonyManager tm = (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
-        if (tm != null && tm.getSimState() == TelephonyManager.SIM_STATE_ABSENT) {
+        boolean hasActiveSim = false;
+        if (tm != null) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                int s0 = tm.getSimState(0);
+                int s1 = tm.getSimState(1);
+                if (s0 != TelephonyManager.SIM_STATE_ABSENT || s1 != TelephonyManager.SIM_STATE_ABSENT) {
+                    hasActiveSim = true;
+                }
+            } else if (tm.getSimState() != TelephonyManager.SIM_STATE_ABSENT) {
+                hasActiveSim = true;
+            }
+        }
+        if (!hasActiveSim && ContextCompat.checkSelfPermission(context, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) {
+            try {
+                SubscriptionManager sm = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                    ? context.getSystemService(SubscriptionManager.class)
+                    : SubscriptionManager.from(context);
+                if (sm != null && sm.getActiveSubscriptionInfoList() != null && !sm.getActiveSubscriptionInfoList().isEmpty()) {
+                    hasActiveSim = true;
+                }
+            } catch (Exception ignored) {}
+        }
+        if (!hasActiveSim && tm != null && tm.getSimState() == TelephonyManager.SIM_STATE_ABSENT) {
             call.reject("No active SIM card detected in device. Please insert a SIM to send emergency SMS.", "SIM_UNAVAILABLE");
             return;
         }
@@ -320,14 +624,16 @@ public class NativeSafetyPlugin extends Plugin {
 
                 for (int p = 0; p < partsCount; p++) {
                     Intent sIntent = new Intent(sentAction);
+                    sIntent.setPackage(context.getPackageName());
                     sIntent.putExtra("part_index", p);
                     sIntent.putExtra("phone_number", cleanPhone);
-                    sentIntents.add(PendingIntent.getBroadcast(context, actionId * 100 + p, sIntent, flags));
+                    sentIntents.add(PendingIntent.getBroadcast(context, actionId * 200 + p, sIntent, flags));
 
                     Intent dIntent = new Intent(deliveredAction);
+                    dIntent.setPackage(context.getPackageName());
                     dIntent.putExtra("part_index", p);
                     dIntent.putExtra("phone_number", cleanPhone);
-                    deliveryIntents.add(PendingIntent.getBroadcast(context, actionId * 100 + p, dIntent, flags));
+                    deliveryIntents.add(PendingIntent.getBroadcast(context, actionId * 200 + 100 + p, dIntent, flags));
                 }
 
                 // Register Sent BroadcastReceiver
@@ -337,7 +643,11 @@ public class NativeSafetyPlugin extends Plugin {
                 registerDeliveredReceiver(context, deliveredAction, cleanPhone, partsCount);
 
                 try {
-                    smsManager.sendMultipartTextMessage(cleanPhone, null, parts, sentIntents, deliveryIntents);
+                    if (partsCount <= 1) {
+                        smsManager.sendTextMessage(cleanPhone, null, message, sentIntents.get(0), deliveryIntents.get(0));
+                    } else {
+                        smsManager.sendMultipartTextMessage(cleanPhone, null, parts, sentIntents, deliveryIntents);
+                    }
                     queuedCount++;
 
                     JSObject r = new JSObject();

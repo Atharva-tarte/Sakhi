@@ -66,7 +66,12 @@ window.SafetyApi = (function () {
       const data = await response.json().catch(() => null);
 
       if (!response.ok) {
-        if (response.status === 401 && !endpoint.startsWith('/auth/login') && !endpoint.startsWith('/auth/register')) {
+        const isLocalToken = token && (
+          token.startsWith('sakhi_vault_') ||
+          token.startsWith('sakhi_google_') ||
+          token.startsWith('sakhi_clerk_')
+        );
+        if (response.status === 401 && !isLocalToken && !endpoint.startsWith('/auth/login') && !endpoint.startsWith('/auth/register')) {
           setToken(null);
           window.dispatchEvent(new CustomEvent('auth:unauthorized', { detail: { endpoint } }));
         }
