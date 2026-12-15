@@ -67,7 +67,7 @@
           <div class="header-section">
             <div class="header-left">
               <span class="greeting-subtitle">Good evening,</span>
-              <h1 class="user-greeting" id="userGreetingTitle"><span id="userGreetingName">Atharva</span> <span class="wave-emoji">👋</span></h1>
+              <h1 class="user-greeting" id="userGreetingTitle"><span id="userGreetingName">Sakhi User</span> <span class="wave-emoji">👋</span></h1>
               <p class="protection-tagline">You're currently protected<br>and in a safe zone.</p>
             </div>
             
@@ -84,7 +84,9 @@
               
               <!-- Circular Avatar/Profile Button -->
               <button class="icon-round-btn profile-avatar-btn" id="btnHeaderProfile" aria-label="Profile">
-                <svg class="action-svg profile-avatar-icon" viewBox="0 0 24 24" fill="currentColor">
+                <img id="headerProfilePhotoImg" class="header-profile-photo" alt="Google Profile" style="display: none;" />
+                <span id="headerProfileInitial" class="header-profile-initial" style="display: none;"></span>
+                <svg id="headerProfileFallbackSvg" class="action-svg profile-avatar-icon" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8V21.6h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
                 </svg>
               </button>
@@ -171,6 +173,13 @@
             <!-- "HOLD TO ALERT" Pill Button -->
             <div class="sos-hold-pill" id="sosHoldPill">
               <span>HOLD TO ALERT</span>
+            </div>
+
+            <!-- Active Safety Timer Banner (Visible only when Safety Timer is counting down) -->
+            <div class="active-timer-home-pill" id="activeTimerBanner" role="button" tabindex="0" style="display: none;">
+              <span class="timer-pill-dot">●</span>
+              <span id="activeTimerBannerText">Safety Timer: 20:00 remaining</span>
+              <span class="timer-pill-action">Manage</span>
             </div>
           </div>
 
@@ -269,29 +278,6 @@
               </div>
 
             </div>
-          </div>
-
-          <!-- E. AI SAFETY ASSISTANT -->
-          <div class="ai-assistant-card" id="cardAiAssistant" role="button" tabindex="0">
-            <div class="ai-left-group">
-              <div class="ai-icon-circle">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>
-                  <path d="M5 3v4M3 5h4M19 17v4M17 19h4"/>
-                </svg>
-              </div>
-              <div class="ai-text-details">
-                <h4 class="ai-card-title">AI Safety Assistant</h4>
-                <p class="ai-card-subtitle">Get instant help, safety tips and guidance.</p>
-              </div>
-            </div>
-            
-            <button class="ai-chat-btn" id="btnChatNow">
-              <span>Chat Now</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </button>
           </div>
 
           <!-- Extra bottom scroll spacer so content never gets obscured by bottom nav -->
@@ -424,27 +410,7 @@
                 </div>
               </div>
 
-              <!-- CARD 4: VOICE SAFETY -->
-              <div class="tool-horizontal-card tool-voice" id="toolVoiceSafety" role="button" tabindex="0">
-                <div class="tool-icon-circle amber-tool-glow">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/>
-                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
-                    <line x1="12" y1="19" x2="12" y2="22"/>
-                  </svg>
-                </div>
-                <div class="tool-text-content">
-                  <h4 class="tool-title">Voice Safety</h4>
-                  <p class="tool-desc">Use your voice to trigger help<br>in an emergency.</p>
-                </div>
-                <div class="tool-chevron">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="9 18 15 12 9 6"></polyline>
-                  </svg>
-                </div>
-              </div>
-
-              <!-- CARD 5: SAFETY PREFERENCES -->
+              <!-- CARD 4: SAFETY PREFERENCES -->
               <div class="tool-horizontal-card tool-preferences" id="toolSafetyPreferences" role="button" tabindex="0">
                 <div class="tool-icon-circle magenta-tool-glow">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -466,90 +432,35 @@
             </div>
           </div>
 
-          <!-- D. AI SAFETY ASSISTANT BANNER (Matches Reference Image) -->
-          <div class="ai-assistant-card safety-center-ai-card" id="cardSafetyCenterAi" role="button" tabindex="0">
-            <div class="ai-left-group">
-              <!-- Robot AI Avatar Icon Container -->
-              <div class="ai-robot-icon-circle">
-                <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <!-- Head rounded rect -->
-                  <rect x="7" y="10" width="18" height="14" rx="5" fill="#3B82F6"/>
-                  <!-- Visor screen -->
-                  <rect x="10" y="13" width="12" height="7" rx="3.5" fill="#0E1726"/>
-                  <!-- Visor glow eyes -->
-                  <circle cx="13" cy="16.5" r="1.5" fill="#22D3EE"/>
-                  <circle cx="19" cy="16.5" r="1.5" fill="#22D3EE"/>
-                  <!-- Antenna -->
-                  <line x1="16" y1="5" x2="16" y2="10" stroke="#60A5FA" stroke-width="1.8" stroke-linecap="round"/>
-                  <circle cx="16" cy="4" r="1.8" fill="#93C5FD"/>
-                  <!-- Left/Right ear caps -->
-                  <rect x="4.5" y="14" width="2.5" height="6" rx="1.2" fill="#60A5FA"/>
-                  <rect x="25" y="14" width="2.5" height="6" rx="1.2" fill="#60A5FA"/>
-                </svg>
-              </div>
-              <div class="ai-text-details">
-                <h4 class="ai-card-title">AI Safety Assistant</h4>
-                <p class="ai-card-subtitle">Get instant help, safety tips and guidance.</p>
-              </div>
-            </div>
-            
-            <button class="ai-chat-btn" id="btnSafetyCenterChatNow">
-              <span>Chat Now</span>
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                <polyline points="9 18 15 12 9 6"></polyline>
-              </svg>
-            </button>
-          </div>
-
           <div class="bottom-scroll-spacer"></div>
         </section>
 
         <!-- ==============================================
-             PAGE VIEW 3: HISTORY LOG (PLACEHOLDER)
+             PAGE VIEW 3: ACTIVITY HISTORY (REAL & DELETABLE)
              ============================================== -->
         <section class="page-view" id="viewHistory">
-          <div class="secondary-page-header">
-            <h2>Activity History</h2>
-            <p>Chronological security events and automated check-ins</p>
+          <div class="history-header-bar">
+            <div class="secondary-page-header" style="margin-bottom: 0;">
+              <h2>Activity History</h2>
+              <p>Logged SMS alerts, SOS dispatches, calls &amp; timers</p>
+            </div>
+            <button type="button" class="btn-clear-all-history" id="btnClearAllHistory" style="display: none;">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+              </svg>
+              <span>Delete All</span>
+            </button>
           </div>
-          
-          <div class="history-timeline">
-            <div class="history-item">
-              <div class="history-bullet blue"></div>
-              <div class="history-content">
-                <div class="history-time-row">
-                  <span class="history-time">Today, 07:30 PM</span>
-                  <span class="history-tag">Journey</span>
-                </div>
-                <h5>Arrived at Safe Haven</h5>
-                <p>Completed 15-minute commute with live contact check-in.</p>
-              </div>
-            </div>
 
-            <div class="history-item">
-              <div class="history-bullet green"></div>
-              <div class="history-content">
-                <div class="history-time-row">
-                  <span class="history-time">Today, 04:15 PM</span>
-                  <span class="history-tag">System</span>
-                </div>
-                <h5>Automated Safety Test Passed</h5>
-                <p>Battery level 85%, GPS precision high, contacts reachable.</p>
-              </div>
-            </div>
+          <div class="history-timeline" id="historyTimelineList"></div>
 
-            <div class="history-item">
-              <div class="history-bullet purple"></div>
-              <div class="history-content">
-                <div class="history-time-row">
-                  <span class="history-time">Yesterday, 09:40 PM</span>
-                  <span class="history-tag">Timer</span>
-                </div>
-                <h5>Safety Timer Cancelled Safely</h5>
-                <p>User verified safe PIN check-in on time.</p>
-              </div>
-            </div>
+          <div class="history-empty-state" id="historyEmptyState" style="display: none;">
+            <div class="history-empty-icon">🛡️</div>
+            <h4>No Activity Recorded Yet</h4>
+            <p>Your SOS triggers, emergency SMS dispatches, WhatsApp shares, calls, and safety timers will appear here automatically.</p>
           </div>
+
           <div class="bottom-scroll-spacer"></div>
         </section>
 
@@ -565,12 +476,13 @@
           <!-- User Profile Card -->
           <div class="profile-user-card" id="cardUserProfile" role="button" tabindex="0">
             <div class="profile-avatar-circle">
-              <span id="profileAvatarLetter">A</span>
+              <img id="profileAvatarPhotoImg" class="profile-card-photo-img" alt="Profile" style="display: none;" />
+              <span id="profileAvatarLetter">S</span>
             </div>
             <div class="profile-user-details">
-              <h2 class="profile-user-name" id="profileUserName">Atharva</h2>
-              <span class="profile-user-email" id="profileUserEmail">atharva@example.com</span>
-              <span class="profile-user-phone" id="profileUserPhone">+91 XXXXX XXXXX</span>
+              <h2 class="profile-user-name" id="profileUserName">Sakhi User</h2>
+              <span class="profile-user-email" id="profileUserEmail">Tap to view or update email</span>
+              <span class="profile-user-phone" id="profileUserPhone">Tap to add phone number</span>
             </div>
             <div class="profile-card-chevron">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -610,26 +522,6 @@
                     </svg>
                   </div>
                   <span class="settings-row-label">Emergency alert preferences</span>
-                </div>
-                <div class="settings-row-chevron">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                    <polyline points="9 18 15 12 9 6"></polyline>
-                  </svg>
-                </div>
-              </div>
-
-              <!-- Voice safety -->
-              <div class="settings-row-item" id="rowVoiceSafety" role="button" tabindex="0">
-                <div class="settings-row-left">
-                  <div class="settings-row-icon icon-amber">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-                      <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                      <line x1="12" y1="19" x2="12" y2="23"></line>
-                      <line x1="8" y1="23" x2="16" y2="23"></line>
-                    </svg>
-                  </div>
-                  <span class="settings-row-label">Voice safety</span>
                 </div>
                 <div class="settings-row-chevron">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1214,7 +1106,7 @@
                 </div>
                 <div class="point-text-meta">
                   <span class="point-label">To</span>
-                  <span class="point-value highlight" id="journeyDestVal">Sunrise apartments</span>
+                  <span class="point-value highlight" id="journeyDestVal">Tap to search or pin on map</span>
                 </div>
                 <div class="point-chevron">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
@@ -1224,37 +1116,17 @@
               </div>
             </div>
 
-            <!-- Route Preview Map Card -->
-            <div class="journey-route-preview-card">
-              <div class="route-map-canvas">
-                <!-- Background Road Grid Lines -->
-                <svg class="route-roads-svg" viewBox="0 0 360 140" preserveAspectRatio="none">
-                  <line x1="-20" y1="50" x2="380" y2="70" stroke="#1A2537" stroke-width="6"/>
-                  <line x1="-20" y1="95" x2="380" y2="105" stroke="#1A2537" stroke-width="5"/>
-                  <line x1="80" y1="-10" x2="110" y2="150" stroke="#182232" stroke-width="5"/>
-                  <line x1="220" y1="-10" x2="200" y2="150" stroke="#182232" stroke-width="6"/>
-                </svg>
-
-                <!-- Stylized Navigation Route Path (Cyan) -->
-                <svg class="navigation-route-svg" viewBox="0 0 360 140" preserveAspectRatio="none">
-                  <defs>
-                    <filter id="cyanGlow" x="-20%" y="-20%" width="140%" height="140%">
-                      <feGaussianBlur stdDeviation="3" result="blur" />
-                      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
-                    </filter>
-                  </defs>
-                  <!-- Route: (48, 102) -> (175, 78) -> (175, 52) -> (310, 42) -->
-                  <path class="route-glow-path" d="M 48 102 L 175 78 L 175 52 L 310 42" fill="none" stroke="#22D3EE" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" filter="url(#cyanGlow)" />
-                  <path class="route-core-path" d="M 48 102 L 175 78 L 175 52 L 310 42" fill="none" stroke="#67E8F9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
-                  
-                  <!-- Origin Marker at (48, 102) -->
-                  <circle cx="48" cy="102" r="10" fill="#0E1624" stroke="#22D3EE" stroke-width="2.5" />
-                  <circle cx="48" cy="102" r="4.5" fill="#FFFFFF" />
-
-                  <!-- Destination Marker at (310, 42) -->
-                  <circle cx="310" cy="42" r="10" fill="#0E1624" stroke="#2DD4BF" stroke-width="2.5" />
-                  <circle cx="310" cy="42" r="4.5" fill="#2DD4BF" />
-                </svg>
+            <!-- Real Interactive Route Preview Map Card (Same MapLibre Engine as Share Location) -->
+            <div class="journey-route-preview-card" id="journeySetupMapCard">
+              <div class="locshare-map-canvas" id="journeySetupMapContainer">
+                <div id="journeySetupInteractiveCanvas" class="safety-map-wrapper"></div>
+                <div class="journey-setup-map-hint">
+                  <span>Tap map to pin destination</span>
+                </div>
+                <div class="locshare-map-status-badge" id="journeySetupStatusBadge">
+                  <span class="status-badge-dot">●</span>
+                  <span class="status-badge-text" id="journeySetupStatusText">Current location</span>
+                </div>
               </div>
             </div>
 
@@ -1263,7 +1135,7 @@
               <!-- Estimated Journey Card -->
               <div class="journey-info-card">
                 <span class="info-card-label">Estimated journey</span>
-                <span class="info-card-value-lg" id="setupEstimatedDuration">32 min</span>
+                <span class="info-card-value-lg" id="setupEstimatedDuration">-- min</span>
               </div>
 
               <!-- Trusted Contact Card (Interactive) -->
@@ -1319,7 +1191,7 @@
               <!-- ETA Card -->
               <div class="journey-info-card">
                 <span class="info-card-label">ETA</span>
-                <span class="info-card-value-lg" id="activeEtaDuration">18 min</span>
+                <span class="info-card-value-lg" id="activeEtaDuration">-- min</span>
               </div>
 
               <!-- Sharing With Card -->
@@ -1337,7 +1209,7 @@
                   <circle cx="12" cy="9" r="2.5"/>
                 </svg>
               </div>
-              <span class="summary-dest-text">To <strong id="activeDestinationName">Sunrise apartments</strong></span>
+              <span class="summary-dest-text">To <strong id="activeDestinationName">Selected destination</strong></span>
             </div>
 
             <!-- Two Bottom Action Buttons: Share Journey & End Journey -->
@@ -1374,11 +1246,11 @@
             <div class="completed-stats-card">
               <div class="stats-row">
                 <span>Journey Duration</span>
-                <strong id="completedDuration">32 mins</strong>
+                <strong id="completedDuration">-- min</strong>
               </div>
               <div class="stats-row">
                 <span>Destination</span>
-                <strong id="completedDestination">Sunrise apartments</strong>
+                <strong id="completedDestination">Destination</strong>
               </div>
               <div class="stats-row">
                 <span>Trusted Contact</span>
@@ -1420,10 +1292,10 @@
                   type="text" 
                   id="inputDestSearch" 
                   class="dest-search-input" 
-                  placeholder="Search or type a destination" 
+                  placeholder="Enter address, landmark, or area..." 
                   autocomplete="off" 
                   spellcheck="false" 
-                  aria-label="Search or type a destination"
+                  aria-label="Enter destination address"
                 />
                 <button type="button" class="dest-search-clear-btn" id="btnDestSearchClear" aria-label="Clear destination search" style="display: none;">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -1433,6 +1305,13 @@
                 </button>
               </div>
               <div class="dest-search-loading-bar" id="destSearchLoadingBar" aria-hidden="true"></div>
+            </div>
+
+            <div style="padding: 0 18px;">
+              <button type="button" class="dest-pick-on-map-btn" id="btnJourneyPickOnMap">
+                <span>📍</span>
+                <span>Select Destination Directly on Map</span>
+              </button>
             </div>
 
             <!-- Dynamic Options List (Saved, Recent, Search Results, Custom Typed) -->
@@ -1768,215 +1647,6 @@
       </div> <!-- End privacyScreenContainer -->
 
       <!-- ==============================================
-           19. AI SAFETY ASSISTANT FULL EXPERIENCE
-           (REFERENCE MATCH: WELCOME & CHAT STATES)
-           ============================================== -->
-      <div class="ai-assistant-container" id="aiAssistantContainer" aria-hidden="true">
-
-        <!-- ==========================================
-             SCREEN STATE A: WELCOME / EMPTY STATE
-             (Left side of reference image)
-             ========================================== -->
-        <div class="ai-screen-view active" id="screenAiWelcome">
-          <!-- Top Status Bar -->
-          
-
-          <!-- Welcome Content Body -->
-          <div class="ai-content-body welcome-body">
-            <!-- Header Row -->
-            <div class="ai-header-row">
-              <button class="ai-nav-back-btn" id="btnBackFromAiWelcome" aria-label="Go Back">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
-              </button>
-              <h1 class="ai-main-title">AI safety assistant</h1>
-              <div class="ai-header-options-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                </svg>
-              </div>
-            </div>
-
-            <!-- Assistant Avatar / Visual -->
-            <div class="ai-avatar-hero-container">
-              <div class="ai-hero-circle-emblem">
-                <div class="ai-emblem-pulse-halo"></div>
-                <div class="ai-emblem-inner-disc">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
-                  </svg>
-                </div>
-              </div>
-            </div>
-
-            <!-- Introduction Texts -->
-            <div class="ai-intro-text-section">
-              <h2 class="ai-intro-heading">How can I help you stay safe?</h2>
-              <p class="ai-intro-description">
-                Describe your situation and get tips and next steps. You stay in control.
-              </p>
-            </div>
-
-            <!-- Suggested Prompts Cards -->
-            <div class="ai-prompts-list">
-              <!-- Prompt 1: I think someone is following me -->
-              <div class="ai-prompt-card prompt-amber" id="promptFollowed" role="button" tabindex="0">
-                <div class="ai-prompt-icon icon-amber">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="7" r="4"></circle>
-                    <path d="M5.5 21v-2a6.5 6.5 0 0 1 13 0v2"></path>
-                  </svg>
-                </div>
-                <span class="ai-prompt-text">I think someone is following me</span>
-              </div>
-
-              <!-- Prompt 2: I'm walking home alone tonight -->
-              <div class="ai-prompt-card prompt-cyan" id="promptWalkingAlone" role="button" tabindex="0">
-                <div class="ai-prompt-icon icon-cyan">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                  </svg>
-                </div>
-                <span class="ai-prompt-text">I'm walking home alone tonight</span>
-              </div>
-
-              <!-- Prompt 3: Give me safety tips for travelling -->
-              <div class="ai-prompt-card prompt-purple" id="promptTravelTips" role="button" tabindex="0">
-                <div class="ai-prompt-icon icon-purple">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
-                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
-                  </svg>
-                </div>
-                <span class="ai-prompt-text">Give me safety tips for travelling</span>
-              </div>
-            </div>
-
-            <!-- Bottom Input Bar (Welcome State) -->
-            <div class="ai-bottom-input-bar">
-              <div class="ai-input-pill-wrapper">
-                <input type="text" class="ai-chat-input-field" id="inputAiWelcome" placeholder="Describe what's happening" autocomplete="off" />
-              </div>
-              <button class="ai-mic-btn" id="btnAiVoice" aria-label="Voice Input">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                  <line x1="12" y1="19" x2="12" y2="23"></line>
-                  <line x1="8" y1="23" x2="16" y2="23"></line>
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- ==========================================
-             SCREEN STATE B: CHAT / CONVERSATION STATE
-             (Right side of reference image)
-             ========================================== -->
-        <div class="ai-screen-view" id="screenAiChat">
-          <!-- Top Status Bar -->
-          
-
-          <!-- Chat Content Body -->
-          <div class="ai-content-body chat-body">
-            <!-- Header Row -->
-            <div class="ai-header-row">
-              <button class="ai-nav-back-btn" id="btnBackFromAiChat" aria-label="Back to Welcome">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
-              </button>
-              <h1 class="ai-main-title">AI safety assistant</h1>
-              <div class="ai-header-options-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                </svg>
-              </div>
-            </div>
-
-            <!-- Chat Scroll Thread Area -->
-            <div class="ai-chat-thread-container" id="aiChatThreadContainer">
-              <!-- User Message Bubble (Right-aligned, teal/emerald background) -->
-              <div class="ai-user-bubble-row">
-                <div class="ai-user-msg-bubble">
-                  <span id="chatUserMsgText">I think someone is following me.</span>
-                </div>
-              </div>
-
-              <!-- AI Assistant Response Card (Left-aligned, dark navy background) -->
-              <div class="ai-response-card">
-                <p class="ai-response-text" id="chatAiResponseText">
-                  That sounds stressful. Trust your instincts. Here are some steps that may help right now:
-                </p>
-              </div>
-
-              <!-- Safety Recommendations Cards List -->
-              <div class="ai-recommendations-list" id="aiRecommendationsList">
-                <!-- Rec 1: Move to a public, well-lit place -->
-                <div class="ai-recommendation-card" id="chatRecPublic" role="button" tabindex="0">
-                  <div class="rec-icon-box icon-cyan">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
-                      <line x1="3" y1="9" x2="21" y2="9"></line>
-                      <line x1="9" y1="21" x2="9" y2="9"></line>
-                    </svg>
-                  </div>
-                  <span class="rec-card-text">Move to a public, well-lit place</span>
-                </div>
-
-                <!-- Rec 2: Call or message someone you trust -->
-                <div class="ai-recommendation-card" id="chatRecContact" role="button" tabindex="0">
-                  <div class="rec-icon-box icon-blue">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
-                    </svg>
-                  </div>
-                  <span class="rec-card-text">Call or message someone you trust</span>
-                </div>
-
-                <!-- Rec 3: Consider activating SOS (Red Border/Destructive Accent) -->
-                <div class="ai-recommendation-card rec-sos-card" id="chatRecSos" role="button" tabindex="0">
-                  <div class="rec-icon-box icon-red">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
-                      <line x1="12" y1="9" x2="12" y2="13"></line>
-                      <line x1="12" y1="17" x2="12.01" y2="17"></line>
-                    </svg>
-                  </div>
-                  <span class="rec-card-text">Consider activating SOS</span>
-                  <div class="rec-card-chevron">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-                      <polyline points="9 18 15 12 9 6"></polyline>
-                    </svg>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Disclaimer: These are suggestions only. You decide when to act. -->
-              <p class="ai-disclaimer-text">
-                These are suggestions only. You decide when to act.
-              </p>
-            </div>
-
-            <!-- Bottom Input Bar (Chat State) -->
-            <div class="ai-bottom-input-bar">
-              <div class="ai-input-pill-wrapper">
-                <input type="text" class="ai-chat-input-field" id="inputAiChat" placeholder="Type a message" autocomplete="off" />
-              </div>
-              <button class="ai-send-btn" id="btnAiChatSend" aria-label="Send Message">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="22" y1="2" x2="11" y2="13"></line>
-                  <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
-                </svg>
-              </button>
-            </div>
-          </div>
-        </div>
-
-      </div> <!-- End aiAssistantContainer -->
-
-      <!-- ==============================================
            20. EMERGENCY CONTACTS FULL EXPERIENCE
            (REFERENCE EXACT MATCH: LIST & EDIT STATES)
            ============================================== -->
@@ -2231,7 +1901,7 @@
           </div>
           <div>
             <h3>Safety Timer</h3>
-            <p>Alert triggers automatically if not checked in</p>
+            <p>Triggers SOS automatically if you don't check in on time</p>
           </div>
         </div>
         <button class="sheet-close-btn" data-close="drawerTimer">&times;</button>
@@ -2239,59 +1909,28 @@
 
       <div class="timer-display-box">
         <span class="timer-digits" id="timerDisplay">20:00</span>
-        <span class="timer-unit">MINUTES REMAINING</span>
+        <span class="timer-unit" id="timerUnitLabel">MINUTES SELECTED</span>
       </div>
 
-      <div class="timer-preset-chips">
-        <button class="preset-chip" data-min="10">10 Min</button>
-        <button class="preset-chip active" data-min="20">20 Min</button>
-        <button class="preset-chip" data-min="30">30 Min</button>
-        <button class="preset-chip" data-min="45">45 Min</button>
+      <div class="timer-preset-chips" id="timerPresetChipsRow">
+        <button type="button" class="preset-chip" data-min="1">1 Min</button>
+        <button type="button" class="preset-chip" data-min="5">5 Min</button>
+        <button type="button" class="preset-chip" data-min="10">10 Min</button>
+        <button type="button" class="preset-chip active" data-min="20">20 Min</button>
+        <button type="button" class="preset-chip" data-min="30">30 Min</button>
       </div>
 
-      <button class="btn-action-primary purple" id="btnStartTimer">
+      <div class="timer-custom-row">
+        <label for="inputCustomTimerMin">Custom minutes:</label>
+        <input type="number" id="inputCustomTimerMin" min="1" max="240" placeholder="e.g. 15" />
+      </div>
+
+      <button type="button" class="btn-action-primary purple" id="btnStartTimer">
         <span>Start Safety Countdown</span>
       </button>
-    </div>
-  </div>
 
-  <!-- 4. Journey Mode Drawer -->
-  <div class="bottom-sheet-backdrop" id="drawerJourney">
-    <div class="bottom-sheet-container">
-      <div class="sheet-drag-handle"></div>
-      <div class="sheet-header">
-        <div class="sheet-title-group">
-          <div class="action-icon-circle teal-icon-circle small">
-            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.04 3H5.81l1.04-3z"/></svg>
-          </div>
-          <div>
-            <h3>Journey Mode</h3>
-            <p>Live route surveillance & ETA monitor</p>
-          </div>
-        </div>
-        <button class="sheet-close-btn" data-close="drawerJourney">&times;</button>
-      </div>
-
-      <div class="journey-route-card">
-        <div class="route-step">
-          <span class="step-dot green"></span>
-          <div>
-            <strong>Current: City Center Library</strong>
-            <p>Departure: 08:45 PM</p>
-          </div>
-        </div>
-        <div class="route-line"></div>
-        <div class="route-step">
-          <span class="step-dot red"></span>
-          <div>
-            <strong>Destination: Home (Green Valley Apt)</strong>
-            <p>Estimated Arrival: 09:12 PM (27 mins)</p>
-          </div>
-        </div>
-      </div>
-
-      <button class="btn-action-primary teal" id="btnStartLegacyJourney">
-        <span>Start Monitored Journey</span>
+      <button type="button" class="btn-action-primary teal" id="btnCancelActiveTimer" style="display: none; margin-top: 8px;">
+        <span>I Am Safe — Stop Timer</span>
       </button>
     </div>
   </div>
@@ -2344,93 +1983,7 @@
     </div>
   </div>
 
-  <!-- 6. AI Safety Assistant Chat Drawer -->
-  <div class="bottom-sheet-backdrop" id="drawerAi">
-    <div class="bottom-sheet-container chat-container">
-      <div class="sheet-drag-handle"></div>
-      <div class="sheet-header">
-        <div class="sheet-title-group">
-          <div class="ai-icon-circle small">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-          </div>
-          <div>
-            <h3>AI Safety Assistant</h3>
-            <p>Smart Guidance & Protection Tips</p>
-          </div>
-        </div>
-        <button class="sheet-close-btn" data-close="drawerAi">&times;</button>
-      </div>
-
-      <!-- Chat Stream -->
-      <div class="ai-chat-thread" id="aiChatThread">
-        <div class="chat-bubble ai">
-          Hello Atharva! I'm your AI Safety Guardian. You are currently in a designated Safe Zone. How can I assist you tonight?
-        </div>
-      </div>
-
-      <!-- Quick Prompt Suggestion Pills -->
-      <div class="prompt-pills-row">
-        <button class="prompt-pill" data-ask="Someone is following me, what should I do?">🚶‍♂️ Following Me?</button>
-        <button class="prompt-pill" data-ask="Give me immediate taxi safety tips.">🚖 Taxi Safety</button>
-        <button class="prompt-pill" data-ask="How do I trigger silent SOS?">🔇 Silent SOS</button>
-      </div>
-
-      <!-- Chat Input Mockup -->
-      <div class="chat-input-bar">
-        <input type="text" id="aiChatInput" placeholder="Ask for safety advice or guidance..." />
-        <button class="chat-send-btn" id="btnAiSend">
-          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 7. Voice Safety Drawer (Simulation) -->
-  <div class="bottom-sheet-backdrop" id="drawerVoice">
-    <div class="bottom-sheet-container">
-      <div class="sheet-drag-handle"></div>
-      <div class="sheet-header">
-        <div class="sheet-title-group">
-          <div class="action-icon-circle amber-icon-circle small">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-          </div>
-          <div>
-            <h3>Voice Safety Control</h3>
-            <p>Hands-free distress voice trigger</p>
-          </div>
-        </div>
-        <button class="sheet-close-btn" data-close="drawerVoice">&times;</button>
-      </div>
-
-      <div class="voice-status-box">
-        <div class="voice-mic-indicator" id="voiceMicVisual">
-          <div class="mic-wave-pulse"></div>
-          <span class="mic-icon-glyph">🎙️</span>
-        </div>
-        <h4 class="voice-state-title" id="voiceTriggerTitle">Trigger Phrase: "Help Me Guardian"</h4>
-        <p class="voice-state-sub" id="voiceTriggerSub">Hands-free emergency voice trigger powered by Web Speech API</p>
-      </div>
-
-      <div class="sheet-info-pill-row">
-        <div class="info-pill">
-          <span class="label">Microphone State</span>
-          <span class="val text-amber" id="voiceMicStatus">Standby / Inactive</span>
-        </div>
-        <div class="info-pill">
-          <span class="label">Speech Engine</span>
-          <span class="val text-cyan" id="voiceEngineStatus">Web Speech API</span>
-        </div>
-      </div>
-
-      <div style="display: flex; gap: 8px;">
-        <button class="btn-action-primary amber" id="btnToggleVoiceListen" style="flex: 1;">
-          <span id="btnToggleVoiceListenText">Start Voice Guardian</span>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 8. Safety Preferences Drawer (Simulation) -->
+  <!-- 8. Safety Preferences Drawer -->
   <div class="bottom-sheet-backdrop" id="drawerPreferences">
     <div class="bottom-sheet-container">
       <div class="sheet-drag-handle"></div>
@@ -2509,9 +2062,21 @@
       </div>
 
       <div class="add-contact-form-body">
+        <div class="drawer-profile-photo-row">
+          <div class="profile-avatar-circle" style="width: 48px; height: 48px; margin-right: 0;">
+            <img id="drawerProfilePhotoImg" class="profile-card-photo-img" alt="Profile" style="display: none;" />
+            <span id="drawerProfilePhotoLetter">S</span>
+          </div>
+          <div style="flex: 1;">
+            <p style="font-size: 12px; color: #94A3B8; margin: 0 0 6px;">Profile picture syncs from Google or custom image</p>
+            <input type="file" id="inputProfilePhotoFile" accept="image/*" style="display: none;" />
+            <button type="button" class="btn-photo-upload-pill" id="btnChangeProfilePhoto">Upload / Change Photo</button>
+          </div>
+        </div>
+
         <div class="form-group">
           <label class="form-label">Full Name</label>
-          <input type="text" class="form-input" id="inputProfileName" placeholder="e.g. Atharva" required />
+          <input type="text" class="form-input" id="inputProfileName" placeholder="Enter your full name" required />
         </div>
 
         <div class="form-group">
@@ -2520,9 +2085,9 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label">Email Address (Verified Account ID)</label>
-          <input type="email" class="form-input" id="inputProfileEmail" readonly style="opacity: 0.7; cursor: not-allowed; background: rgba(255, 255, 255, 0.03);" />
-          <p style="font-size: 11px; color: #64748B; margin-top: 4px;">Email is tied to your cryptographic security credential.</p>
+          <label class="form-label">Email Address (Signed-In Account)</label>
+          <input type="email" class="form-input" id="inputProfileEmail" placeholder="you@example.com" />
+          <p style="font-size: 11px; color: #38BDF8; margin-top: 4px;" id="profileEmailSourceNote">Synced automatically from your signed-in account.</p>
         </div>
 
         <button class="btn-action-primary teal" id="btnSaveProfileDetails">
@@ -2707,8 +2272,8 @@
         </div>
 
         <div style="background: #0E1626; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 14px;">
-          <strong style="color: #F8FAFC; font-size: 13px; display: block; margin-bottom: 4px;">🎙️ How does Voice Safety operate?</strong>
-          <p style="color: #94A3B8; font-size: 11.5px; line-height: 1.45; margin: 0;">Sakhi uses the device's Web Speech API to listen for hands-free distress keywords like "Help Me Guardian". Recognition runs strictly on-device without continuous cloud audio uploads.</p>
+          <strong style="color: #F8FAFC; font-size: 13px; display: block; margin-bottom: 4px;">⏱️ How does the Safety Timer Auto-SOS work?</strong>
+          <p style="color: #94A3B8; font-size: 11.5px; line-height: 1.45; margin: 0;">Set a check-in countdown before a commute or walk. If the timer expires and you do not confirm that you are safe within 15 seconds, Sakhi automatically activates SOS, texts your live GPS link, and calls your primary contact.</p>
         </div>
 
         <div style="background: #0E1626; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; padding: 12px 14px;">
@@ -3148,6 +2713,47 @@
     </div>
   </div>
 
+  <!-- 14. Clear All Activity History Confirmation Dialog -->
+  <div class="contacts-dialog-backdrop" id="modalClearHistoryConfirm" role="dialog" aria-modal="true" style="z-index: 100002;">
+    <div class="contacts-dialog-box">
+      <div class="dialog-icon-box red-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+        </svg>
+      </div>
+      <h3 class="dialog-title">Delete all activity history?</h3>
+      <p class="dialog-message">
+        This will permanently delete all saved SMS, SOS, call, and safety timer logs from your device history.
+      </p>
+      <div class="dialog-buttons-row">
+        <button type="button" class="btn-dialog-cancel" id="btnCancelClearHistory">Cancel</button>
+        <button type="button" class="btn-dialog-confirm red" id="btnConfirmClearHistory">Delete All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 15. Safety Timer Expired Check-In Modal (Auto-SOS Countdown if No Response) -->
+  <div class="contacts-dialog-backdrop" id="modalTimerExpiredCheckIn" role="dialog" aria-modal="true" style="z-index: 100003;">
+    <div class="contacts-dialog-box timer-expired-box">
+      <div class="timer-grace-circle">
+        <span id="timerGraceSeconds">15</span>
+      </div>
+      <h3 class="dialog-title" style="color: #FCA5A5;">Safety Timer Expired!</h3>
+      <p class="dialog-message">
+        Are you safe? If you do not respond within <strong id="timerGraceInlineSec" style="color:#F87171;">15s</strong>, Sakhi will automatically trigger Emergency SOS and alert your emergency contacts with your live location.
+      </p>
+      <div style="display: flex; flex-direction: column; gap: 8px; width: 100%;">
+        <button type="button" class="btn-action-primary teal" id="btnTimerConfirmSafe">
+          <span>I Am Safe — Cancel SOS</span>
+        </button>
+        <button type="button" class="btn-dialog-confirm red" id="btnTimerTriggerSosNow" style="width: 100%; height: 44px; border-radius: 12px;">
+          <span>Send SOS Right Now</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Notification Toast Container -->
   <div class="toast-notification" id="toastNotification">
     <span class="toast-message" id="toastMessage">Notification</span>
@@ -3194,9 +2800,6 @@
 
   <!-- Safety REST API Client -->
   <script src="js/api.js?v=1.3.3"></script>
-
-  <!-- Voice Safety Recognition Controller -->
-  <script src="js/voiceSafety.js?v=1.3.3"></script>
 
   <!-- Application Logic -->
   <script src="js/app.js?v=1.3.3"></script>

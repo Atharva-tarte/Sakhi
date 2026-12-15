@@ -18,6 +18,7 @@
       this.sosMap = null;
       this.locShareSetupMap = null;
       this.locShareMap = null;
+      this.journeySetupMap = null;
       this.journeyMap = null;
 
       this.currentSosSession = null;
@@ -27,6 +28,7 @@
       this.unsubLocationSos = null;
       this.unsubLocationSetup = null;
       this.unsubLocationShare = null;
+      this.unsubLocationJourneySetup = null;
       this.unsubLocationJourney = null;
       this.unsubRoutingDeviation = null;
 
@@ -420,9 +422,150 @@
     }
 
     /* =========================================================================
-       3. JOURNEY MODE INTEGRATION & REAL ROUTING
+       3. JOURNEY MODE INTEGRATION, SETUP MAP PIN PICKER & REAL ROUTING
        ========================================================================= */
-    async startJourney(destinationName = 'Sunrise apartments', trustedContact = 'Mother', destinationCoords = null) {
+    async _reverseGeocode(lng, lat) {
+      try {
+        const url = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}`;
+        const controller = new AbortController();
+        const tid = setTimeout(() => controller.abort(), 3500);
+        const res = await fetch(url, { signal: controller.signal, headers: { 'Accept': 'application/json' } });
+        clearTimeout(tid);
+        if (res.ok) {
+          const data = await res.json();
+          if (data) {
+            const nameParts = [];
+            if (data.name) nameParts.push(data.name);
+            else if (data.address?.road) nameParts.push(data.address.road);
+            const area = data.address?.suburb || data.address?.neighbourhood || data.address?.city || data.address?.town || data.address?.state;
+            if (area && !nameParts.includes(area)) nameParts.push(area);
+            const label = nameParts.join(', ') || (data.display_name ? data.display_name.split(',').slice(0, 2).join(', ') : '');
+            if (label) return { name: label.trim(), address: data.display_name || label };
+          }
+        }
+      } catch (_) {}
+      return {
+        name: `Pinned (${Number(lat).toFixed(4)}, ${Number(lng).toFixed(4)})`,
+        address: `GPS ${Number(lat).toFixed(5)}, ${Number(lng).toFixed(5)}`
+      };
+    }
+
+    async initJourneySetupMap(onDestinationPicked = null, initialDest = null) {
+      console.log('[SafetyLiveSync] Initializing Journey Setup Interactive Map...');
+      const container = document.getElementById('journeySetupInteractiveCanvas');
+      const badge = document.getElementById('journeySetupStatusBadge');
+      const badgeText = document.getElementById('journeySetupStatusText');
+
+      if (!container) return;
+
+      if (badge && badgeText) {
+        badge.className = 'locshare-map-status-badge state-loading';
+        badgeText.textContent = 'Finding your location...';
+      }
+
+      if (this.journeySetupMap) {
+        this.journeySetupMap.destroy();
+        this.journeySetupMap = null;
+      }
+
+      try {
+        this.journeySetupMap = new window.SafetyMapController({
+          container: container,
+          mode: 'locshare',
+          interactive: true,
+          initialZoom: 14
+        });
+
+        setTimeout(() => { if (this.journeySetupMap) this.journeySetupMap.resize(); }, 120);
+        setTimeout(() => { if (this.journeySetupMap) this.journeySetupMap.resize(); }, 350);
+
+        let userManuallyPanned = false;
+        if (this.journeySetupMap.map) {
+          this.journeySetupMap.map.on('dragstart', () => { userManuallyPanned = true; });
+          this.journeySetupMap.map.on('touchmove', () => { userManuallyPanned = true; });
+
+          this.journeySetupMap.map.on('click', async (e) => {
+            if (!e || !e.lngLat) return;
+            const lng = e.lngLat.lng;
+            const lat = e.lngLat.lat;
+            const destCoords = [lng, lat];
+            const tempLabel = `Pinned (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+            await this.setJourneySetupDestination(tempLabel, destCoords, false);
+
+            if (typeof onDestinationPicked === 'function') {
+              const info = await this._reverseGeocode(lng, lat);
+              await this.setJourneySetupDestination(info.name, destCoords, false);
+              onDestinationPicked({
+                id: `map_pin_${Date.now()}`,
+                name: info.name,
+                address: info.address,
+                coordinates: destCoords,
+                category: 'custom'
+              });
+            }
+          });
+        }
+
+        if (this.unsubLocationJourneySetup) this.unsubLocationJourneySetup();
+        this.unsubLocationJourneySetup = window.locationService.subscribe('journey-setup', (pos) => {
+          if (!this.journeySetupMap || !pos) return;
+          this.journeySetupMap.updateUserPosition(pos, !userManuallyPanned);
+          if (badge && badgeText) {
+            badge.className = 'locshare-map-status-badge state-active';
+            badgeText.textContent = 'Current location';
+          }
+          if (this.journeySetupMap) this.journeySetupMap.hideState();
+        });
+
+        if (initialDest && Array.isArray(initialDest.coordinates) && initialDest.coordinates.length === 2) {
+          setTimeout(() => {
+            this.setJourneySetupDestination(initialDest.name || 'Destination', initialDest.coordinates, true);
+          }, 400);
+        }
+      } catch (err) {
+        console.error('[SafetyLiveSync] Journey setup map error:', err);
+        if (badge && badgeText) {
+          badge.className = 'locshare-map-status-badge state-unavailable';
+          badgeText.textContent = 'Map initializing';
+        }
+      }
+    }
+
+    async setJourneySetupDestination(name, lngLat, fitBounds = true) {
+      if (!this.journeySetupMap || !Array.isArray(lngLat) || lngLat.length < 2) return null;
+      this.journeySetupMap.setContactMarker('destination', name || 'Destination', lngLat, '#2DD4BF');
+
+      const pos = window.locationService?.lastPosition;
+      if (pos && window.safetyRoutingService) {
+        try {
+          const origin = [pos.longitude, pos.latitude];
+          const routeData = await window.safetyRoutingService.calculateRoute(origin, lngLat, { destName: name });
+          if (routeData && routeData.coordinates) {
+            this.journeySetupMap.setRouteCoordinates(routeData.coordinates, fitBounds);
+            return routeData;
+          }
+        } catch (_) {}
+      }
+
+      if (fitBounds && this.journeySetupMap.map) {
+        this.journeySetupMap.map.easeTo({ center: lngLat, zoom: 14, duration: 700 });
+      }
+      return null;
+    }
+
+    stopJourneySetupMap() {
+      if (this.unsubLocationJourneySetup) {
+        this.unsubLocationJourneySetup();
+        this.unsubLocationJourneySetup = null;
+      }
+      if (this.journeySetupMap) {
+        this.journeySetupMap.destroy();
+        this.journeySetupMap = null;
+      }
+    }
+
+    async startJourney(destinationName = 'Destination', trustedContact = 'Emergency contact', destinationCoords = null) {
+      this.stopJourneySetupMap();
       console.log('[SafetyLiveSync] Starting Journey to:', destinationName, 'with contact:', trustedContact);
 
       const container = document.getElementById('journeyMapInteractiveCanvas');

@@ -1,0 +1,2106 @@
+[
+  {
+    "path": "vercel-labs/skills/find-skills",
+    "skillName": "find-skills",
+    "repo": "vercel-labs/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "vercel-labs/skills",
+    "skillName": "skills",
+    "repo": "vercel-labs/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "heygen-com/hyperframes/hyperframes-cli",
+    "skillName": "hyperframes-cli",
+    "repo": "heygen-com/hyperframes",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "heygen-com/hyperframes",
+    "skillName": "hyperframes",
+    "repo": "heygen-com/hyperframes",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "vercel-labs/agent-browser/agent-browser",
+    "skillName": "agent-browser",
+    "repo": "vercel-labs/agent-browser",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "vercel-labs/agent-browser",
+    "skillName": "agent-browser",
+    "repo": "vercel-labs/agent-browser",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "heygen-com/hyperframes/hyperframes",
+    "skillName": "hyperframes",
+    "repo": "heygen-com/hyperframes",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/grill-me",
+    "skillName": "grill-me",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills",
+    "skillName": "skills",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "heygen-com/hyperframes/media-use",
+    "skillName": "media-use",
+    "repo": "heygen-com/hyperframes",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "heygen-com/hyperframes/hyperframes-registry",
+    "skillName": "hyperframes-registry",
+    "repo": "heygen-com/hyperframes",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/grill-with-docs",
+    "skillName": "grill-with-docs",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/improve-codebase-architecture",
+    "skillName": "improve-codebase-architecture",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/tdd",
+    "skillName": "tdd",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/setup-matt-pocock-skills",
+    "skillName": "setup-matt-pocock-skills",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/handoff",
+    "skillName": "handoff",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/grilling",
+    "skillName": "grilling",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "anthropics/skills/frontend-design",
+    "skillName": "frontend-design",
+    "repo": "anthropics/skills",
+    "inGemini": true,
+    "inClaude": true,
+    "inAgents": false
+  },
+  {
+    "path": "anthropics/skills",
+    "skillName": "skills",
+    "repo": "anthropics/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/triage",
+    "skillName": "triage",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/prototype",
+    "skillName": "prototype",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/teach",
+    "skillName": "teach",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/domain-modeling",
+    "skillName": "domain-modeling",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/codebase-design",
+    "skillName": "codebase-design",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "heygen-com/hyperframes/hyperframes-animation",
+    "skillName": "hyperframes-animation",
+    "repo": "heygen-com/hyperframes",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/diagnosing-bugs",
+    "skillName": "diagnosing-bugs",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/code-review",
+    "skillName": "code-review",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "heygen-com/hyperframes/hyperframes-core",
+    "skillName": "hyperframes-core",
+    "repo": "heygen-com/hyperframes",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/implement",
+    "skillName": "implement",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "heygen-com/hyperframes/hyperframes-creative",
+    "skillName": "hyperframes-creative",
+    "repo": "heygen-com/hyperframes",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/ask-matt",
+    "skillName": "ask-matt",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/to-spec",
+    "skillName": "to-spec",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/wayfinder",
+    "skillName": "wayfinder",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/to-tickets",
+    "skillName": "to-tickets",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/research",
+    "skillName": "research",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "leonxlnx/taste-skill/design-taste-frontend",
+    "skillName": "design-taste-frontend",
+    "repo": "leonxlnx/taste-skill",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "leonxlnx/taste-skill",
+    "skillName": "taste-skill",
+    "repo": "leonxlnx/taste-skill",
+    "inGemini": true,
+    "inClaude": true,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/microsoft-foundry",
+    "skillName": "microsoft-foundry",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills",
+    "skillName": "azure-skills",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/azure-diagnostics",
+    "skillName": "azure-diagnostics",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/azure-prepare",
+    "skillName": "azure-prepare",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/azure-ai",
+    "skillName": "azure-ai",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/azure-deploy",
+    "skillName": "azure-deploy",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/azure-validate",
+    "skillName": "azure-validate",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/azure-storage",
+    "skillName": "azure-storage",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/azure-compliance",
+    "skillName": "azure-compliance",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/appinsights-instrumentation",
+    "skillName": "appinsights-instrumentation",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/azure-resource-lookup",
+    "skillName": "azure-resource-lookup",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/azure-resource-visualizer",
+    "skillName": "azure-resource-visualizer",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/entra-app-registration",
+    "skillName": "entra-app-registration",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/azure-kusto",
+    "skillName": "azure-kusto",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/azure-aigateway",
+    "skillName": "azure-aigateway",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/azure-messaging",
+    "skillName": "azure-messaging",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "heygen-com/hyperframes/hyperframes-keyframes",
+    "skillName": "hyperframes-keyframes",
+    "repo": "heygen-com/hyperframes",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/azure-compute",
+    "skillName": "azure-compute",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/azure-skills/azure-cloud-migrate",
+    "skillName": "azure-cloud-migrate",
+    "repo": "microsoft/azure-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "heygen-com/hyperframes/remotion-to-hyperframes",
+    "skillName": "remotion-to-hyperframes",
+    "repo": "heygen-com/hyperframes",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "anthropics/skills/mcp-builder",
+    "skillName": "mcp-builder",
+    "repo": "anthropics/skills",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "anthropics/skills/pdf",
+    "skillName": "pdf",
+    "repo": "anthropics/skills",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "anthropics/skills/canvas-design",
+    "skillName": "canvas-design",
+    "repo": "anthropics/skills",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "sickn33/agentic-awesome-skills/playwright-skill",
+    "skillName": "playwright-skill",
+    "repo": "sickn33/agentic-awesome-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "composiohq/awesome-claude-skills/content-research-writer",
+    "skillName": "content-research-writer",
+    "repo": "composiohq/awesome-claude-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "addyosmani/agent-skills/context-engineering",
+    "skillName": "context-engineering",
+    "repo": "addyosmani/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "supabase/agent-skills/supabase",
+    "skillName": "supabase",
+    "repo": "supabase/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "supabase/agent-skills",
+    "skillName": "agent-skills",
+    "repo": "supabase/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "get-convex/agent-skills/convex-quickstart",
+    "skillName": "convex-quickstart",
+    "repo": "get-convex/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "get-convex/agent-skills",
+    "skillName": "agent-skills",
+    "repo": "get-convex/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "get-convex/agent-skills/convex-create-component",
+    "skillName": "convex-create-component",
+    "repo": "get-convex/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "cloudflare/skills/durable-objects",
+    "skillName": "durable-objects",
+    "repo": "cloudflare/skills",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "cloudflare/skills",
+    "skillName": "skills",
+    "repo": "cloudflare/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "get-convex/agent-skills/convex",
+    "skillName": "convex",
+    "repo": "get-convex/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mcollina/skills/fastify-best-practices",
+    "skillName": "fastify-best-practices",
+    "repo": "mcollina/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mcollina/skills",
+    "skillName": "skills",
+    "repo": "mcollina/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "get-convex/agent-skills/convex-performance-audit",
+    "skillName": "convex-performance-audit",
+    "repo": "get-convex/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "get-convex/agent-skills/convex-setup-auth",
+    "skillName": "convex-setup-auth",
+    "repo": "get-convex/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "addyosmani/agent-skills/api-and-interface-design",
+    "skillName": "api-and-interface-design",
+    "repo": "addyosmani/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "addyosmani/agent-skills",
+    "skillName": "agent-skills",
+    "repo": "addyosmani/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "clerk/skills/clerk-orgs",
+    "skillName": "clerk-orgs",
+    "repo": "clerk/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "clerk/skills",
+    "skillName": "skills",
+    "repo": "clerk/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/nodejs-backend-patterns",
+    "skillName": "nodejs-backend-patterns",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents",
+    "skillName": "agents",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "samber/cc-skills-golang/golang-grpc",
+    "skillName": "golang-grpc",
+    "repo": "samber/cc-skills-golang",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "samber/cc-skills-golang",
+    "skillName": "cc-skills-golang",
+    "repo": "samber/cc-skills-golang",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "samber/cc-skills-golang/golang-graphql",
+    "skillName": "golang-graphql",
+    "repo": "samber/cc-skills-golang",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "sanity-io/agent-toolkit/sanity-best-practices",
+    "skillName": "sanity-best-practices",
+    "repo": "sanity-io/agent-toolkit",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "sanity-io/agent-toolkit",
+    "skillName": "agent-toolkit",
+    "repo": "sanity-io/agent-toolkit",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "caffeinelabs/skills/extension-http-outcalls",
+    "skillName": "extension-http-outcalls",
+    "repo": "caffeinelabs/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "caffeinelabs/skills",
+    "skillName": "skills",
+    "repo": "caffeinelabs/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "caffeinelabs/skills/extension-oql",
+    "skillName": "extension-oql",
+    "repo": "caffeinelabs/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "cloudflare/skills/sandbox-sdk",
+    "skillName": "sandbox-sdk",
+    "repo": "cloudflare/skills",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "kadajett/agent-nestjs-skills/nestjs-best-practices",
+    "skillName": "nestjs-best-practices",
+    "repo": "kadajett/agent-nestjs-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "kadajett/agent-nestjs-skills",
+    "skillName": "agent-nestjs-skills",
+    "repo": "kadajett/agent-nestjs-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/api-design-principles",
+    "skillName": "api-design-principles",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/fastapi-templates",
+    "skillName": "fastapi-templates",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/architecture-patterns",
+    "skillName": "architecture-patterns",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "googlechrome/modern-web-guidance/chrome-extensions",
+    "skillName": "chrome-extensions",
+    "repo": "googlechrome/modern-web-guidance",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "googlechrome/modern-web-guidance",
+    "skillName": "modern-web-guidance",
+    "repo": "googlechrome/modern-web-guidance",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/dotnet-backend-patterns",
+    "skillName": "dotnet-backend-patterns",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "jeffallan/claude-skills/golang-pro",
+    "skillName": "golang-pro",
+    "repo": "jeffallan/claude-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "jeffallan/claude-skills",
+    "skillName": "claude-skills",
+    "repo": "jeffallan/claude-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "runpod/runpod-plugins-official/runpodctl",
+    "skillName": "runpodctl",
+    "repo": "runpod/runpod-plugins-official",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "runpod/runpod-plugins-official",
+    "skillName": "runpod-plugins-official",
+    "repo": "runpod/runpod-plugins-official",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "fastapi/fastapi/fastapi",
+    "skillName": "fastapi",
+    "repo": "fastapi/fastapi",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "fastapi/fastapi",
+    "skillName": "fastapi",
+    "repo": "fastapi/fastapi",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "runpod/runpod-plugins-official/runpod",
+    "skillName": "runpod",
+    "repo": "runpod/runpod-plugins-official",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "runpod/runpod-plugins-official/runpod-usage",
+    "skillName": "runpod-usage",
+    "repo": "runpod/runpod-plugins-official",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "clerk/skills/clerk-astro-patterns",
+    "skillName": "clerk-astro-patterns",
+    "repo": "clerk/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "clerk/skills/clerk-nuxt-patterns",
+    "skillName": "clerk-nuxt-patterns",
+    "repo": "clerk/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "elysiajs/skills/elysiajs",
+    "skillName": "elysiajs",
+    "repo": "elysiajs/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "elysiajs/skills",
+    "skillName": "skills",
+    "repo": "elysiajs/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "runpod/runpod-plugins-official/flash",
+    "skillName": "flash",
+    "repo": "runpod/runpod-plugins-official",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/microservices-patterns",
+    "skillName": "microservices-patterns",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mindrally/skills/fastapi-python",
+    "skillName": "fastapi-python",
+    "repo": "mindrally/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mindrally/skills",
+    "skillName": "skills",
+    "repo": "mindrally/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "sickn33/agentic-awesome-skills/nodejs-best-practices",
+    "skillName": "nodejs-best-practices",
+    "repo": "sickn33/agentic-awesome-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "sickn33/agentic-awesome-skills",
+    "skillName": "agentic-awesome-skills",
+    "repo": "sickn33/agentic-awesome-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "tencentcloudbase/cloudbase-skills/cloudbase",
+    "skillName": "cloudbase",
+    "repo": "tencentcloudbase/cloudbase-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "tencentcloudbase/cloudbase-skills",
+    "skillName": "cloudbase-skills",
+    "repo": "tencentcloudbase/cloudbase-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "yuan1z0825/nature-skills/nature-downloader",
+    "skillName": "nature-downloader",
+    "repo": "yuan1z0825/nature-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "yuan1z0825/nature-skills",
+    "skillName": "nature-skills",
+    "repo": "yuan1z0825/nature-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "nomadamas/k-skill/seoul-subway-arrival",
+    "skillName": "seoul-subway-arrival",
+    "repo": "nomadamas/k-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "nomadamas/k-skill",
+    "skillName": "k-skill",
+    "repo": "nomadamas/k-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/workflow-orchestration-patterns",
+    "skillName": "workflow-orchestration-patterns",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "yusukebe/hono-skill/hono",
+    "skillName": "hono",
+    "repo": "yusukebe/hono-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "yusukebe/hono-skill",
+    "skillName": "hono-skill",
+    "repo": "yusukebe/hono-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "nomadamas/k-skill/naver-news-search",
+    "skillName": "naver-news-search",
+    "repo": "nomadamas/k-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/python-background-jobs",
+    "skillName": "python-background-jobs",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "rohitg00/agentmemory/agentmemory-rest-api",
+    "skillName": "agentmemory-rest-api",
+    "repo": "rohitg00/agentmemory",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "rohitg00/agentmemory",
+    "skillName": "agentmemory",
+    "repo": "rohitg00/agentmemory",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "msw-git/msw-ai-coding-plugins-official/msw-search",
+    "skillName": "msw-search",
+    "repo": "msw-git/msw-ai-coding-plugins-official",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "msw-git/msw-ai-coding-plugins-official",
+    "skillName": "msw-ai-coding-plugins-official",
+    "repo": "msw-git/msw-ai-coding-plugins-official",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/cqrs-implementation",
+    "skillName": "cqrs-implementation",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "supabase/server/supabase-server",
+    "skillName": "supabase-server",
+    "repo": "supabase/server",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "supabase/server",
+    "skillName": "server",
+    "repo": "supabase/server",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/event-store-design",
+    "skillName": "event-store-design",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "nomadamas/k-skill/express-bus-booking",
+    "skillName": "express-bus-booking",
+    "repo": "nomadamas/k-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/saga-orchestration",
+    "skillName": "saga-orchestration",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "nomadamas/k-skill/kstartup-search",
+    "skillName": "kstartup-search",
+    "repo": "nomadamas/k-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "firebase/agent-skills/firebase-auth-basics",
+    "skillName": "firebase-auth-basics",
+    "repo": "firebase/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "firebase/agent-skills",
+    "skillName": "agent-skills",
+    "repo": "firebase/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "firebase/agent-skills/firebase-security-rules-auditor",
+    "skillName": "firebase-security-rules-auditor",
+    "repo": "firebase/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "better-auth/skills/better-auth-best-practices",
+    "skillName": "better-auth-best-practices",
+    "repo": "better-auth/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "better-auth/skills",
+    "skillName": "skills",
+    "repo": "better-auth/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "cloudflare/security-audit-skill/security-audit",
+    "skillName": "security-audit",
+    "repo": "cloudflare/security-audit-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "cloudflare/security-audit-skill",
+    "skillName": "security-audit-skill",
+    "repo": "cloudflare/security-audit-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "cloudflare/skills/cloudflare-one",
+    "skillName": "cloudflare-one",
+    "repo": "cloudflare/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "cloudflare/skills/turnstile-spin",
+    "skillName": "turnstile-spin",
+    "repo": "cloudflare/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "cloudflare/skills/cloudflare-one-migrations",
+    "skillName": "cloudflare-one-migrations",
+    "repo": "cloudflare/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "addyosmani/agent-skills/security-and-hardening",
+    "skillName": "security-and-hardening",
+    "repo": "addyosmani/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "clerk/skills/clerk-setup",
+    "skillName": "clerk-setup",
+    "repo": "clerk/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "clerk/skills/clerk-backend-api",
+    "skillName": "clerk-backend-api",
+    "repo": "clerk/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "better-auth/skills/better-auth-security-best-practices",
+    "skillName": "better-auth-security-best-practices",
+    "repo": "better-auth/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "better-auth/skills/email-and-password-best-practices",
+    "skillName": "email-and-password-best-practices",
+    "repo": "better-auth/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "samber/cc-skills-golang/golang-security",
+    "skillName": "golang-security",
+    "repo": "samber/cc-skills-golang",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "better-auth/skills/organization-best-practices",
+    "skillName": "organization-best-practices",
+    "repo": "better-auth/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "better-auth/skills/two-factor-authentication-best-practices",
+    "skillName": "two-factor-authentication-best-practices",
+    "repo": "better-auth/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "clerk/skills/clerk-cli",
+    "skillName": "clerk-cli",
+    "repo": "clerk/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "caffeinelabs/skills/extension-authorization",
+    "skillName": "extension-authorization",
+    "repo": "caffeinelabs/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "caffeinelabs/skills/extension-user-approval",
+    "skillName": "extension-user-approval",
+    "repo": "caffeinelabs/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "clerk/skills/clerk",
+    "skillName": "clerk",
+    "repo": "clerk/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "googleworkspace/cli/gws-modelarmor",
+    "skillName": "gws-modelarmor",
+    "repo": "googleworkspace/cli",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "googleworkspace/cli",
+    "skillName": "cli",
+    "repo": "googleworkspace/cli",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "googleworkspace/cli/gws-modelarmor-create-template",
+    "skillName": "gws-modelarmor-create-template",
+    "repo": "googleworkspace/cli",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "googleworkspace/cli/gws-modelarmor-sanitize-prompt",
+    "skillName": "gws-modelarmor-sanitize-prompt",
+    "repo": "googleworkspace/cli",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "googleworkspace/cli/gws-modelarmor-sanitize-response",
+    "skillName": "gws-modelarmor-sanitize-response",
+    "repo": "googleworkspace/cli",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/security-requirement-extraction",
+    "skillName": "security-requirement-extraction",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "getsentry/skills/security-review",
+    "skillName": "security-review",
+    "repo": "getsentry/skills",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "getsentry/skills",
+    "skillName": "skills",
+    "repo": "getsentry/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/stride-analysis-patterns",
+    "skillName": "stride-analysis-patterns",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/threat-mitigation-mapping",
+    "skillName": "threat-mitigation-mapping",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/auth-implementation-patterns",
+    "skillName": "auth-implementation-patterns",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "useai-pro/openclaw-skills-security/skill-vetter",
+    "skillName": "skill-vetter",
+    "repo": "useai-pro/openclaw-skills-security",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "useai-pro/openclaw-skills-security",
+    "skillName": "openclaw-skills-security",
+    "repo": "useai-pro/openclaw-skills-security",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/attack-tree-construction",
+    "skillName": "attack-tree-construction",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "google/skills/google-cloud-recipe-auth",
+    "skillName": "google-cloud-recipe-auth",
+    "repo": "google/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "google/skills",
+    "skillName": "skills",
+    "repo": "google/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "google/skills/google-cloud-waf-security",
+    "skillName": "google-cloud-waf-security",
+    "repo": "google/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/solidity-security",
+    "skillName": "solidity-security",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/gdpr-data-handling",
+    "skillName": "gdpr-data-handling",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "better-auth/skills/create-auth",
+    "skillName": "create-auth",
+    "repo": "better-auth/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/k8s-security-policies",
+    "skillName": "k8s-security-policies",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "clerk/skills/clerk-chrome-extension-patterns",
+    "skillName": "clerk-chrome-extension-patterns",
+    "repo": "clerk/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "samber/cc-skills-golang/golang-pkg-go-dev",
+    "skillName": "golang-pkg-go-dev",
+    "repo": "samber/cc-skills-golang",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/secrets-management",
+    "skillName": "secrets-management",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/protocol-reverse-engineering",
+    "skillName": "protocol-reverse-engineering",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "openai/skills/security-best-practices",
+    "skillName": "security-best-practices",
+    "repo": "openai/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "openai/skills",
+    "skillName": "skills",
+    "repo": "openai/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "samber/cc-skills-golang/golang-gopls",
+    "skillName": "golang-gopls",
+    "repo": "samber/cc-skills-golang",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "nomadamas/k-skill/household-waste-info",
+    "skillName": "household-waste-info",
+    "repo": "nomadamas/k-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "nomadamas/k-skill/mfds-food-safety",
+    "skillName": "mfds-food-safety",
+    "repo": "nomadamas/k-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "nomadamas/k-skill/mfds-drug-safety",
+    "skillName": "mfds-drug-safety",
+    "repo": "nomadamas/k-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "binance/binance-skills-hub/query-token-audit",
+    "skillName": "query-token-audit",
+    "repo": "binance/binance-skills-hub",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "binance/binance-skills-hub",
+    "skillName": "binance-skills-hub",
+    "repo": "binance/binance-skills-hub",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "nomadamas/k-skill/korean-privacy-terms",
+    "skillName": "korean-privacy-terms",
+    "repo": "nomadamas/k-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/binary-analysis-patterns",
+    "skillName": "binary-analysis-patterns",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "trailofbits/skills/differential-review",
+    "skillName": "differential-review",
+    "repo": "trailofbits/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "trailofbits/skills",
+    "skillName": "skills",
+    "repo": "trailofbits/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/migrate-to-shoehorn",
+    "skillName": "migrate-to-shoehorn",
+    "repo": "mattpocock/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "obra/superpowers/test-driven-development",
+    "skillName": "test-driven-development",
+    "repo": "obra/superpowers",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "obra/superpowers",
+    "skillName": "superpowers",
+    "repo": "obra/superpowers",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/playwright-cli/playwright-cli",
+    "skillName": "playwright-cli",
+    "repo": "microsoft/playwright-cli",
+    "inGemini": true,
+    "inClaude": true,
+    "inAgents": false
+  },
+  {
+    "path": "microsoft/playwright-cli",
+    "skillName": "playwright-cli",
+    "repo": "microsoft/playwright-cli",
+    "inGemini": true,
+    "inClaude": true,
+    "inAgents": false
+  },
+  {
+    "path": "anthropics/skills/webapp-testing",
+    "skillName": "webapp-testing",
+    "repo": "anthropics/skills",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "mattpocock/skills/qa",
+    "skillName": "qa",
+    "repo": "mattpocock/skills",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "currents-dev/playwright-best-practices-skill/playwright-best-practices",
+    "skillName": "playwright-best-practices",
+    "repo": "currents-dev/playwright-best-practices-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "currents-dev/playwright-best-practices-skill",
+    "skillName": "playwright-best-practices-skill",
+    "repo": "currents-dev/playwright-best-practices-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "addyosmani/agent-skills/test-driven-development",
+    "skillName": "test-driven-development",
+    "repo": "addyosmani/agent-skills",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "addyosmani/agent-skills/browser-testing-with-devtools",
+    "skillName": "browser-testing-with-devtools",
+    "repo": "addyosmani/agent-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "momentic-ai/skills/momentic-test",
+    "skillName": "momentic-test",
+    "repo": "momentic-ai/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "momentic-ai/skills",
+    "skillName": "skills",
+    "repo": "momentic-ai/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "momentic-ai/skills/momentic-result-classification",
+    "skillName": "momentic-result-classification",
+    "repo": "momentic-ai/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "momentic-ai/skills/momentic-mobile-test",
+    "skillName": "momentic-mobile-test",
+    "repo": "momentic-ai/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "antfu/skills/vitest",
+    "skillName": "vitest",
+    "repo": "antfu/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "antfu/skills",
+    "skillName": "skills",
+    "repo": "antfu/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "clerk/skills/clerk-testing",
+    "skillName": "clerk-testing",
+    "repo": "clerk/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "samber/cc-skills-golang/golang-testing",
+    "skillName": "golang-testing",
+    "repo": "samber/cc-skills-golang",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "limrun-inc/skills/limrun-detox-testing",
+    "skillName": "limrun-detox-testing",
+    "repo": "limrun-inc/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "limrun-inc/skills",
+    "skillName": "skills",
+    "repo": "limrun-inc/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "samber/cc-skills-golang/golang-stretchr-testify",
+    "skillName": "golang-stretchr-testify",
+    "repo": "samber/cc-skills-golang",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/python-testing-patterns",
+    "skillName": "python-testing-patterns",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "flutter/agent-plugins/flutter-add-widget-test",
+    "skillName": "flutter-add-widget-test",
+    "repo": "flutter/agent-plugins",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "flutter/agent-plugins",
+    "skillName": "agent-plugins",
+    "repo": "flutter/agent-plugins",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "flutter/agent-plugins/flutter-add-integration-test",
+    "skillName": "flutter-add-integration-test",
+    "repo": "flutter/agent-plugins",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "software-mansion/argent/argent-test-ui-flow",
+    "skillName": "argent-test-ui-flow",
+    "repo": "software-mansion/argent",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "software-mansion/argent",
+    "skillName": "argent",
+    "repo": "software-mansion/argent",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "software-mansion/argent/argent-screenshot-diff",
+    "skillName": "argent-screenshot-diff",
+    "repo": "software-mansion/argent",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "firecrawl/firecrawl-workflows/firecrawl-qa",
+    "skillName": "firecrawl-qa",
+    "repo": "firecrawl/firecrawl-workflows",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "firecrawl/firecrawl-workflows",
+    "skillName": "firecrawl-workflows",
+    "repo": "firecrawl/firecrawl-workflows",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/e2e-testing-patterns",
+    "skillName": "e2e-testing-patterns",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "dart-lang/skills/dart-add-unit-test",
+    "skillName": "dart-add-unit-test",
+    "repo": "dart-lang/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "dart-lang/skills",
+    "skillName": "skills",
+    "repo": "dart-lang/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/javascript-testing-patterns",
+    "skillName": "javascript-testing-patterns",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "dart-lang/skills/dart-collect-coverage",
+    "skillName": "dart-collect-coverage",
+    "repo": "dart-lang/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "dart-lang/skills/dart-generate-test-mocks",
+    "skillName": "dart-generate-test-mocks",
+    "repo": "dart-lang/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "dart-lang/skills/dart-migrate-to-checks-package",
+    "skillName": "dart-migrate-to-checks-package",
+    "repo": "dart-lang/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "citrolabs/ego-lite/ego-browser",
+    "skillName": "ego-browser",
+    "repo": "citrolabs/ego-lite",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "citrolabs/ego-lite",
+    "skillName": "ego-lite",
+    "repo": "citrolabs/ego-lite",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "bmad-code-org/bmad-method/bmad-qa-generate-e2e-tests",
+    "skillName": "bmad-qa-generate-e2e-tests",
+    "repo": "bmad-code-org/bmad-method",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "bmad-code-org/bmad-method",
+    "skillName": "bmad-method",
+    "repo": "bmad-code-org/bmad-method",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "github/awesome-copilot/playwright-generate-test",
+    "skillName": "playwright-generate-test",
+    "repo": "github/awesome-copilot",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "github/awesome-copilot",
+    "skillName": "awesome-copilot",
+    "repo": "github/awesome-copilot",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "antfu/skills/vue-testing-best-practices",
+    "skillName": "vue-testing-best-practices",
+    "repo": "antfu/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "vuejs-ai/skills/vue-testing-best-practices",
+    "skillName": "vue-testing-best-practices",
+    "repo": "vuejs-ai/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "vuejs-ai/skills",
+    "skillName": "skills",
+    "repo": "vuejs-ai/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "github/awesome-copilot/playwright-explore-website",
+    "skillName": "playwright-explore-website",
+    "repo": "github/awesome-copilot",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "github/awesome-copilot/javascript-typescript-jest",
+    "skillName": "javascript-typescript-jest",
+    "repo": "github/awesome-copilot",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "momentic-ai/skills/momentic-explore-prompt",
+    "skillName": "momentic-explore-prompt",
+    "repo": "momentic-ai/skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "nomadamas/k-skill/korean-spell-check",
+    "skillName": "korean-spell-check",
+    "repo": "nomadamas/k-skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "github/awesome-copilot/pytest-coverage",
+    "skillName": "pytest-coverage",
+    "repo": "github/awesome-copilot",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "github/awesome-copilot/webapp-testing",
+    "skillName": "webapp-testing",
+    "repo": "github/awesome-copilot",
+    "inGemini": true,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "github/awesome-copilot/java-junit",
+    "skillName": "java-junit",
+    "repo": "github/awesome-copilot",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/bats-testing-patterns",
+    "skillName": "bats-testing-patterns",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/temporal-python-testing",
+    "skillName": "temporal-python-testing",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/web3-testing",
+    "skillName": "web3-testing",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "wshobson/agents/screen-reader-testing",
+    "skillName": "screen-reader-testing",
+    "repo": "wshobson/agents",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "twostraws/Swift-Testing-Agent-Skill/swift-testing-pro",
+    "skillName": "swift-testing-pro",
+    "repo": "twostraws/Swift-Testing-Agent-Skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "twostraws/Swift-Testing-Agent-Skill",
+    "skillName": "Swift-Testing-Agent-Skill",
+    "repo": "twostraws/Swift-Testing-Agent-Skill",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "github/awesome-copilot/csharp-xunit",
+    "skillName": "csharp-xunit",
+    "repo": "github/awesome-copilot",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "cypress-io/ai-toolkit/cypress-author",
+    "skillName": "cypress-author",
+    "repo": "cypress-io/ai-toolkit",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "cypress-io/ai-toolkit",
+    "skillName": "ai-toolkit",
+    "repo": "cypress-io/ai-toolkit",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "github/awesome-copilot/scoutqa-test",
+    "skillName": "scoutqa-test",
+    "repo": "github/awesome-copilot",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "langchain-ai/langchain-skills/swarm",
+    "skillName": "swarm",
+    "repo": "langchain-ai/langchain-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  },
+  {
+    "path": "langchain-ai/langchain-skills",
+    "skillName": "langchain-skills",
+    "repo": "langchain-ai/langchain-skills",
+    "inGemini": false,
+    "inClaude": false,
+    "inAgents": false
+  }
+]

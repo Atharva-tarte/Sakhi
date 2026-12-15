@@ -8,7 +8,11 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.util.Base64;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 import android.location.Location;
 import android.location.LocationListener;
 import android.location.LocationManager;
@@ -89,9 +93,47 @@ public class NativeSafetyPlugin extends Plugin {
     private LocationListener continuousNetListener = null;
     private LocationListener continuousGpsListener = null;
     private LocationListener continuousFusedListener = null;
+    private BroadcastReceiver notificationStopReceiver = null;
     private static final Set<String> INDIAN_EMERGENCY_NUMBERS = new HashSet<>(
         Arrays.asList("112", "100", "101", "102", "108", "1091", "181", "1098", "911")
     );
+
+    @Override
+    public void load() {
+        super.load();
+        registerNotificationStopReceiver();
+    }
+
+    @Override
+    protected void handleOnDestroy() {
+        if (notificationStopReceiver != null) {
+            try {
+                getContext().unregisterReceiver(notificationStopReceiver);
+            } catch (Exception ignored) {}
+            notificationStopReceiver = null;
+        }
+        super.handleOnDestroy();
+    }
+
+    private void registerNotificationStopReceiver() {
+        if (notificationStopReceiver != null) return;
+        notificationStopReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                if (intent != null && SafetyForegroundService.BROADCAST_MODE_STOPPED.equals(intent.getAction())) {
+                    String mode = intent.getStringExtra("mode");
+                    if (mode != null && !mode.isEmpty()) {
+                        JSObject data = new JSObject();
+                        data.put("mode", mode);
+                        data.put("timestamp", System.currentTimeMillis());
+                        notifyListeners("notificationModeStopped", data);
+                    }
+                }
+            }
+        };
+        IntentFilter filter = new IntentFilter(SafetyForegroundService.BROADCAST_MODE_STOPPED);
+        ContextCompat.registerReceiver(getContext(), notificationStopReceiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
+    }
 
     @PluginMethod
     public void isNative(PluginCall call) {
@@ -216,10 +258,15 @@ public class NativeSafetyPlugin extends Plugin {
             String accountName = result.getData().getStringExtra(AccountManager.KEY_ACCOUNT_NAME);
             String accountType = result.getData().getStringExtra(AccountManager.KEY_ACCOUNT_TYPE);
             if (accountName != null && !accountName.trim().isEmpty()) {
+                String cleanEmail = accountName.trim();
+                String photoUrl = resolveContactPhotoDataUrl(getContext(), cleanEmail);
                 JSObject ret = new JSObject();
                 ret.put("success", true);
-                ret.put("email", accountName.trim());
+                ret.put("email", cleanEmail);
                 ret.put("accountType", accountType != null ? accountType : "com.google");
+                if (photoUrl != null && !photoUrl.isEmpty()) {
+                    ret.put("photoUrl", photoUrl);
+                }
                 call.resolve(ret);
                 return;
             }
@@ -228,6 +275,85 @@ public class NativeSafetyPlugin extends Plugin {
         ret.put("success", false);
         ret.put("cancelled", true);
         call.resolve(ret);
+    }
+
+    @PluginMethod
+    public void getGoogleAccountPhoto(PluginCall call) {
+        String email = call.getString("email", "");
+        String photoUrl = resolveContactPhotoDataUrl(getContext(), email);
+        JSObject ret = new JSObject();
+        ret.put("success", photoUrl != null && !photoUrl.isEmpty());
+        if (photoUrl != null && !photoUrl.isEmpty()) {
+            ret.put("photoUrl", photoUrl);
+        }
+        call.resolve(ret);
+    }
+
+    private String resolveContactPhotoDataUrl(Context context, String email) {
+        if (context == null) return null;
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) {
+            return null;
+        }
+        String photoUriStr = null;
+
+        // 1. Try matching Email in Android Contacts (synced Google Contacts)
+        if (email != null && !email.trim().isEmpty()) {
+            String[] proj = new String[]{
+                ContactsContract.CommonDataKinds.Email.PHOTO_THUMBNAIL_URI,
+                ContactsContract.CommonDataKinds.Email.PHOTO_URI
+            };
+            try (Cursor c = context.getContentResolver().query(
+                ContactsContract.CommonDataKinds.Email.CONTENT_URI,
+                proj,
+                "LOWER(" + ContactsContract.CommonDataKinds.Email.ADDRESS + ") = ?",
+                new String[]{email.trim().toLowerCase()},
+                null
+            )) {
+                if (c != null && c.moveToFirst()) {
+                    photoUriStr = c.getString(0);
+                    if (photoUriStr == null) photoUriStr = c.getString(1);
+                }
+            } catch (Exception ignored) {}
+        }
+
+        // 2. Fallback to Android device owner "Me" Profile synced from primary Google account
+        if (photoUriStr == null) {
+            String[] profileProj = new String[]{
+                ContactsContract.Profile.PHOTO_THUMBNAIL_URI,
+                ContactsContract.Profile.PHOTO_URI
+            };
+            try (Cursor p = context.getContentResolver().query(
+                ContactsContract.Profile.CONTENT_URI,
+                profileProj,
+                null,
+                null,
+                null
+            )) {
+                if (p != null && p.moveToFirst()) {
+                    photoUriStr = p.getString(0);
+                    if (photoUriStr == null) photoUriStr = p.getString(1);
+                }
+            } catch (Exception ignored) {}
+        }
+
+        if (photoUriStr == null || photoUriStr.isEmpty()) return null;
+
+        try (InputStream is = context.getContentResolver().openInputStream(Uri.parse(photoUriStr))) {
+            if (is == null) return null;
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            byte[] chunk = new byte[4096];
+            int n;
+            int total = 0;
+            while ((n = is.read(chunk)) != -1 && total < 262144) {
+                buffer.write(chunk, 0, n);
+                total += n;
+            }
+            byte[] bytes = buffer.toByteArray();
+            if (bytes.length == 0) return null;
+            return "data:image/jpeg;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP);
+        } catch (Exception ignored) {
+            return null;
+        }
     }
 
     private JSObject buildPermissionsStatusObject(Context context) {
@@ -1282,6 +1408,68 @@ public class NativeSafetyPlugin extends Plugin {
         } catch (Exception e) {
             call.reject("Could not open a call or dialer: " + e.getMessage(), "CALL_FAILED");
         }
+    }
+
+    @PluginMethod
+    public void updateModeNotification(PluginCall call) {
+        Context context = getContext();
+        String mode = call.getString("mode", SafetyForegroundService.MODE_SOS);
+        boolean active = Boolean.TRUE.equals(call.getBoolean("active", false));
+        String title = call.getString("title", "");
+        String body = call.getString("body", "");
+        Long expiresAtObj = call.getLong("expiresAtMs", 0L);
+        long expiresAtMs = expiresAtObj != null ? expiresAtObj : 0L;
+
+        Intent intent = new Intent(context, SafetyForegroundService.class);
+        intent.setAction(SafetyForegroundService.ACTION_UPDATE_MODE);
+        intent.putExtra("mode", mode);
+        intent.putExtra("active", active);
+        intent.putExtra("title", title);
+        intent.putExtra("body", body);
+        intent.putExtra("expiresAtMs", expiresAtMs);
+
+        try {
+            if (active) {
+                ContextCompat.startForegroundService(context, intent);
+            } else {
+                context.startService(intent);
+            }
+            JSObject ret = new JSObject();
+            ret.put("success", true);
+            ret.put("mode", mode);
+            ret.put("active", active);
+            call.resolve(ret);
+        } catch (Exception e) {
+            JSObject ret = new JSObject();
+            ret.put("success", false);
+            ret.put("error", e.getMessage());
+            call.resolve(ret);
+        }
+    }
+
+    @PluginMethod
+    public void consumePendingNotificationStops(PluginCall call) {
+        SharedPreferences prefs = getContext().getSharedPreferences(SafetyForegroundService.PREFS_STOPS, Context.MODE_PRIVATE);
+        JSArray stops = new JSArray();
+        String[] modes = new String[]{
+            SafetyForegroundService.MODE_SOS,
+            SafetyForegroundService.MODE_TIMER,
+            SafetyForegroundService.MODE_JOURNEY
+        };
+        SharedPreferences.Editor ed = prefs.edit();
+        boolean changed = false;
+        for (String m : modes) {
+            long ts = prefs.getLong("stopped_" + m, 0L);
+            if (ts > 0L) {
+                stops.put(m);
+                ed.remove("stopped_" + m);
+                changed = true;
+            }
+        }
+        if (changed) ed.apply();
+        JSObject ret = new JSObject();
+        ret.put("stops", stops);
+        call.resolve(ret);
     }
 
     @PluginMethod

@@ -49,8 +49,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const cardSafetyTimer = document.getElementById('cardSafetyTimer');
   const cardJourneyMode = document.getElementById('cardJourneyMode');
   const cardEmergencyContacts = document.getElementById('cardEmergencyContacts');
-  const cardAiAssistant = document.getElementById('cardAiAssistant');
-  const btnChatNow = document.getElementById('btnChatNow');
   const btnSeeAll = document.getElementById('btnSeeAll');
   const btnSafetyCard = document.getElementById('btnSafetyCard');
   const btnNotifications = document.getElementById('btnNotifications');
@@ -59,9 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Drawers
   const drawerLocation = document.getElementById('drawerLocation');
   const drawerTimer = document.getElementById('drawerTimer');
-  const drawerJourney = document.getElementById('drawerJourney');
   const drawerContacts = document.getElementById('drawerContacts');
-  const drawerAi = document.getElementById('drawerAi');
 
   // Toast
   const toastNotification = document.getElementById('toastNotification');
@@ -110,31 +106,84 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // =========================================================================
-  // 0. USER PROFILE & NAME EXTRACTION CONTROLLER
+  // 0. USER PROFILE, AUTO-FILL & NAME EXTRACTION CONTROLLER
   // =========================================================================
   let currentUserProfile = {
-    name: 'Atharva Tarte',
-    email: 'atharvatarte3@gmail.com',
-    phone: '+91 98806 754836'
+    name: 'Sakhi User',
+    email: '',
+    phone: '',
+    photoUrl: ''
   };
+
+  function escapeHtml(string) {
+    const div = document.createElement('div');
+    div.innerText = string == null ? '' : String(string);
+    return div.innerHTML;
+  }
+
+  function lookupLocalUserByEmail(email) {
+    if (!email || typeof email !== 'string') return null;
+    try {
+      const target = email.trim().toLowerCase();
+      const users = JSON.parse(localStorage.getItem('sakhi_local_users') || '[]');
+      if (!Array.isArray(users)) return null;
+      return users.find(u => u && u.email && u.email.trim().toLowerCase() === target) || null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function persistLocalUserRecord(profile) {
+    if (!profile || !profile.email) return;
+    try {
+      let localUsers = [];
+      try {
+        localUsers = JSON.parse(localStorage.getItem('sakhi_local_users') || '[]');
+        if (!Array.isArray(localUsers)) localUsers = [];
+      } catch (_) {
+        localUsers = [];
+      }
+      const targetEmail = profile.email.trim().toLowerCase();
+      const idx = localUsers.findIndex(u => u && u.email && u.email.trim().toLowerCase() === targetEmail);
+      if (idx >= 0) {
+        localUsers[idx] = {
+          ...localUsers[idx],
+          name: profile.name || localUsers[idx].name,
+          email: profile.email.trim(),
+          phone: profile.phone || localUsers[idx].phone || '',
+          photoUrl: profile.photoUrl || localUsers[idx].photoUrl || '',
+          updatedAt: new Date().toISOString()
+        };
+      } else {
+        localUsers.push({
+          name: profile.name || extractDisplayNameFromIdentity('', profile.email),
+          email: profile.email.trim(),
+          phone: profile.phone || '',
+          photoUrl: profile.photoUrl || '',
+          createdAt: new Date().toISOString()
+        });
+      }
+      localStorage.setItem('sakhi_local_users', JSON.stringify(localUsers));
+    } catch (e) {
+      console.warn('[Profile] Local user sync notice:', e);
+    }
+  }
 
   function extractDisplayNameFromIdentity(rawName, email = '') {
     if (rawName && typeof rawName === 'string') {
       const cleanRaw = rawName.trim();
-      if (cleanRaw && cleanRaw.toLowerCase() !== 'guardian' && cleanRaw.toLowerCase() !== 'user') {
+      if (cleanRaw && cleanRaw.toLowerCase() !== 'guardian' && cleanRaw.toLowerCase() !== 'user' && cleanRaw.toLowerCase() !== 'sakhi user') {
         return cleanRaw.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
       }
     }
 
-    if (!email || typeof email !== 'string') {
-      return 'Atharva Tarte';
+    if (!email || typeof email !== 'string' || !email.includes('@')) {
+      return 'Sakhi User';
     }
 
     let userPart = email.split('@')[0].trim();
-    // Strip trailing or leading digits: e.g. 'atharvatarte3' -> 'atharvatarte'
     userPart = userPart.replace(/\d+/g, '');
 
-    // If separated by dots, underscores, dashes: e.g. 'atharva.tarte'
     if (/[-_.]/.test(userPart)) {
       const parts = userPart.split(/[-_.]+/).filter(Boolean);
       if (parts.length > 0) {
@@ -142,19 +191,17 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
-    // If camelCase: e.g. 'atharvaTarte' -> 'Atharva Tarte'
     const camelSplit = userPart.replace(/([a-z])([A-Z])/g, '$1 $2');
     if (camelSplit.includes(' ')) {
       return camelSplit.split(/\s+/).map(w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(' ');
     }
 
-    // Detect common Indian first names concatenated with surname, e.g. 'atharvatarte' -> 'Atharva Tarte'
     const commonPrefixes = ['atharva', 'aditya', 'rohit', 'priya', 'pooja', 'sneha', 'rahul', 'amit', 'neha', 'anjali', 'shreya', 'siddharth', 'sakshi'];
     for (const prefix of commonPrefixes) {
       if (userPart.toLowerCase().startsWith(prefix) && userPart.length > prefix.length) {
         const first = prefix;
         const rest = userPart.slice(prefix.length);
-        return (first.charAt(0).toUpperCase() + first.slice(1).toLowerCase()) + ' ' + 
+        return (first.charAt(0).toUpperCase() + first.slice(1).toLowerCase()) + ' ' +
                (rest.charAt(0).toUpperCase() + rest.slice(1).toLowerCase());
       }
     }
@@ -163,53 +210,159 @@ document.addEventListener('DOMContentLoaded', () => {
       return userPart.charAt(0).toUpperCase() + userPart.slice(1).toLowerCase();
     }
 
-    return 'Atharva Tarte';
+    return 'Sakhi User';
   }
 
-  function updateUserProfileDisplay(name, email, phone) {
-    if (!name) name = 'Atharva Tarte';
+  function applyProfileToEditInputs(profile) {
+    const p = profile || currentUserProfile || {};
+    const nameInput = document.getElementById('inputProfileName');
+    const emailInput = document.getElementById('inputProfileEmail');
+    const phoneInput = document.getElementById('inputProfilePhone');
+    const sourceNote = document.getElementById('profileEmailSourceNote');
+    const loginEmailInput = document.getElementById('authLoginEmail');
+
+    if (nameInput) nameInput.value = p.name && p.name !== 'Sakhi User' ? p.name : (p.email ? extractDisplayNameFromIdentity('', p.email) : '');
+    if (emailInput) emailInput.value = p.email || '';
+    if (phoneInput) phoneInput.value = p.phone || '';
+    if (loginEmailInput && !loginEmailInput.value && p.email) loginEmailInput.value = p.email;
+
+    if (sourceNote) {
+      if (p.email) {
+        sourceNote.textContent = `✓ Auto-filled from your signed-in account (${p.email}).`;
+        sourceNote.style.color = '#34D399';
+      } else {
+        sourceNote.textContent = 'Enter the email address for your safety vault profile.';
+        sourceNote.style.color = '';
+      }
+    }
+  }
+
+  function renderProfileAvatars(photoUrl, resolvedName, email) {
+    const cleanPhoto = (typeof photoUrl === 'string' && photoUrl.trim()) ? photoUrl.trim() : '';
+    const initial = ((resolvedName && resolvedName !== 'Sakhi User') ? resolvedName.charAt(0) : (email ? email.charAt(0) : 'S')).toUpperCase();
+
+    const headerBtn = document.getElementById('btnHeaderProfile');
+    const headerImg = document.getElementById('headerProfilePhotoImg');
+    const headerInit = document.getElementById('headerProfileInitial');
+    const headerSvg = document.getElementById('headerProfileFallbackSvg');
+
+    const cardImg = document.getElementById('profileAvatarPhotoImg');
+    const cardLetter = document.getElementById('profileAvatarLetter');
+    const drawerImg = document.getElementById('drawerProfilePhotoImg');
+    const drawerLetter = document.getElementById('drawerProfilePhotoLetter');
+
+    if (cardLetter) cardLetter.textContent = initial;
+    if (drawerLetter) drawerLetter.textContent = initial;
+
+    const showFallbackInitial = () => {
+      if (headerImg) headerImg.style.display = 'none';
+      if (cardImg) cardImg.style.display = 'none';
+      if (drawerImg) drawerImg.style.display = 'none';
+      if (cardLetter) cardLetter.style.display = 'block';
+      if (drawerLetter) drawerLetter.style.display = 'block';
+      if (headerBtn) headerBtn.classList.remove('has-photo');
+
+      if (email || (resolvedName && resolvedName !== 'Sakhi User')) {
+        if (headerInit) {
+          headerInit.textContent = initial;
+          headerInit.style.display = 'inline-block';
+        }
+        if (headerSvg) headerSvg.style.display = 'none';
+      } else {
+        if (headerInit) headerInit.style.display = 'none';
+        if (headerSvg) headerSvg.style.display = 'block';
+      }
+    };
+
+    if (cleanPhoto) {
+      [headerImg, cardImg, drawerImg].forEach(img => {
+        if (!img) return;
+        img.onerror = showFallbackInitial;
+        img.src = cleanPhoto;
+        img.style.display = 'block';
+      });
+      if (headerInit) headerInit.style.display = 'none';
+      if (headerSvg) headerSvg.style.display = 'none';
+      if (cardLetter) cardLetter.style.display = 'none';
+      if (drawerLetter) drawerLetter.style.display = 'none';
+      if (headerBtn) headerBtn.classList.add('has-photo');
+    } else {
+      showFallbackInitial();
+    }
+  }
+
+  function updateUserProfileDisplay(name, email, phone, photoUrl) {
+    const prevEmail = (currentUserProfile && currentUserProfile.email) ? currentUserProfile.email.trim().toLowerCase() : '';
+    const resolvedEmail = (typeof email === 'string' && email.trim())
+      ? email.trim()
+      : ((currentUserProfile && currentUserProfile.email) || '');
+    const emailChanged = Boolean(resolvedEmail && prevEmail && resolvedEmail.toLowerCase() !== prevEmail);
+
+    const resolvedName = (typeof name === 'string' && name.trim())
+      ? name.trim()
+      : (resolvedEmail ? extractDisplayNameFromIdentity('', resolvedEmail) : ((currentUserProfile && currentUserProfile.name) || 'Sakhi User'));
+
+    const storedMatch = lookupLocalUserByEmail(resolvedEmail);
+    let resolvedPhone = (typeof phone === 'string' && phone.trim()) ? phone.trim() : '';
+    if (!resolvedPhone && storedMatch && storedMatch.phone) {
+      resolvedPhone = storedMatch.phone.trim();
+    }
+    if (!resolvedPhone && !emailChanged && currentUserProfile && currentUserProfile.phone) {
+      resolvedPhone = currentUserProfile.phone;
+    }
+
+    let resolvedPhoto = (typeof photoUrl === 'string' && photoUrl.trim()) ? photoUrl.trim() : '';
+    if (!resolvedPhoto && storedMatch && storedMatch.photoUrl) {
+      resolvedPhoto = storedMatch.photoUrl.trim();
+    }
+    if (!resolvedPhoto && !emailChanged && currentUserProfile && currentUserProfile.photoUrl) {
+      resolvedPhoto = currentUserProfile.photoUrl;
+    }
+
     currentUserProfile = {
-      name: name,
-      email: email || (currentUserProfile && currentUserProfile.email) || '',
-      phone: phone || (currentUserProfile && currentUserProfile.phone) || ''
+      name: resolvedName,
+      email: resolvedEmail,
+      phone: resolvedPhone,
+      photoUrl: resolvedPhoto
     };
 
     try {
       localStorage.setItem('sakhi_user_profile', JSON.stringify(currentUserProfile));
+      persistLocalUserRecord(currentUserProfile);
     } catch (e) {
       console.warn('[Profile] Storage notice:', e);
     }
 
-    // 1. Home screen greeting: "Good evening, Atharva 👋"
+    // 1. Home screen greeting
     const greetingEl = document.getElementById('userGreetingName');
     if (greetingEl) {
-      const firstName = name.split(' ')[0] || name;
+      const firstName = resolvedName.split(' ')[0] || resolvedName;
       greetingEl.textContent = firstName;
     }
 
     // 2. Profile screen user name
     const profileNameEl = document.getElementById('profileUserName');
     if (profileNameEl) {
-      profileNameEl.textContent = name;
+      profileNameEl.textContent = resolvedName;
     }
 
     // 3. Profile screen user email
     const profileEmailEl = document.getElementById('profileUserEmail');
-    if (profileEmailEl && currentUserProfile.email) {
-      profileEmailEl.textContent = currentUserProfile.email;
+    if (profileEmailEl) {
+      profileEmailEl.textContent = currentUserProfile.email || 'Tap to add your email';
     }
 
     // 4. Profile screen user phone
     const profilePhoneEl = document.getElementById('profileUserPhone');
-    if (profilePhoneEl && currentUserProfile.phone) {
-      profilePhoneEl.textContent = currentUserProfile.phone;
+    if (profilePhoneEl) {
+      profilePhoneEl.textContent = currentUserProfile.phone || 'Tap to add phone number';
     }
 
-    // 5. Profile avatar initial
-    const avatarLetterEl = document.getElementById('profileAvatarLetter');
-    if (avatarLetterEl) {
-      avatarLetterEl.textContent = name.charAt(0).toUpperCase() || 'A';
-    }
+    // 5. Render header Google profile image / initial avatar + Profile card avatar
+    renderProfileAvatars(resolvedPhoto, resolvedName, currentUserProfile.email);
+
+    // 6. Keep Profile Edit Drawer & Auth inputs synchronized automatically
+    applyProfileToEditInputs(currentUserProfile);
   }
 
   function loadUserProfile() {
@@ -217,18 +370,312 @@ document.addEventListener('DOMContentLoaded', () => {
       const saved = localStorage.getItem('sakhi_user_profile');
       if (saved) {
         const parsed = JSON.parse(saved);
-        if (parsed && parsed.name) {
-          currentUserProfile = { ...currentUserProfile, ...parsed };
+        if (parsed && (parsed.name || parsed.email || parsed.phone || parsed.photoUrl)) {
+          currentUserProfile = {
+            name: parsed.name || (parsed.email ? extractDisplayNameFromIdentity('', parsed.email) : 'Sakhi User'),
+            email: parsed.email || '',
+            phone: parsed.phone || '',
+            photoUrl: parsed.photoUrl || ''
+          };
         }
       }
     } catch (e) {
       console.warn('[Profile] Load error:', e);
     }
-    updateUserProfileDisplay(currentUserProfile.name, currentUserProfile.email, currentUserProfile.phone);
+    updateUserProfileDisplay(currentUserProfile.name, currentUserProfile.email, currentUserProfile.phone, currentUserProfile.photoUrl);
+
+    if (currentUserProfile.email && !currentUserProfile.photoUrl &&
+        window.Capacitor?.Plugins?.NativeSafety?.getGoogleAccountPhoto) {
+      window.Capacitor.Plugins.NativeSafety.getGoogleAccountPhoto({ email: currentUserProfile.email })
+        .then(res => {
+          if (res && res.success && res.photoUrl) {
+            updateUserProfileDisplay(currentUserProfile.name, currentUserProfile.email, currentUserProfile.phone, res.photoUrl);
+          }
+        })
+        .catch(() => {});
+    }
   }
 
   // Load user profile immediately on startup
   loadUserProfile();
+
+  // Optional custom photo uploader inside Profile Edit drawer
+  const btnChangeProfilePhoto = document.getElementById('btnChangeProfilePhoto');
+  const inputProfilePhotoFile = document.getElementById('inputProfilePhotoFile');
+  if (btnChangeProfilePhoto && inputProfilePhotoFile) {
+    btnChangeProfilePhoto.addEventListener('click', () => inputProfilePhotoFile.click());
+    inputProfilePhotoFile.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const size = 180;
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext('2d');
+          const minSide = Math.min(img.width, img.height);
+          const sx = (img.width - minSide) / 2;
+          const sy = (img.height - minSide) / 2;
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          updateUserProfileDisplay(currentUserProfile.name, currentUserProfile.email, currentUserProfile.phone, dataUrl);
+          showToast('✅ Profile picture updated.');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // =========================================================================
+  // 0B. PERSISTENT ACTIVITY HISTORY CONTROLLER (LOCAL + BACKEND)
+  // =========================================================================
+  const ACTIVITY_HISTORY_KEY = 'sakhi_activity_history_v1';
+  const DISMISSED_BACKEND_HISTORY_KEY = 'sakhi_dismissed_backend_history_v1';
+  const HISTORY_CLEARED_BEFORE_KEY = 'sakhi_history_cleared_before_v1';
+  let cachedBackendHistoryItems = [];
+
+  function getLocalActivityHistory() {
+    try {
+      const raw = localStorage.getItem(ACTIVITY_HISTORY_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function saveLocalActivityHistory(items) {
+    try {
+      const trimmed = Array.isArray(items) ? items.slice(0, 150) : [];
+      localStorage.setItem(ACTIVITY_HISTORY_KEY, JSON.stringify(trimmed));
+    } catch (e) {
+      console.warn('[History] Could not save activity history:', e);
+    }
+  }
+
+  function getDismissedBackendIds() {
+    try {
+      const raw = localStorage.getItem(DISMISSED_BACKEND_HISTORY_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(parsed) ? parsed : []);
+    } catch (e) {
+      return new Set();
+    }
+  }
+
+  function logActivityEvent(evt) {
+    if (!evt) return;
+    const item = {
+      id: evt.id || ('act_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7)),
+      category: evt.category || 'sos',
+      title: evt.title || 'Safety Activity',
+      description: evt.description || '',
+      status: evt.status || 'Recorded',
+      recipients: Array.isArray(evt.recipients) ? evt.recipients.filter(Boolean) : (evt.recipients ? [evt.recipients] : []),
+      lat: (evt.lat != null && Number.isFinite(Number(evt.lat))) ? Number(evt.lat) : null,
+      lng: (evt.lng != null && Number.isFinite(Number(evt.lng))) ? Number(evt.lng) : null,
+      timestamp: evt.timestamp || new Date().toISOString(),
+      source: 'local'
+    };
+
+    const existing = getLocalActivityHistory();
+    existing.unshift(item);
+    saveLocalActivityHistory(existing);
+    renderActivityHistory();
+    return item;
+  }
+
+  function deleteActivityEvent(itemId, isBackend = false) {
+    if (!itemId) return;
+    if (isBackend) {
+      const dismissed = getDismissedBackendIds();
+      dismissed.add(String(itemId));
+      try {
+        localStorage.setItem(DISMISSED_BACKEND_HISTORY_KEY, JSON.stringify(Array.from(dismissed)));
+      } catch (e) {}
+      cachedBackendHistoryItems = cachedBackendHistoryItems.filter(i => String(i.id) !== String(itemId));
+    } else {
+      const next = getLocalActivityHistory().filter(i => String(i.id) !== String(itemId));
+      saveLocalActivityHistory(next);
+    }
+    renderActivityHistory();
+    showToast('🗑️ History entry deleted.');
+  }
+
+  function clearAllActivityHistory(silent = false) {
+    saveLocalActivityHistory([]);
+    cachedBackendHistoryItems = [];
+    try {
+      localStorage.setItem(HISTORY_CLEARED_BEFORE_KEY, String(Date.now()));
+      localStorage.removeItem(DISMISSED_BACKEND_HISTORY_KEY);
+    } catch (e) {}
+    renderActivityHistory();
+    if (!silent) {
+      showToast('🗑️ All activity history deleted.');
+    }
+  }
+
+  function getCategoryDisplayMeta(category, status) {
+    const cat = String(category || 'sos').toLowerCase();
+    const st = String(status || '').toLowerCase();
+    if (cat === 'sms') {
+      return {
+        label: 'SMS',
+        badgeClass: 'history-cat-sms',
+        bullet: st.includes('fail') ? 'red' : 'blue'
+      };
+    }
+    if (cat === 'call') {
+      return {
+        label: 'CALL',
+        badgeClass: 'history-cat-call',
+        bullet: st.includes('fail') ? 'red' : 'green'
+      };
+    }
+    if (cat === 'whatsapp') {
+      return {
+        label: 'WHATSAPP',
+        badgeClass: 'history-cat-whatsapp',
+        bullet: 'green'
+      };
+    }
+    if (cat === 'timer') {
+      return {
+        label: 'TIMER',
+        badgeClass: 'history-cat-timer',
+        bullet: st.includes('auto') || st.includes('expired') ? 'red' : 'blue'
+      };
+    }
+    if (cat === 'location') {
+      return {
+        label: 'LOCATION',
+        badgeClass: 'history-cat-location',
+        bullet: 'blue'
+      };
+    }
+    if (cat === 'journey') {
+      return {
+        label: 'JOURNEY',
+        badgeClass: 'history-cat-call',
+        bullet: st.includes('start') || st.includes('active') ? 'blue' : 'green'
+      };
+    }
+    return {
+      label: 'SOS',
+      badgeClass: 'history-cat-sos',
+      bullet: st.includes('resolved') || st.includes('safe') ? 'green' : 'red'
+    };
+  }
+
+  function renderActivityHistory() {
+    const listEl = document.getElementById('historyTimelineList') || document.querySelector('#viewHistory .history-timeline');
+    const emptyEl = document.getElementById('historyEmptyState');
+    const clearAllBtn = document.getElementById('btnClearAllHistory');
+    if (!listEl) return;
+
+    const localItems = getLocalActivityHistory();
+    const dismissedIds = getDismissedBackendIds();
+    const clearedBeforeTs = Number(localStorage.getItem(HISTORY_CLEARED_BEFORE_KEY) || '0');
+
+    const backendNormalized = cachedBackendHistoryItems
+      .filter(item => {
+        const bid = String(item.id || '');
+        if (dismissedIds.has(bid)) return false;
+        const ts = item.started_at ? new Date(item.started_at).getTime() : 0;
+        if (clearedBeforeTs && ts && ts <= clearedBeforeTs) return false;
+        return true;
+      })
+      .map(item => ({
+        id: 'srv_' + String(item.id),
+        rawBackendId: String(item.id),
+        category: String(item.session_type || 'sos').toLowerCase(),
+        title: item.session_type === 'SOS' ? 'SOS Emergency Alert' : (item.session_type || 'Safety Event'),
+        description: `Status: ${item.status || 'Recorded'} • Calls: ${item.calls_count || 0} • Alerts: ${item.alerts_count || 0}`,
+        status: item.status || 'Recorded',
+        recipients: [],
+        lat: item.lat || null,
+        lng: item.lng || null,
+        timestamp: item.started_at || new Date().toISOString(),
+        source: 'backend'
+      }));
+
+    const combined = [...localItems, ...backendNormalized].sort((a, b) => {
+      return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
+    });
+
+    listEl.innerHTML = '';
+
+    if (clearAllBtn) {
+      clearAllBtn.disabled = combined.length === 0;
+    }
+
+    if (combined.length === 0) {
+      if (emptyEl) emptyEl.style.display = 'block';
+      return;
+    }
+
+    if (emptyEl) emptyEl.style.display = 'none';
+
+    combined.forEach(item => {
+      const meta = getCategoryDisplayMeta(item.category, item.status);
+      let dateStr = 'Just now';
+      try {
+        const dt = new Date(item.timestamp);
+        if (!Number.isNaN(dt.getTime())) {
+          dateStr = dt.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' }) + ' • ' +
+                    dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+      } catch (_) {}
+
+      const recipientLine = (item.recipients && item.recipients.length > 0)
+        ? `<p style="margin-top:4px; color:#94A3B8; font-size:12px;">Contacts: <strong>${escapeHtml(item.recipients.join(', '))}</strong></p>`
+        : '';
+
+      const mapLinkHtml = (item.lat != null && item.lng != null)
+        ? `<a class="history-map-link" href="https://maps.google.com/?q=${Number(item.lat).toFixed(6)},${Number(item.lng).toFixed(6)}" target="_blank" rel="noopener noreferrer">📍 Open Live GPS Map (${Number(item.lat).toFixed(4)}, ${Number(item.lng).toFixed(4)})</a>`
+        : '';
+
+      const card = document.createElement('div');
+      card.className = 'history-item';
+      card.innerHTML = `
+        <div class="history-bullet ${meta.bullet}"></div>
+        <div class="history-content">
+          <div class="history-card-top">
+            <div class="history-badges-row">
+              <span class="history-cat-badge ${meta.badgeClass}">${escapeHtml(meta.label)}</span>
+              <span class="history-tag">${escapeHtml(item.status || 'Recorded')}</span>
+            </div>
+            <button type="button" class="history-delete-btn" title="Delete entry" aria-label="Delete history item">🗑️</button>
+          </div>
+          <div class="history-time-row" style="margin-bottom:4px;">
+            <span class="history-time">${escapeHtml(dateStr)}</span>
+          </div>
+          <h5>${escapeHtml(item.title)}</h5>
+          ${item.description ? `<p>${escapeHtml(item.description)}</p>` : ''}
+          ${recipientLine}
+          ${mapLinkHtml}
+        </div>
+      `;
+
+      const delBtn = card.querySelector('.history-delete-btn');
+      if (delBtn) {
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          if (item.source === 'backend') {
+            deleteActivityEvent(item.rawBackendId, true);
+          } else {
+            deleteActivityEvent(item.id, false);
+          }
+        });
+      }
+
+      listEl.appendChild(card);
+    });
+  }
 
   // =========================================================================
   // 1. SOS / EMERGENCY MODE DEDICATED CONTROLLER (TWO-STATE FLOW)
@@ -396,17 +843,70 @@ document.addEventListener('DOMContentLoaded', () => {
   let sessionCalledContactIds = new Set();
   let nativeSmsListenerRegistered = false;
 
+  let nativeNotificationListenerRegistered = false;
+
+  function syncNativeModeNotification(mode, active, meta = {}) {
+    initNativeSafetyListeners();
+    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety &&
+        typeof window.Capacitor.Plugins.NativeSafety.updateModeNotification === 'function') {
+      window.Capacitor.Plugins.NativeSafety.updateModeNotification({
+        mode: String(mode),
+        active: Boolean(active),
+        title: meta.title || '',
+        body: meta.body || '',
+        expiresAtMs: Number(meta.expiresAtMs || 0)
+      }).catch(err => console.warn('[NativeSafety] Notification sync notice:', err));
+    }
+  }
+
+  function handleExternalNotificationStop(mode) {
+    const cleanMode = String(mode || '').toLowerCase();
+    if (cleanMode === 'sos') {
+      resolveActiveSosSession('Notification Shade');
+    } else if (cleanMode === 'timer') {
+      cancelOrConfirmSafeTimer('Stopped from Notification');
+    } else if (cleanMode === 'journey') {
+      endActiveJourneySafely('Ended from Notification');
+    }
+  }
+
+  function syncPendingNotificationStops() {
+    if (window.Capacitor?.Plugins?.NativeSafety?.consumePendingNotificationStops) {
+      window.Capacitor.Plugins.NativeSafety.consumePendingNotificationStops()
+        .then(res => {
+          if (res && Array.isArray(res.stops)) {
+            res.stops.forEach(m => handleExternalNotificationStop(m));
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
   function initNativeSafetyListeners() {
-    if (nativeSmsListenerRegistered) return;
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety) {
-      try {
-        window.Capacitor.Plugins.NativeSafety.addListener('smsStatusUpdate', (data) => {
-          console.log('[NativeSafety] Live SMS status event received:', data);
-          handleLiveSmsStatusEvent(data);
-        });
-        nativeSmsListenerRegistered = true;
-      } catch (e) {
-        console.warn('[NativeSafety] Could not attach smsStatusUpdate listener:', e);
+      if (!nativeSmsListenerRegistered) {
+        try {
+          window.Capacitor.Plugins.NativeSafety.addListener('smsStatusUpdate', (data) => {
+            console.log('[NativeSafety] Live SMS status event received:', data);
+            handleLiveSmsStatusEvent(data);
+          });
+          nativeSmsListenerRegistered = true;
+        } catch (e) {
+          console.warn('[NativeSafety] Could not attach smsStatusUpdate listener:', e);
+        }
+      }
+      if (!nativeNotificationListenerRegistered) {
+        try {
+          window.Capacitor.Plugins.NativeSafety.addListener('notificationModeStopped', (data) => {
+            if (data && data.mode) {
+              console.log('[NativeSafety] Notification shade Turn Off action received for:', data.mode);
+              handleExternalNotificationStop(data.mode);
+            }
+          });
+          nativeNotificationListenerRegistered = true;
+        } catch (e) {
+          console.warn('[NativeSafety] Could not attach notificationModeStopped listener:', e);
+        }
       }
     }
   }
@@ -419,11 +919,25 @@ document.addEventListener('DOMContentLoaded', () => {
     if (status === 'delivered') {
       setChannelBadgeStatus('badgeActiveSms', 'delivered', 'Delivered ✓');
       showToast(`✅ SMS confirmed delivered to ${phone} by carrier.`);
+      logActivityEvent({
+        category: 'sms',
+        title: 'Emergency SMS Confirmed Delivered',
+        description: `Carrier confirmed delivery to ${phone}.`,
+        status: 'Delivered',
+        recipients: [phone]
+      });
     } else if (status === 'sent_to_carrier') {
       setChannelBadgeStatus('badgeActiveSms', 'sent', 'Sent via SIM');
     } else if (status === 'failed' || status === 'undelivered') {
       setChannelBadgeStatus('badgeActiveSms', 'failed', data.failureReason ? 'Failed' : 'SMS failed');
       showToast(`⚠️ SMS delivery issue for ${phone}: ${data.failureReason || 'Failed'}`);
+      logActivityEvent({
+        category: 'sms',
+        title: 'Emergency SMS Delivery Issue',
+        description: data.failureReason || `Carrier reported delivery failure for ${phone}.`,
+        status: 'Failed',
+        recipients: [phone]
+      });
     }
 
     // Sync live carrier callback status with backend database
@@ -475,6 +989,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ? `SOS LIVE LOCATION UPDATE! ${userName} is at: ${locationUrl} (${timestamp}) - Sakhi`
       : `SOS EMERGENCY! ${userName} needs help! Live Location: ${locationUrl} (${timestamp}) - Sakhi`;
     const targetPhoneNumbers = smsContacts.map(c => c.phone);
+    const recipientLabels = smsContacts.map(c => c.name ? `${c.name} (${c.phone})` : c.phone);
 
     // 1. Check if running inside Native Android APK with Capacitor NativeSafety plugin
     if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety) {
@@ -488,6 +1003,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (res && res.success && res.queuedCount > 0) {
           setChannelBadgeStatus('badgeActiveSms', hasCoords ? 'sent' : 'pending', hasCoords ? 'Sent (Map Link)' : 'Sent (GPS...)');
           showToast(isLocationUpdate ? `📍 Live Location link SMS sent!` : `🚨 SMS sent to ${res.queuedCount} contact(s).`);
+          logActivityEvent({
+            category: 'sms',
+            title: isLocationUpdate ? 'Live GPS Location SMS Sent' : 'Emergency SOS SMS Dispatched',
+            description: emergencySmsMessage,
+            status: hasCoords ? 'Sent (Live GPS Link)' : 'Sent via SIM',
+            recipients: recipientLabels,
+            lat,
+            lng
+          });
           return { success: true, count: res.queuedCount, native: true, results: res.results, hasCoords };
         } else {
           // Direct background SMS was blocked or requested manual dispatch -> launch messaging app
@@ -498,6 +1022,15 @@ document.addEventListener('DOMContentLoaded', () => {
           });
           setChannelBadgeStatus('badgeActiveSms', 'pending', 'SMS App Ready');
           showToast('📱 SMS app ready. Please tap send to dispatch emergency alert.');
+          logActivityEvent({
+            category: 'sms',
+            title: isLocationUpdate ? 'Live GPS SMS Composer Opened' : 'Emergency SOS SMS Ready',
+            description: emergencySmsMessage,
+            status: 'SMS App Opened',
+            recipients: recipientLabels,
+            lat,
+            lng
+          });
           return { success: true, fallback: true, hasCoords };
         }
       } catch (err) {
@@ -509,6 +1042,15 @@ document.addEventListener('DOMContentLoaded', () => {
           });
           setChannelBadgeStatus('badgeActiveSms', 'pending', '● SMS App Ready');
           showToast('📱 SMS app ready. Please tap send to dispatch emergency alert.');
+          logActivityEvent({
+            category: 'sms',
+            title: 'Emergency SOS SMS Composer Opened',
+            description: emergencySmsMessage,
+            status: 'SMS App Opened',
+            recipients: recipientLabels,
+            lat,
+            lng
+          });
           return { success: true, fallback: true };
         } catch (fErr) {
           const errCode = err?.code || '';
@@ -523,6 +1065,15 @@ document.addEventListener('DOMContentLoaded', () => {
             showToast(`⚠️ Device SMS error: ${err.message || err}`);
           }
           setChannelBadgeStatus('badgeActiveSms', 'failed', badgeMsg);
+          logActivityEvent({
+            category: 'sms',
+            title: 'Emergency SMS Dispatch Failed',
+            description: `${badgeMsg}: ${err.message || err}`,
+            status: 'Failed',
+            recipients: recipientLabels,
+            lat,
+            lng
+          });
         }
 
         // Report status to backend
@@ -544,8 +1095,19 @@ document.addEventListener('DOMContentLoaded', () => {
       // 2. Browser / Web environment: standard SMS protocol link fallback
       console.log('[NativeSafety] Running in web environment.');
       setChannelBadgeStatus('badgeActiveSms', 'pending', 'Web SMS Ready');
+      logActivityEvent({
+        category: 'sms',
+        title: isLocationUpdate ? 'Live GPS Location SMS Triggered' : 'Emergency SOS SMS Triggered',
+        description: emergencySmsMessage,
+        status: 'Web SMS Triggered',
+        recipients: recipientLabels,
+        lat,
+        lng
+      });
       const cleanTarget = targetPhoneNumbers.map(n => n.replace(/[^0-9+]/g, '')).join(';');
-      window.location.href = `sms:${cleanTarget}?body=${encodeURIComponent(emergencySmsMessage)}`;
+      if (!window.__SAKHI_TEST_NO_NAV__) {
+        window.location.href = `sms:${cleanTarget}?body=${encodeURIComponent(emergencySmsMessage)}`;
+      }
       return { success: true, reason: 'WEB_MODE' };
     }
   }
@@ -583,6 +1145,13 @@ document.addEventListener('DOMContentLoaded', () => {
           const modeLabel = callRes.mode === 'ACTION_CALL' ? 'Direct Call' : (callRes.mode === 'ACTION_DIAL_EMERGENCY' ? 'Dialer 112' : 'Dialer Ready');
           setChannelBadgeStatus('badgeActiveCalls', 'pending', `● ${modeLabel}`);
           showToast(`📞 Emergency ${modeLabel}: ${targetContact.name} (${targetContact.phone})`);
+          logActivityEvent({
+            category: 'call',
+            title: `Emergency Call (${modeLabel})`,
+            description: `Initiated call to ${targetContact.name} (${targetContact.phone}).`,
+            status: modeLabel,
+            recipients: [`${targetContact.name} (${targetContact.phone})`]
+          });
 
           // Sync call attempt to backend database
           if (activeSosSessionId && window.SafetyApi && window.SafetyApi.reportDeviceDeliveries) {
@@ -600,28 +1169,40 @@ document.addEventListener('DOMContentLoaded', () => {
         console.warn('[NativeSafety] Emergency call error:', err);
         setChannelBadgeStatus('badgeActiveCalls', 'failed', 'Call failed');
         showToast(`⚠️ Emergency call error: ${err.message || err}`);
+        logActivityEvent({
+          category: 'call',
+          title: 'Emergency Call Failed',
+          description: `${targetContact.name}: ${err.message || err}`,
+          status: 'Failed',
+          recipients: [`${targetContact.name} (${targetContact.phone})`]
+        });
       }
     } else {
       // 2. Web browser: standard tel: protocol
       setChannelBadgeStatus('badgeActiveCalls', 'slate', 'Web Mode');
-      window.location.href = `tel:${targetContact.phone}`;
+      logActivityEvent({
+        category: 'call',
+        title: 'Emergency Call Triggered',
+        description: `Dialing ${targetContact.name} (${targetContact.phone}).`,
+        status: 'Web Dialer',
+        recipients: [`${targetContact.name} (${targetContact.phone})`]
+      });
+      if (!window.__SAKHI_TEST_NO_NAV__) {
+        window.location.href = `tel:${targetContact.phone}`;
+      }
     }
   }
 
-  function startNativeForegroundSafetyService() {
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety) {
-      window.Capacitor.Plugins.NativeSafety.startSafetyService().catch(err => {
-        console.warn('[NativeSafety] Foreground service start error:', err);
-      });
-    }
+  function startNativeForegroundSafetyService(meta = {}) {
+    initNativeSafetyListeners();
+    syncNativeModeNotification('sos', true, {
+      title: meta.title || '🚨 SOS Emergency Active',
+      body: meta.body || 'Live location alerts active. Tap Turn Off SOS in shade when safe.'
+    });
   }
 
   function stopNativeForegroundSafetyService() {
-    if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSafety) {
-      window.Capacitor.Plugins.NativeSafety.stopSafetyService().catch(err => {
-        console.warn('[NativeSafety] Foreground service stop error:', err);
-      });
-    }
+    syncNativeModeNotification('sos', false);
   }
 
   let activeSosLocationFollowupUnsub = null;
@@ -740,6 +1321,15 @@ document.addEventListener('DOMContentLoaded', () => {
         });
         setChannelBadgeStatus('badgeActiveNotifs', 'sent', 'WhatsApp Ready');
         showToast(`💬 Opening WhatsApp chat with ${contact.name} — tap Send!`);
+        logActivityEvent({
+          category: 'whatsapp',
+          title: 'WhatsApp Live Location Shared',
+          description: `Prepared live location SOS message for ${contact.name}.`,
+          status: 'WhatsApp Opened',
+          recipients: [`${contact.name} (${contact.phone})`],
+          lat,
+          lng
+        });
         return;
       } catch (err) {
         console.warn('[WhatsApp] Native share fallback:', err);
@@ -747,13 +1337,22 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Web browser fallback
+    logActivityEvent({
+      category: 'whatsapp',
+      title: 'WhatsApp Live Location Shared',
+      description: `Prepared live location SOS message for ${contact.name}.`,
+      status: 'WhatsApp Opened',
+      recipients: [`${contact.name} (${contact.phone})`],
+      lat,
+      lng
+    });
     let cleanDigits = String(contact.phone).replace(/[^0-9]/g, '');
     if (cleanDigits.length === 10) cleanDigits = '91' + cleanDigits;
     window.open(`https://wa.me/${cleanDigits}?text=${encodeURIComponent(waMessage)}`, '_blank');
     showToast(`💬 Opening WhatsApp chat with ${contact.name} — tap Send!`);
   }
 
-  function transitionToSosActive() {
+  function transitionToSosActive(triggerSource = 'manual') {
     const generation = ++sosGeneration;
     if (screenSosActivation) screenSosActivation.classList.remove('active');
     if (screenSosActive) screenSosActive.classList.add('active');
@@ -772,13 +1371,29 @@ document.addEventListener('DOMContentLoaded', () => {
     // Reset SOS screen statuses to initial dispatch state
     updateSosActiveScreenChannelCounters();
 
-    // Start native background foreground service (Wakelock + Persistent Ongoing notification)
-    startNativeForegroundSafetyService();
+    // Start persistent ongoing SOS Android notification with "Turn Off SOS" button
+    const sosNotifBody = emergencyContactsList.length > 0
+      ? `Alerting ${emergencyContactsList.length} contact(s) with live GPS. Tap Turn Off SOS when safe.`
+      : 'SOS mode active. Tap Turn Off SOS when you are safe.';
+    startNativeForegroundSafetyService({
+      title: triggerSource === 'timer_auto_sos' ? '🚨 Auto-SOS Active (Timer Expired)' : '🚨 SOS Emergency Active',
+      body: sosNotifBody
+    });
 
     // Trigger Real GPS & MapLibre Live Ingestion via safetyLiveSync
     // NOTE: Official helplines (112, 1091) are NEVER auto-dispatched or auto-called.
     // Only user-selected emergency contacts are notified automatically.
     const contactNames = emergencyContactsList.map(c => c.name);
+
+    logActivityEvent({
+      category: 'sos',
+      title: triggerSource === 'timer_auto_sos' ? 'Auto-SOS Triggered (Safety Timer Expired)' : 'SOS Emergency Activated',
+      description: emergencyContactsList.length > 0
+        ? `Emergency SOS dispatched to ${emergencyContactsList.length} saved contact(s).`
+        : 'SOS mode activated with no personal contacts saved.',
+      status: triggerSource === 'timer_auto_sos' ? 'Auto-SOS Active' : 'SOS Active',
+      recipients: emergencyContactsList.map(c => c.name ? `${c.name} (${c.phone || ''})`.trim() : c.phone).filter(Boolean)
+    });
 
     if (window.safetyLiveSync) {
       window.safetyLiveSync.startSosEmergency(contactNames);
@@ -1278,29 +1893,53 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function resolveActiveSosSession(sourceLabel = 'User') {
+    const isVisibleSos = Boolean(
+      (screenSosActive && screenSosActive.classList.contains('active')) ||
+      activeSosSessionId !== null ||
+      elapsedTimerInterval !== null
+    );
+    if (modalEndEmergencyConfirm) modalEndEmergencyConfirm.classList.remove('active');
+    ++sosGeneration;
+    stopElapsedTimer();
+    stopDeliverySyncPolling();
+    stopNativeForegroundSafetyService();
+    sessionCalledContactIds.clear();
+
+    if (window.safetyLiveSync) {
+      window.safetyLiveSync.endSosEmergency();
+    }
+
+    if (resolvedDurationText) {
+      resolvedDurationText.textContent = formatTime(emergencyElapsedSeconds);
+    }
+
+    if (isVisibleSos) {
+      logActivityEvent({
+        category: 'sos',
+        title: sourceLabel === 'Notification Shade' ? 'SOS Turned Off from Notification' : 'SOS Emergency Resolved',
+        description: `Emergency session turned off safely after ${formatTime(emergencyElapsedSeconds)}.`,
+        status: 'Resolved Safe'
+      });
+    }
+
+    activeSosSessionId = null;
+
+    if (screenSosActive && screenSosActive.classList.contains('active')) {
+      screenSosActive.classList.remove('active');
+      if (sourceLabel === 'Notification Shade') {
+        closeEmergencyFlow();
+      } else if (screenSosResolved) {
+        screenSosResolved.classList.add('active');
+      }
+    }
+    showToast("Emergency session turned off. Status safe.");
+  }
+
   // Confirm End Emergency -> Transition to Resolved State
   if (btnConfirmEndEmergency) {
     btnConfirmEndEmergency.addEventListener('click', () => {
-      if (modalEndEmergencyConfirm) modalEndEmergencyConfirm.classList.remove('active');
-      ++sosGeneration;
-      stopElapsedTimer();
-      stopDeliverySyncPolling();
-      stopNativeForegroundSafetyService();
-      sessionCalledContactIds.clear();
-
-      if (window.safetyLiveSync) {
-        window.safetyLiveSync.endSosEmergency();
-      }
-
-      if (resolvedDurationText) {
-        resolvedDurationText.textContent = formatTime(emergencyElapsedSeconds);
-      }
-
-      activeSosSessionId = null;
-
-      if (screenSosActive) screenSosActive.classList.remove('active');
-      if (screenSosResolved) screenSosResolved.classList.add('active');
-      showToast("Emergency session ended. Status safe.");
+      resolveActiveSosSession('User');
     });
   }
 
@@ -1430,12 +2069,48 @@ document.addEventListener('DOMContentLoaded', () => {
   const sheetSelectContact = document.getElementById('sheetSelectContact');
   const btnCloseContactSheet = document.getElementById('btnCloseContactSheet');
 
-  // Journey State
-  let currentDestination = "Sunrise apartments";
-  let currentDestinationCoords = [73.8824, 18.5362]; // Default Sunrise apartments
-  let currentEstimatedTime = "32 min";
-  let currentEtaTime = "18 min";
+  // Journey State (Zero mock defaults — user chooses address or pins on map)
+  let currentDestination = "";
+  let currentDestinationCoords = null;
+  let currentEstimatedTime = "-- min";
+  let currentEtaTime = "-- min";
   let currentTrustedContact = "";
+  let isJourneyActive = false;
+
+  function computeJourneyEstimate(destCoords) {
+    const pos = window.locationService?.lastPosition;
+    if (!pos || !Array.isArray(destCoords) || destCoords.length < 2 || !window.SafetyLocationService) {
+      return { time: '-- min', eta: '-- min' };
+    }
+    const meters = window.SafetyLocationService.calculateDistanceMeters(
+      pos.latitude, pos.longitude, destCoords[1], destCoords[0]
+    );
+    const mins = Math.max(2, Math.round(((meters / 1000) / 24) * 60));
+    return { time: `${mins} min`, eta: `${mins} min` };
+  }
+
+  async function applySelectedJourneyDestination(place, updateMap = true) {
+    if (!place) return;
+    currentDestination = place.name || place.address || 'Selected location';
+    if (Array.isArray(place.coordinates) && place.coordinates.length === 2) {
+      currentDestinationCoords = place.coordinates;
+    }
+
+    const fallbackEst = computeJourneyEstimate(currentDestinationCoords);
+    currentEstimatedTime = (place.time && place.time !== '-- min') ? place.time : fallbackEst.time;
+    currentEtaTime = (place.eta && place.eta !== '-- min') ? place.eta : fallbackEst.eta;
+
+    updateJourneyUI(place);
+
+    if (updateMap && currentDestinationCoords && window.safetyLiveSync?.setJourneySetupDestination) {
+      const routeData = await window.safetyLiveSync.setJourneySetupDestination(currentDestination, currentDestinationCoords, true);
+      if (routeData && routeData.durationMinutes) {
+        currentEstimatedTime = `${routeData.durationMinutes} min`;
+        currentEtaTime = `${routeData.durationMinutes} min`;
+        updateJourneyUI();
+      }
+    }
+  }
 
   function updateJourneyUI(selectedPlace = null) {
     if (selectedPlace && selectedPlace.coordinates) {
@@ -1444,45 +2119,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!currentTrustedContact && emergencyContactsList.length > 0) {
       currentTrustedContact = emergencyContactsList[0].name;
     }
-    const displayContact = currentTrustedContact || "None selected";
-    if (journeyDestVal) journeyDestVal.textContent = currentDestination;
-    if (setupEstimatedDuration) setupEstimatedDuration.textContent = currentEstimatedTime;
-    if (setupTrustedContactName) setupTrustedContactName.textContent = displayContact;
-    if (activeEtaDuration) activeEtaDuration.textContent = currentEtaTime;
+    const displayContact = currentTrustedContact || "Emergency contacts";
+    if (journeyDestVal) journeyDestVal.textContent = currentDestination || "Tap to search or pin on map";
+    if (setupEstimatedDuration) setupEstimatedDuration.textContent = currentEstimatedTime || "-- min";
+    if (setupTrustedContactName) setupTrustedContactName.textContent = currentTrustedContact || "Select contact";
+    if (activeEtaDuration) activeEtaDuration.textContent = currentEtaTime || "-- min";
     if (activeSharingWithName) activeSharingWithName.textContent = displayContact;
-    if (activeDestinationName) activeDestinationName.textContent = currentDestination;
-    if (completedDuration) completedDuration.textContent = currentEstimatedTime;
-    if (completedDestination) completedDestination.textContent = currentDestination;
+    if (activeDestinationName) activeDestinationName.textContent = currentDestination || "Selected destination";
+    if (completedDuration) completedDuration.textContent = currentEstimatedTime || "-- min";
+    if (completedDestination) completedDestination.textContent = currentDestination || "Destination";
     if (completedContact) completedContact.textContent = currentTrustedContact ? `${currentTrustedContact} (Notified)` : "Emergency contacts notified";
-
-    // Route Preview Redraw Animation
-    const routeCard = document.querySelector('.journey-route-preview-card');
-    if (routeCard) {
-      routeCard.classList.remove('route-animating');
-      void routeCard.offsetWidth; // trigger reflow
-      routeCard.classList.add('route-animating');
-
-      // Alter SVG path coordinates based on destination name for realistic dynamic route preview
-      const glowPath = routeCard.querySelector('.route-glow-path');
-      const corePath = routeCard.querySelector('.route-core-path');
-      const destCircle1 = routeCard.querySelector('.navigation-route-svg circle:nth-of-type(3)');
-      const destCircle2 = routeCard.querySelector('.navigation-route-svg circle:nth-of-type(4)');
-
-      if (selectedPlace && glowPath && corePath) {
-        let hash = 0;
-        for (let i = 0; i < selectedPlace.name.length; i++) {
-          hash = (hash * 31 + selectedPlace.name.charCodeAt(i)) % 100;
-        }
-        const midY1 = 60 + (hash % 30);
-        const midY2 = 40 + ((hash * 2) % 35);
-        const destY = 32 + ((hash * 3) % 25);
-        const newD = `M 48 102 L 165 ${midY1} L 185 ${midY2} L 310 ${destY}`;
-        glowPath.setAttribute('d', newD);
-        corePath.setAttribute('d', newD);
-        if (destCircle1) destCircle1.setAttribute('cy', destY);
-        if (destCircle2) destCircle2.setAttribute('cy', destY);
-      }
-    }
   }
 
   function openJourneyFlow(targetScreen = 'setup') {
@@ -1494,6 +2140,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (targetScreen === 'setup') {
       if (screenJourneySetup) screenJourneySetup.classList.add('active');
+      if (window.safetyLiveSync && typeof window.safetyLiveSync.initJourneySetupMap === 'function') {
+        const initDest = (currentDestination && currentDestinationCoords)
+          ? { name: currentDestination, coordinates: currentDestinationCoords }
+          : null;
+        window.safetyLiveSync.initJourneySetupMap(async (pickedPlace) => {
+          await applySelectedJourneyDestination(pickedPlace, false);
+          showToast(`📍 Pinned destination: ${pickedPlace.name}`);
+        }, initDest);
+      }
     } else if (targetScreen === 'active') {
       if (screenJourneyActive) screenJourneyActive.classList.add('active');
     } else if (targetScreen === 'completed') {
@@ -1505,6 +2160,9 @@ document.addEventListener('DOMContentLoaded', () => {
   function closeJourneyFlow() {
     if (!journeyModeContainer) return;
     if (modalEndJourneyConfirm) modalEndJourneyConfirm.classList.remove('active');
+    if (window.safetyLiveSync && typeof window.safetyLiveSync.stopJourneySetupMap === 'function') {
+      window.safetyLiveSync.stopJourneySetupMap();
+    }
     if (window.journeyPlacesManager) {
       window.journeyPlacesManager.closeSheet();
     } else if (sheetSelectDestination) {
@@ -1554,15 +2212,15 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Initialize JourneyPlacesManager with custom selection handler
+  // Initialize JourneyPlacesManager with address search + map pin selection handler
   if (window.journeyPlacesManager) {
     window.journeyPlacesManager.init({
-      onSelect: (place) => {
-        currentDestination = place.name;
-        currentEstimatedTime = place.time || "25 min";
-        currentEtaTime = place.eta || "15 min";
-        updateJourneyUI(place);
+      onSelect: async (place) => {
+        await applySelectedJourneyDestination(place, true);
         showToast(`📍 Destination set to ${currentDestination}`);
+      },
+      onPickOnMap: () => {
+        showToast('👆 Tap anywhere on the map below to pin your destination');
       }
     });
   }
@@ -1652,25 +2310,76 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  function endActiveJourneySafely(sourceLabel = 'User') {
+    isJourneyActive = false;
+    syncNativeModeNotification('journey', false);
+    if (modalEndJourneyConfirm) modalEndJourneyConfirm.classList.remove('active');
+
+    if (window.safetyLiveSync) {
+      window.safetyLiveSync.endJourney();
+    }
+
+    logActivityEvent({
+      category: 'journey',
+      title: sourceLabel === 'Ended from Notification' ? 'Journey Ended from Notification' : 'Journey Mode Ended Safely',
+      description: currentDestination ? `Arrived safely / ended monitoring for ${currentDestination}.` : 'Journey monitoring ended safely.',
+      status: 'Completed Safe'
+    });
+
+    if (sourceLabel === 'Ended from Notification') {
+      closeJourneyFlow();
+      showToast('🛣️ Journey Mode turned off from notification.');
+      return;
+    }
+
+    if (screenJourneyActive) screenJourneyActive.classList.remove('active');
+    if (screenJourneyCompleted) screenJourneyCompleted.classList.add('active');
+    updateJourneyUI();
+    showToast("Journey ended safely. Contact notified.");
+  }
+
   // Start Journey Button -> Transition to State B: Journey Active
   if (btnStartJourney) {
     btnStartJourney.addEventListener('click', () => {
+      if (!currentDestination || !currentDestination.trim()) {
+        showToast('📍 Please enter an address or tap the map to pick your destination.');
+        if (window.journeyPlacesManager) window.journeyPlacesManager.openSheet();
+        return;
+      }
+
+      isJourneyActive = true;
       if (screenJourneySetup) screenJourneySetup.classList.remove('active');
       if (screenJourneyActive) screenJourneyActive.classList.add('active');
       updateJourneyUI();
 
       if (window.safetyLiveSync) {
-        window.safetyLiveSync.startJourney(currentDestination, currentTrustedContact, currentDestinationCoords);
+        window.safetyLiveSync.startJourney(currentDestination, currentTrustedContact || 'Emergency contacts', currentDestinationCoords);
       }
 
-      showToast(`🚀 Journey started to ${currentDestination} • Sharing with ${currentTrustedContact}`);
+      const shareLabel = currentTrustedContact || 'Emergency contacts';
+      syncNativeModeNotification('journey', true, {
+        title: `🛣️ Journey Active → ${currentDestination}`,
+        body: `Monitoring route • Sharing with ${shareLabel}. Tap End Journey when you arrive.`
+      });
+
+      logActivityEvent({
+        category: 'journey',
+        title: `Journey Started: ${currentDestination}`,
+        description: `Route monitoring active • Sharing with ${shareLabel}.`,
+        status: 'Active',
+        recipients: currentTrustedContact ? [currentTrustedContact] : [],
+        lat: Array.isArray(currentDestinationCoords) ? currentDestinationCoords[1] : null,
+        lng: Array.isArray(currentDestinationCoords) ? currentDestinationCoords[0] : null
+      });
+
+      showToast(`🚀 Journey started to ${currentDestination}`);
     });
   }
 
   // Share Journey Button in State B
   if (btnActiveShareJourney) {
     btnActiveShareJourney.addEventListener('click', () => {
-      showToast(`🔗 Journey live tracking link shared with ${currentTrustedContact}`);
+      showToast(`🔗 Journey live tracking link shared with ${currentTrustedContact || 'Emergency contacts'}`);
     });
   }
 
@@ -1689,16 +2398,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnConfirmEndJourney) {
     btnConfirmEndJourney.addEventListener('click', () => {
-      if (modalEndJourneyConfirm) modalEndJourneyConfirm.classList.remove('active');
-      if (screenJourneyActive) screenJourneyActive.classList.remove('active');
-      if (screenJourneyCompleted) screenJourneyCompleted.classList.add('active');
-
-      if (window.safetyLiveSync) {
-        window.safetyLiveSync.endJourney();
-      }
-
-      updateJourneyUI();
-      showToast("Journey ended safely. Contact notified.");
+      endActiveJourneySafely('User');
     });
   }
 
@@ -1734,8 +2434,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnSeeAll) {
     btnSeeAll.addEventListener('click', () => {
-      showToast("Showing all 6 safety extensions");
-      openDrawer(drawerContacts);
+      showToast("Managing emergency contacts & safety tools");
+      openEmergencyContactsFlow('list');
     });
   }
 
@@ -1753,15 +2453,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const toolSafetyTimer = document.getElementById('toolSafetyTimer');
   const toolLocationSharing = document.getElementById('toolLocationSharing');
   const toolJourneyMode = document.getElementById('toolJourneyMode');
-  const toolVoiceSafety = document.getElementById('toolVoiceSafety');
   const toolSafetyPreferences = document.getElementById('toolSafetyPreferences');
   const btnSafetyCenterCard = document.getElementById('btnSafetyCenterCard');
-  const cardSafetyCenterAi = document.getElementById('cardSafetyCenterAi');
-  const btnSafetyCenterChatNow = document.getElementById('btnSafetyCenterChatNow');
   
-  const drawerVoice = document.getElementById('drawerVoice');
   const drawerPreferences = document.getElementById('drawerPreferences');
-  const btnTestVoiceTrigger = document.getElementById('btnTestVoiceTrigger');
   const btnSavePreferences = document.getElementById('btnSavePreferences');
 
   if (toolSafetyTimer) {
@@ -1776,10 +2471,6 @@ document.addEventListener('DOMContentLoaded', () => {
     toolJourneyMode.addEventListener('click', () => openJourneyFlow('setup'));
   }
 
-  if (toolVoiceSafety) {
-    toolVoiceSafety.addEventListener('click', () => openDrawer(drawerVoice));
-  }
-
   if (toolSafetyPreferences) {
     toolSafetyPreferences.addEventListener('click', () => openDrawer(drawerPreferences));
   }
@@ -1787,15 +2478,6 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnSafetyCenterCard) {
     btnSafetyCenterCard.addEventListener('click', () => {
       showToast("🛡️ Guardian Shield: Safe Zone Active • No threats detected");
-    });
-  }
-
-  // AI Assistant triggers handled in Section 19
-
-  if (btnTestVoiceTrigger) {
-    btnTestVoiceTrigger.addEventListener('click', () => {
-      showToast("🎙️ Phrase 'Help Me Guardian' detected! Simulated test passed.");
-      setTimeout(() => closeDrawer(drawerVoice), 1000);
     });
   }
 
@@ -1819,8 +2501,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // AI Assistant triggers handled in Section 19
-
   // Drawer Action Buttons
   const btnShareLocationCopy = document.getElementById('btnShareLocationCopy');
   if (btnShareLocationCopy) {
@@ -1830,111 +2510,391 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // =========================================================================
+  // 4. REAL SAFETY TIMER + EXPIRY CHECK-IN -> AUTO-SOS CONTROLLER
+  // =========================================================================
+  const SAFETY_TIMER_KEY = 'sakhi_active_timer_v1';
   const btnStartTimer = document.getElementById('btnStartTimer');
+  const btnCancelActiveTimer = document.getElementById('btnCancelActiveTimer');
+  const inputCustomTimerMin = document.getElementById('inputCustomTimerMin');
+  const timerUnitLabel = document.getElementById('timerUnitLabel');
+  const presetChips = document.querySelectorAll('.preset-chip');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const activeTimerBanner = document.getElementById('activeTimerBanner');
+  const homeTimerCountdown = document.getElementById('homeTimerCountdown');
+  const btnHomeStopTimer = document.getElementById('btnHomeStopTimer');
+
+  const modalTimerExpiredCheckIn = document.getElementById('modalTimerExpiredCheckIn');
+  const timerGraceSecondsEl = document.getElementById('timerGraceSeconds');
+  const timerGraceInlineSec = document.getElementById('timerGraceInlineSec');
+  const btnTimerConfirmSafe = document.getElementById('btnTimerConfirmSafe');
+  const btnTimerTriggerSosNow = document.getElementById('btnTimerTriggerSosNow');
+
   let currentActiveTimerId = null;
+  let safetyTimerTickInterval = null;
+  let timerGraceCountdownInterval = null;
+
+  function formatTimerCountdown(totalSec) {
+    const safeSec = Math.max(0, Math.ceil(totalSec));
+    const mins = Math.floor(safeSec / 60);
+    const secs = safeSec % 60;
+    return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+
+  function getSelectedTimerMinutes() {
+    if (inputCustomTimerMin && inputCustomTimerMin.value.trim() !== '') {
+      const customVal = parseInt(inputCustomTimerMin.value.trim(), 10);
+      if (Number.isFinite(customVal) && customVal >= 1 && customVal <= 240) {
+        return customVal;
+      }
+    }
+    const activeChip = document.querySelector('.preset-chip.active');
+    if (activeChip) {
+      const m = parseInt(activeChip.getAttribute('data-min'), 10);
+      if (Number.isFinite(m) && m >= 1) return m;
+    }
+    return 15;
+  }
+
+  function loadStoredSafetyTimer() {
+    try {
+      const raw = localStorage.getItem(SAFETY_TIMER_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function saveStoredSafetyTimer(data) {
+    try {
+      if (!data) {
+        localStorage.removeItem(SAFETY_TIMER_KEY);
+      } else {
+        localStorage.setItem(SAFETY_TIMER_KEY, JSON.stringify(data));
+      }
+    } catch (_) {}
+  }
+
+  function clearTimerGraceInterval() {
+    if (timerGraceCountdownInterval) {
+      clearInterval(timerGraceCountdownInterval);
+      timerGraceCountdownInterval = null;
+    }
+  }
+
+  function clearSafetyTimerTickInterval() {
+    if (safetyTimerTickInterval) {
+      clearInterval(safetyTimerTickInterval);
+      safetyTimerTickInterval = null;
+    }
+  }
+
+  function resetSafetyTimerUI() {
+    clearSafetyTimerTickInterval();
+    clearTimerGraceInterval();
+    if (activeTimerBanner) activeTimerBanner.style.display = 'none';
+    if (btnCancelActiveTimer) btnCancelActiveTimer.style.display = 'none';
+    if (btnStartTimer) btnStartTimer.textContent = 'Start Safety Countdown';
+    if (modalTimerExpiredCheckIn) {
+      modalTimerExpiredCheckIn.classList.remove('active');
+      modalTimerExpiredCheckIn.setAttribute('aria-hidden', 'true');
+    }
+    const selMin = getSelectedTimerMinutes();
+    if (timerDisplay) timerDisplay.textContent = formatTimerCountdown(selMin * 60);
+    if (timerUnitLabel) timerUnitLabel.textContent = 'minutes countdown';
+  }
+
+  function triggerTimerAutoSos() {
+    clearSafetyTimerTickInterval();
+    clearTimerGraceInterval();
+    saveStoredSafetyTimer(null);
+    syncNativeModeNotification('timer', false);
+    currentActiveTimerId = null;
+
+    if (modalTimerExpiredCheckIn) {
+      modalTimerExpiredCheckIn.classList.remove('active');
+      modalTimerExpiredCheckIn.setAttribute('aria-hidden', 'true');
+    }
+    if (activeTimerBanner) activeTimerBanner.style.display = 'none';
+    if (btnCancelActiveTimer) btnCancelActiveTimer.style.display = 'none';
+    if (btnStartTimer) btnStartTimer.textContent = 'Start Safety Countdown';
+
+    logActivityEvent({
+      category: 'timer',
+      title: 'Safety Timer Expired — No Response',
+      description: 'Check-in window elapsed without confirmation. Triggering Auto-SOS to notify emergency contacts.',
+      status: 'Auto-SOS Dispatched',
+      recipients: emergencyContactsList.map(c => c.name ? `${c.name} (${c.phone || ''})`.trim() : c.phone).filter(Boolean)
+    });
+
+    showToast('🚨 No response to Safety Timer! Triggering SOS & alerting contacts...');
+
+    if (emergencyModeContainer) {
+      emergencyModeContainer.classList.add('active');
+      emergencyModeContainer.setAttribute('aria-hidden', 'false');
+    }
+    [screenSosActivation, screenSosActive, screenSosResolved].forEach(s => s && s.classList.remove('active'));
+    transitionToSosActive('timer_auto_sos');
+  }
+
+  function openTimerExpiredCheckInModal(customGraceSec = 15) {
+    clearSafetyTimerTickInterval();
+    clearTimerGraceInterval();
+
+    const current = loadStoredSafetyTimer() || {};
+    current.status = 'awaiting_checkin';
+    if (!current.graceExpiresAtMs) {
+      current.graceExpiresAtMs = Date.now() + customGraceSec * 1000;
+    }
+    saveStoredSafetyTimer(current);
+
+    if (activeTimerBanner) activeTimerBanner.style.display = 'none';
+    if (timerDisplay) timerDisplay.textContent = '00:00';
+    if (timerUnitLabel) timerUnitLabel.textContent = 'CHECK-IN REQUIRED!';
+
+    try {
+      if (navigator.vibrate) navigator.vibrate([400, 180, 400, 180, 500]);
+    } catch (_) {}
+
+    if (modalTimerExpiredCheckIn) {
+      modalTimerExpiredCheckIn.classList.add('active');
+      modalTimerExpiredCheckIn.setAttribute('aria-hidden', 'false');
+    }
+
+    const updateGrace = () => {
+      const stored = loadStoredSafetyTimer();
+      if (!stored || stored.status !== 'awaiting_checkin') {
+        clearTimerGraceInterval();
+        return;
+      }
+      const remSec = Math.max(0, Math.ceil((stored.graceExpiresAtMs - Date.now()) / 1000));
+      if (timerGraceSecondsEl) timerGraceSecondsEl.textContent = String(remSec);
+      if (timerGraceInlineSec) timerGraceInlineSec.textContent = String(remSec);
+      if (remSec <= 0) {
+        triggerTimerAutoSos();
+      }
+    };
+
+    updateGrace();
+    timerGraceCountdownInterval = setInterval(updateGrace, 500);
+  }
+
+  function updateRunningTimerUI(timerObj) {
+    const remSec = Math.max(0, Math.ceil((timerObj.expiresAtMs - Date.now()) / 1000));
+    const formatted = formatTimerCountdown(remSec);
+    if (activeTimerBanner) activeTimerBanner.style.display = 'flex';
+    if (homeTimerCountdown) homeTimerCountdown.textContent = formatted;
+    if (timerDisplay) timerDisplay.textContent = formatted;
+    if (timerUnitLabel) timerUnitLabel.textContent = 'remaining — auto-SOS if no response';
+    if (btnCancelActiveTimer) btnCancelActiveTimer.style.display = 'block';
+    if (btnStartTimer) btnStartTimer.textContent = 'Restart Safety Timer';
+    return remSec;
+  }
+
+  function startSafetyTimerTicker() {
+    clearSafetyTimerTickInterval();
+    const tick = () => {
+      const stored = loadStoredSafetyTimer();
+      if (!stored) {
+        clearSafetyTimerTickInterval();
+        return;
+      }
+      if (stored.status === 'awaiting_checkin') {
+        openTimerExpiredCheckInModal(15);
+        return;
+      }
+      const remSec = updateRunningTimerUI(stored);
+      if (remSec <= 0) {
+        openTimerExpiredCheckInModal(15);
+      }
+    };
+    tick();
+    safetyTimerTickInterval = setInterval(tick, 500);
+  }
+
+  function cancelOrConfirmSafeTimer(reasonLabel = 'Cancelled') {
+    const stored = loadStoredSafetyTimer();
+    const backendId = (stored && stored.backendId) || currentActiveTimerId;
+    saveStoredSafetyTimer(null);
+    syncNativeModeNotification('timer', false);
+    currentActiveTimerId = null;
+    resetSafetyTimerUI();
+
+    const isCheckin = (reasonLabel === 'Check-In Confirmed Safe');
+    const isNotif = (reasonLabel === 'Stopped from Notification');
+
+    logActivityEvent({
+      category: 'timer',
+      title: isCheckin ? 'Safety Timer Check-In Confirmed' : (isNotif ? 'Safety Timer Turned Off from Notification' : 'Safety Timer Cancelled'),
+      description: isCheckin
+        ? 'You confirmed you are safe after timer expiry.'
+        : 'Active safety countdown turned off safely.',
+      status: 'Safe / Stopped'
+    });
+
+    if (backendId && window.SafetyApi) {
+      const fn = isCheckin ? window.SafetyApi.checkinTimer : window.SafetyApi.cancelTimer;
+      if (typeof fn === 'function') {
+        fn(backendId).catch(() => {});
+      }
+    }
+
+    showToast('✅ Safety timer stopped. You are marked safe.');
+  }
+
+  function restoreLocalSafetyTimer() {
+    const stored = loadStoredSafetyTimer();
+    if (!stored) {
+      resetSafetyTimerUI();
+      return;
+    }
+    currentActiveTimerId = stored.backendId || null;
+    if (stored.status === 'awaiting_checkin') {
+      const remGrace = stored.graceExpiresAtMs ? Math.ceil((stored.graceExpiresAtMs - Date.now()) / 1000) : 0;
+      if (remGrace <= 0) {
+        triggerTimerAutoSos();
+      } else {
+        openTimerExpiredCheckInModal(remGrace);
+      }
+      return;
+    }
+    const remSec = Math.ceil((stored.expiresAtMs - Date.now()) / 1000);
+    if (remSec <= 0) {
+      openTimerExpiredCheckInModal(15);
+    } else {
+      startSafetyTimerTicker();
+      syncNativeModeNotification('timer', true, {
+        title: '⏱️ Safety Timer Running',
+        body: 'Auto-SOS triggers when timer finishes unless you confirm safe.',
+        expiresAtMs: stored.expiresAtMs
+      });
+    }
+  }
+
+  window.triggerSafetyTimerExpiryCheck = () => {
+    const stored = loadStoredSafetyTimer();
+    if (stored) {
+      stored.expiresAtMs = Date.now() - 100;
+      saveStoredSafetyTimer(stored);
+      startSafetyTimerTicker();
+    }
+  };
+  window.openTimerExpiredCheckInModal = openTimerExpiredCheckInModal;
 
   if (btnStartTimer) {
     btnStartTimer.addEventListener('click', async () => {
-      let durationSec = 900;
-      const activeChip = document.querySelector('.preset-chip.active');
-      if (activeChip) {
-        const m = parseInt(activeChip.getAttribute('data-min'), 10);
-        if (!isNaN(m)) durationSec = m * 60;
-      }
+      const mins = getSelectedTimerMinutes();
+      const durationSec = mins * 60;
+      const timerObj = {
+        id: 'timer_' + Date.now(),
+        backendId: null,
+        durationSec,
+        startedAtMs: Date.now(),
+        expiresAtMs: Date.now() + durationSec * 1000,
+        status: 'running'
+      };
+      saveStoredSafetyTimer(timerObj);
+      startSafetyTimerTicker();
 
-      if (window.SafetyApi) {
-        try {
-          const res = await window.SafetyApi.startTimer(durationSec);
-          if (res && res.success && res.data?.timer) {
+      initNativeSafetyListeners();
+      syncNativeModeNotification('timer', true, {
+        title: `⏱️ Safety Timer Running (${mins} min)`,
+        body: 'Auto-SOS triggers when timer ends unless you tap Turn Off Timer.',
+        expiresAtMs: timerObj.expiresAtMs
+      });
+
+      logActivityEvent({
+        category: 'timer',
+        title: `Safety Timer Started (${mins} min)`,
+        description: `Check-in due in ${mins} minute(s). Auto-triggers SOS if you do not respond.`,
+        status: 'Active'
+      });
+
+      if (window.SafetyApi && typeof window.SafetyApi.startTimer === 'function') {
+        window.SafetyApi.startTimer(durationSec).then(res => {
+          if (res && res.success && res.data?.timer?.id) {
             currentActiveTimerId = res.data.timer.id;
+            const latest = loadStoredSafetyTimer();
+            if (latest && latest.id === timerObj.id) {
+              latest.backendId = currentActiveTimerId;
+              saveStoredSafetyTimer(latest);
+            }
           }
-        } catch (err) {
-          console.warn('[Timer] Backend timer start warning:', err);
-        }
+        }).catch(err => {
+          console.warn('[Timer] Backend timer start notice:', err);
+        });
       }
 
-      showToast(`⏱️ Safety countdown started (${Math.round(durationSec / 60)}m)! Auto-escalates if unconfirmed.`);
-      setTimeout(() => closeDrawer(drawerTimer), 800);
+      showToast(`⏱️ Safety timer running (${mins} min)! Auto-SOS triggers if unconfirmed.`);
+      setTimeout(() => closeDrawer(drawerTimer), 600);
     });
   }
 
+  if (btnCancelActiveTimer) {
+    btnCancelActiveTimer.addEventListener('click', () => {
+      cancelOrConfirmSafeTimer('Cancelled');
+      closeDrawer(drawerTimer);
+    });
+  }
+
+  if (btnHomeStopTimer) {
+    btnHomeStopTimer.addEventListener('click', () => {
+      cancelOrConfirmSafeTimer('Cancelled');
+    });
+  }
+
+  if (btnTimerConfirmSafe) {
+    btnTimerConfirmSafe.addEventListener('click', () => {
+      cancelOrConfirmSafeTimer('Check-In Confirmed Safe');
+    });
+  }
+
+  if (btnTimerTriggerSosNow) {
+    btnTimerTriggerSosNow.addEventListener('click', () => {
+      triggerTimerAutoSos();
+    });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      syncPendingNotificationStops();
+      const stored = loadStoredSafetyTimer();
+      if (stored) {
+        restoreLocalSafetyTimer();
+      }
+    }
+  });
 
   // Timer Preset chips
-  const presetChips = document.querySelectorAll('.preset-chip');
-  const timerDisplay = document.getElementById('timerDisplay');
   presetChips.forEach(chip => {
     chip.addEventListener('click', () => {
       presetChips.forEach(c => c.classList.remove('active'));
       chip.classList.add('active');
-      const min = chip.getAttribute('data-min');
-      if (timerDisplay) {
-        timerDisplay.textContent = `${min}:00`;
+      if (inputCustomTimerMin) inputCustomTimerMin.value = '';
+      const min = parseInt(chip.getAttribute('data-min'), 10) || 15;
+      if (timerDisplay && !loadStoredSafetyTimer()) {
+        timerDisplay.textContent = formatTimerCountdown(min * 60);
       }
     });
   });
+
+  if (inputCustomTimerMin) {
+    inputCustomTimerMin.addEventListener('input', () => {
+      const val = parseInt(inputCustomTimerMin.value.trim(), 10);
+      if (Number.isFinite(val) && val >= 1) {
+        presetChips.forEach(c => c.classList.remove('active'));
+        if (timerDisplay && !loadStoredSafetyTimer()) {
+          timerDisplay.textContent = formatTimerCountdown(Math.min(val, 240) * 60);
+        }
+      }
+    });
+  }
 
   // Simulated Quick Calls in Contacts
   document.querySelectorAll('.contact-call-btn').forEach(btn => {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       showToast("📞 Dialing simulated contact...");
-    });
-  });
-
-  // =========================================================================
-  // 4. AI SAFETY ASSISTANT SIMULATION
-  // =========================================================================
-  const aiChatThread = document.getElementById('aiChatThread');
-  const aiChatInput = document.getElementById('aiChatInput');
-  const btnAiSend = document.getElementById('btnAiSend');
-  const promptPills = document.querySelectorAll('.prompt-pill');
-
-  const cannedAnswers = {
-    "following": "If you suspect someone is following you:\n1. Head toward a well-lit, populated public area (store, cafe, transit station).\n2. Do NOT head directly home alone.\n3. Make eye contact or pretend to be on a phone call giving your exact location.\n4. You can also hold down the SOS button on this app for instant guardian notification.",
-    "taxi": "Taxi / Ride-Share Safety Checklist:\n• Verify the vehicle license plate & driver name before entering.\n• Sit in the back seat, preferably opposite the driver.\n• Share your live trip link with your emergency contacts.\n• Keep your phone in hand with this app open.",
-    "silent": "Silent SOS Mode:\n• Press and hold the SOS button for 2 seconds. The screen will dim to look like a locked screen while broadcasting your GPS location and recording audio in the background silently.",
-    "default": "I'm monitoring your safety status. Stay alert, stay in well-lit areas, and remember your 4 trusted contacts are just one tap away via the SOS button."
-  };
-
-  function sendUserChatMessage(text) {
-    if (!text.trim() || !aiChatThread) return;
-
-    // Append User Bubble
-    const userBubble = document.createElement('div');
-    userBubble.className = 'chat-bubble user';
-    userBubble.textContent = text;
-    aiChatThread.appendChild(userBubble);
-    aiChatThread.scrollTop = aiChatThread.scrollHeight;
-
-    // AI Response simulation
-    setTimeout(() => {
-      const lower = text.toLowerCase();
-      let reply = cannedAnswers.default;
-      if (lower.includes('follow')) reply = cannedAnswers.following;
-      else if (lower.includes('taxi') || lower.includes('cab') || lower.includes('ride')) reply = cannedAnswers.taxi;
-      else if (lower.includes('silent') || lower.includes('discreet')) reply = cannedAnswers.silent;
-
-      const aiBubble = document.createElement('div');
-      aiBubble.className = 'chat-bubble ai';
-      aiBubble.innerText = reply;
-      aiChatThread.appendChild(aiBubble);
-      aiChatThread.scrollTop = aiChatThread.scrollHeight;
-    }, 600);
-
-    if (aiChatInput) aiChatInput.value = '';
-  }
-
-  if (btnAiSend && aiChatInput) {
-    btnAiSend.addEventListener('click', () => sendUserChatMessage(aiChatInput.value));
-    aiChatInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') sendUserChatMessage(aiChatInput.value);
-    });
-  }
-
-  promptPills.forEach(pill => {
-    pill.addEventListener('click', () => {
-      const question = pill.getAttribute('data-ask');
-      sendUserChatMessage(question);
     });
   });
 
@@ -2163,6 +3123,16 @@ document.addEventListener('DOMContentLoaded', () => {
         window.safetyLiveSync.startLocationSharing(contactNames);
       }
 
+      logActivityEvent({
+        category: 'location',
+        title: 'Live Location Sharing Started',
+        description: `Sharing real-time GPS updates with ${contactNames.length} contact(s).`,
+        status: 'Active',
+        recipients: contactNames,
+        lat: window.locationService?.lastPosition?.latitude ?? null,
+        lng: window.locationService?.lastPosition?.longitude ?? null
+      });
+
       const names = contactNames.join(', ');
       showToast(`📍 Live location sharing started with ${names}`);
     });
@@ -2193,6 +3163,13 @@ document.addEventListener('DOMContentLoaded', () => {
         window.safetyLiveSync.stopLocationSharing();
       }
 
+      logActivityEvent({
+        category: 'location',
+        title: 'Live Location Sharing Stopped',
+        description: 'Live location sharing ended safely.',
+        status: 'Stopped'
+      });
+
       renderSetupContactCards();
       showToast('Location sharing stopped. Contacts notified.');
     });
@@ -2220,7 +3197,6 @@ document.addEventListener('DOMContentLoaded', () => {
   const cardUserProfile = document.getElementById('cardUserProfile');
   const rowSosSettings = document.getElementById('rowSosSettings');
   const rowAlertPreferences = document.getElementById('rowAlertPreferences');
-  const rowVoiceSafety = document.getElementById('rowVoiceSafety');
   const rowNotifications = document.getElementById('rowNotifications');
   const rowHelpSupport = document.getElementById('rowHelpSupport');
 
@@ -2300,7 +3276,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // =========================================================================
   // 18B. FULLY FUNCTIONAL PROFILE & SETTINGS MODULE
-  // Connects profile card, SOS settings, alert preferences, voice safety, 
+  // Connects profile card, SOS settings, alert preferences,
   // notification preferences, help & support, and logout directly to SQLite.
   // =========================================================================
 
@@ -2335,65 +3311,78 @@ document.addEventListener('DOMContentLoaded', () => {
     if (el) el.classList.remove('active');
   }
 
-  // 1. Profile User Card -> Opens Profile Details Edit Drawer
+  // 1. Profile User Card -> Opens Profile Details Edit Drawer with Auto-Filled Account Info
   async function syncProfileUI() {
-    if (!window.SafetyApi) return;
+    // Always pre-fill immediately from active local/Google session profile
+    applyProfileToEditInputs(currentUserProfile);
+
+    const token = window.SafetyApi && window.SafetyApi.getToken ? window.SafetyApi.getToken() : '';
+    const isClientSessionToken = Boolean(
+      token && (
+        token.startsWith('sakhi_google_') ||
+        token.startsWith('sakhi_vault_') ||
+        token.startsWith('sakhi_clerk_')
+      )
+    );
+
+    if (!window.SafetyApi || !token) return;
     try {
       const res = await window.SafetyApi.getProfile();
       const u = res?.data?.profile || res?.data?.user;
       if (res && res.success && u) {
-        const nameEl = document.querySelector('.profile-user-name');
-        const emailEl = document.querySelector('.profile-user-email');
-        const phoneEl = document.querySelector('.profile-user-phone');
-        const avatarEl = document.querySelector('.profile-avatar-circle span');
+        const mergedEmail = (currentUserProfile && currentUserProfile.email && isClientSessionToken)
+          ? currentUserProfile.email
+          : (u.email || (currentUserProfile && currentUserProfile.email) || '');
+        const mergedName = (u.name && u.name.trim())
+          ? u.name.trim()
+          : ((currentUserProfile && currentUserProfile.name) || extractDisplayNameFromIdentity('', mergedEmail));
+        const mergedPhone = (u.phone && u.phone.trim())
+          ? u.phone.trim()
+          : ((currentUserProfile && currentUserProfile.phone) || '');
 
-        if (nameEl) nameEl.textContent = u.name || 'Atharva';
-        if (emailEl) emailEl.textContent = u.email || 'atharva@safety.app';
-        if (phoneEl) phoneEl.textContent = u.phone || '+91 98220 12345';
-        if (avatarEl) avatarEl.textContent = (u.name || 'A').charAt(0).toUpperCase();
-
-        if (inputProfileName) inputProfileName.value = u.name || '';
-        if (inputProfilePhone) inputProfilePhone.value = u.phone || '';
-        if (inputProfileEmail) inputProfileEmail.value = u.email || '';
+        updateUserProfileDisplay(mergedName, mergedEmail, mergedPhone);
       }
     } catch (err) {
-      console.warn('[Profile] Sync error:', err);
+      console.warn('[Profile] Sync notice:', err);
     }
   }
 
   if (cardUserProfile) {
     cardUserProfile.addEventListener('click', async () => {
-      await syncProfileUI();
+      applyProfileToEditInputs(currentUserProfile);
       openDrawer(drawerProfileEdit);
+      await syncProfileUI();
     });
   }
 
   if (btnSaveProfileDetails) {
     btnSaveProfileDetails.addEventListener('click', async () => {
-      const name = inputProfileName?.value.trim();
-      const phone = inputProfilePhone?.value.trim();
+      const name = inputProfileName?.value.trim() || '';
+      const phone = inputProfilePhone?.value.trim() || '';
+      const email = (inputProfileEmail?.value.trim() || (currentUserProfile && currentUserProfile.email) || '');
 
       if (!name) {
         showToast("⚠️ Please enter your full name.");
         return;
       }
-      if (!phone || phone.length < 8) {
+      if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        showToast("⚠️ Please enter a valid email address.");
+        return;
+      }
+      if (phone && phone.replace(/\D/g, '').length < 8) {
         showToast("⚠️ Please enter a valid phone number.");
         return;
       }
 
       btnSaveProfileDetails.disabled = true;
+      updateUserProfileDisplay(name, email, phone);
+
       try {
-        const res = await window.SafetyApi.updateProfile({ name, phone });
-        if (res && res.success) {
-          showToast("✅ Profile updated successfully.");
-          closeDrawer(drawerProfileEdit);
-          await syncProfileUI();
-        } else {
-          showToast(`❌ Failed to update: ${res?.message || 'Error'}`);
+        if (window.SafetyApi && typeof window.SafetyApi.updateProfile === 'function') {
+          await window.SafetyApi.updateProfile({ name, phone, email }).catch(() => {});
         }
-      } catch (err) {
-        showToast(`❌ Network error updating profile.`);
+        showToast("✅ Profile updated successfully.");
+        closeDrawer(drawerProfileEdit);
       } finally {
         btnSaveProfileDetails.disabled = false;
       }
@@ -2454,18 +3443,6 @@ document.addEventListener('DOMContentLoaded', () => {
         btnPreviewAlerts.click();
       } else if (modalPreviewAlerts) {
         openDrawer(modalPreviewAlerts);
-      }
-    });
-  }
-
-  // 4. Voice Safety Row -> Opens Voice Safety Drawer
-  if (rowVoiceSafety) {
-    rowVoiceSafety.addEventListener('click', () => {
-      const drawerVoice = document.getElementById('drawerVoice');
-      if (drawerVoice) {
-        openDrawer(drawerVoice);
-      } else {
-        showToast("🎙️ Voice Safety: Web Speech API active.");
       }
     });
   }
@@ -2606,6 +3583,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnConfirmDeleteData) {
     btnConfirmDeleteData.addEventListener('click', async () => {
       if (modalDeleteDataConfirm) modalDeleteDataConfirm.classList.remove('active');
+      clearAllActivityHistory(true);
       if (window.SafetyApi) {
         try {
           await window.SafetyApi.deleteAllData();
@@ -2615,441 +3593,6 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       closePrivacyScreen();
       showToast("🗑️ All local cache and telemetry records purged successfully.");
-    });
-  }
-
-  // =========================================================================
-  // 19. AI SAFETY ASSISTANT CONTROLLER (MASTER UI/UX PROTOCOL)
-  // Recreating Welcome / Empty State (A) & Chat / Conversation State (B)
-  // Strict Guardrail: AI only advises, never triggers emergency automatically
-  // =========================================================================
-  const aiAssistantContainer = document.getElementById('aiAssistantContainer');
-  const screenAiWelcome = document.getElementById('screenAiWelcome');
-  const screenAiChat = document.getElementById('screenAiChat');
-
-  // Trigger elements on Home & Safety Center (declared in scope)
-
-  // Navigation Back Buttons
-  const btnBackFromAiWelcome = document.getElementById('btnBackFromAiWelcome');
-  const btnBackFromAiChat = document.getElementById('btnBackFromAiChat');
-
-  // Welcome State Elements
-  const promptFollowed = document.getElementById('promptFollowed');
-  const promptWalkingAlone = document.getElementById('promptWalkingAlone');
-  const promptTravelTips = document.getElementById('promptTravelTips');
-  const inputAiWelcome = document.getElementById('inputAiWelcome');
-  const btnAiVoice = document.getElementById('btnAiVoice');
-
-  // Chat State Elements
-  const aiChatThreadContainer = document.getElementById('aiChatThreadContainer');
-  const chatUserMsgText = document.getElementById('chatUserMsgText');
-  const chatAiResponseText = document.getElementById('chatAiResponseText');
-  const aiRecommendationsList = document.getElementById('aiRecommendationsList');
-  const chatRecPublic = document.getElementById('chatRecPublic');
-  const chatRecContact = document.getElementById('chatRecContact');
-  const chatRecSos = document.getElementById('chatRecSos');
-  const inputAiChat = document.getElementById('inputAiChat');
-  const btnAiChatSend = document.getElementById('btnAiChatSend');
-
-  // Prompt scenario definitions
-  const aiScenarios = {
-    followed: {
-      user: "I think someone is following me.",
-      response: "That sounds stressful. Trust your instincts. Here are some steps that may help right now:",
-      recommendations: [
-        {
-          id: "chatRecPublic",
-          type: "public",
-          text: "Move to a public, well-lit place",
-          iconClass: "icon-cyan",
-          svg: '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line>',
-          isSos: false
-        },
-        {
-          id: "chatRecContact",
-          type: "contact",
-          text: "Call or message someone you trust",
-          iconClass: "icon-blue",
-          svg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>',
-          isSos: false
-        },
-        {
-          id: "chatRecSos",
-          type: "sos",
-          text: "Consider activating SOS",
-          iconClass: "icon-red",
-          svg: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',
-          isSos: true
-        }
-      ]
-    },
-    walkingAlone: {
-      user: "I'm walking home alone tonight",
-      response: "Stay alert and aware of your surroundings. Here are steps to keep you safe on your journey:",
-      recommendations: [
-        {
-          id: "chatRecShareLoc",
-          type: "share_loc",
-          text: "Share your live location with trusted contacts",
-          iconClass: "icon-cyan",
-          svg: '<path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path><circle cx="12" cy="10" r="3"></circle>',
-          isSos: false
-        },
-        {
-          id: "chatRecHeadphones",
-          type: "alert",
-          text: "Keep one ear free and stay on well-lit main roads",
-          iconClass: "icon-blue",
-          svg: '<circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line>',
-          isSos: false
-        },
-        {
-          id: "chatRecSos",
-          type: "sos",
-          text: "Keep SOS button within quick thumb reach",
-          iconClass: "icon-red",
-          svg: '<path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',
-          isSos: true
-        }
-      ]
-    },
-    travelTips: {
-      user: "Give me safety tips for travelling",
-      response: "Here are key safety precautions before and during your travel:",
-      recommendations: [
-        {
-          id: "chatRecCheckRide",
-          type: "ride",
-          text: "Check driver photo and license plate before boarding",
-          iconClass: "icon-cyan",
-          svg: '<rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>',
-          isSos: false
-        },
-        {
-          id: "chatRecUpdateContact",
-          type: "contact",
-          text: "Inform family of your estimated arrival time",
-          iconClass: "icon-blue",
-          svg: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>',
-          isSos: false
-        },
-        {
-          id: "chatRecEmergencyNumbers",
-          type: "numbers",
-          text: "Save local emergency helplines: 112 & 1091",
-          iconClass: "icon-amber",
-          svg: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>',
-          isSos: false
-        }
-      ]
-    }
-  };
-
-  function openAiAssistantFlow(initialState = 'welcome') {
-    if (!aiAssistantContainer) return;
-    aiAssistantContainer.classList.add('active');
-    aiAssistantContainer.setAttribute('aria-hidden', 'false');
-
-    if (initialState === 'chat') {
-      showAiStateB('followed');
-    } else {
-      showAiStateA();
-    }
-  }
-
-  function closeAiAssistantFlow() {
-    if (!aiAssistantContainer) return;
-    aiAssistantContainer.classList.remove('active');
-    aiAssistantContainer.setAttribute('aria-hidden', 'true');
-    // Reset listening animation if any
-    if (btnAiVoice) btnAiVoice.classList.remove('listening');
-  }
-
-  function showAiStateA() {
-    if (screenAiWelcome) screenAiWelcome.classList.add('active');
-    if (screenAiChat) screenAiChat.classList.remove('active');
-    if (inputAiWelcome) inputAiWelcome.value = '';
-  }
-
-  function showAiStateB(scenarioKey = 'followed') {
-    if (screenAiWelcome) screenAiWelcome.classList.remove('active');
-    if (screenAiChat) screenAiChat.classList.add('active');
-
-    const scenario = aiScenarios[scenarioKey] || aiScenarios.followed;
-    renderChatScenario(scenario);
-
-    if (inputAiChat) {
-      inputAiChat.value = '';
-      setTimeout(() => inputAiChat.focus(), 250);
-    }
-  }
-
-  function renderChatScenario(scenario) {
-    if (chatUserMsgText) chatUserMsgText.textContent = scenario.user;
-    if (chatAiResponseText) chatAiResponseText.textContent = scenario.response;
-
-    if (aiRecommendationsList) {
-      aiRecommendationsList.innerHTML = '';
-      scenario.recommendations.forEach(rec => {
-        const card = document.createElement('div');
-        card.className = `ai-recommendation-card ${rec.isSos ? 'rec-sos-card' : ''}`;
-        card.id = rec.id;
-        card.setAttribute('role', 'button');
-        card.setAttribute('tabindex', '0');
-
-        card.innerHTML = `
-          <div class="rec-icon-box ${rec.iconClass}">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              ${rec.svg}
-            </svg>
-          </div>
-          <span class="rec-card-text">${rec.text}</span>
-          ${rec.isSos ? `
-          <div class="rec-card-chevron">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </div>` : ''}
-        `;
-
-        card.addEventListener('click', () => {
-          handleRecClick(rec);
-        });
-
-        aiRecommendationsList.appendChild(card);
-      });
-    }
-
-    // Scroll to top of chat thread
-    if (aiChatThreadContainer) {
-      aiChatThreadContainer.scrollTop = 0;
-    }
-  }
-
-  function handleRecClick(rec) {
-    if (rec.isSos) {
-      // Directs to existing SOS emergency countdown flow safely
-      // Never activates autonomously! The user sees the 2.8s cancelable countdown screen.
-      closeAiAssistantFlow();
-      openEmergencyFlow('activation');
-      showToast("⚠️ Opening Emergency SOS mode. Hold to activate or tap to cancel.");
-    } else if (rec.type === 'share_loc') {
-      closeAiAssistantFlow();
-      openLocationSharingFlow();
-      showToast("📍 Choose trusted contacts to share your live location.");
-    } else if (rec.type === 'public') {
-      showToast("🏬 Nearby well-lit safe havens: City Mall (150m), Central Metro (250m)");
-    } else if (rec.type === 'contact') {
-      showToast("📞 Quick contact alert: Dad (+91 98765 43210), Mom (+91 98765 43211)");
-    } else {
-      showToast(`ℹ️ Safety guidance: ${rec.text}`);
-    }
-  }
-
-  // Bind Home Screen card triggers
-  if (cardAiAssistant) {
-    cardAiAssistant.addEventListener('click', () => openAiAssistantFlow('welcome'));
-  }
-  if (btnChatNow) {
-    btnChatNow.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openAiAssistantFlow('welcome');
-    });
-  }
-
-  // Bind Safety Center card triggers
-  if (cardSafetyCenterAi) {
-    cardSafetyCenterAi.addEventListener('click', () => openAiAssistantFlow('welcome'));
-  }
-  if (btnSafetyCenterChatNow) {
-    btnSafetyCenterChatNow.addEventListener('click', (e) => {
-      e.stopPropagation();
-      openAiAssistantFlow('welcome');
-    });
-  }
-
-  // Back button from Welcome: close AI container
-  if (btnBackFromAiWelcome) {
-    btnBackFromAiWelcome.addEventListener('click', () => closeAiAssistantFlow());
-  }
-
-  // Back button from Chat: return to Welcome State
-  if (btnBackFromAiChat) {
-    btnBackFromAiChat.addEventListener('click', () => showAiStateA());
-  }
-
-  // Prompt Cards Click in Welcome State
-  if (promptFollowed) {
-    promptFollowed.addEventListener('click', () => showAiStateB('followed'));
-  }
-  if (promptWalkingAlone) {
-    promptWalkingAlone.addEventListener('click', () => showAiStateB('walkingAlone'));
-  }
-  if (promptTravelTips) {
-    promptTravelTips.addEventListener('click', () => showAiStateB('travelTips'));
-  }
-
-  // Welcome Input: pressing Enter transitions to chat state
-  if (inputAiWelcome) {
-    inputAiWelcome.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && inputAiWelcome.value.trim()) {
-        const text = inputAiWelcome.value.trim();
-        customAiQuery(text);
-      }
-    });
-  }
-
-  // Voice Mic Button: simulate voice listening animation
-  if (btnAiVoice) {
-    let isListening = false;
-    btnAiVoice.addEventListener('click', () => {
-      if (!isListening) {
-        isListening = true;
-        btnAiVoice.classList.add('listening');
-        showToast("🎤 Listening... Speak your safety situation");
-        setTimeout(() => {
-          if (btnAiVoice) btnAiVoice.classList.remove('listening');
-          isListening = false;
-          // Set transcribed mock text and navigate to chat state
-          customAiQuery("I feel uncomfortable and need guidance.");
-        }, 2200);
-      } else {
-        isListening = false;
-        btnAiVoice.classList.remove('listening');
-        showToast("Mic stopped");
-      }
-    });
-  }
-
-  // Custom AI Query transition
-  function customAiQuery(queryText) {
-    showAiStateB('followed');
-    if (chatUserMsgText) chatUserMsgText.textContent = queryText;
-    if (chatAiResponseText) chatAiResponseText.textContent = "Analyzing safety context...";
-
-    if (window.SafetyApi) {
-      window.SafetyApi.sendAssistantMessage(queryText).then(res => {
-        if (res && res.success && res.data) {
-          const d = res.data;
-          if (chatAiResponseText) chatAiResponseText.textContent = d.message;
-          if (d.recommendations && aiRecommendationsList) {
-            aiRecommendationsList.innerHTML = '';
-            d.recommendations.forEach(rec => {
-              const card = document.createElement('div');
-              card.className = `ai-recommendation-card ${rec.isSos ? 'rec-sos-card' : ''}`;
-              card.id = rec.id;
-              card.setAttribute('role', 'button');
-              card.setAttribute('tabindex', '0');
-              card.innerHTML = `
-                <div class="rec-icon-box ${rec.isSos ? 'red' : 'teal'}">
-                  <span style="font-size: 16px;">${rec.isSos ? '🚨' : '🛡️'}</span>
-                </div>
-                <span class="rec-card-text">${escapeHtml(rec.text)}</span>
-                ${rec.isSos ? '<div class="rec-card-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg></div>' : ''}
-              `;
-              card.addEventListener('click', () => handleRecClick(rec));
-              aiRecommendationsList.appendChild(card);
-            });
-          }
-          if (d.follow_up_question) {
-            const followUpEl = document.createElement('div');
-            followUpEl.className = 'ai-followup-box';
-            followUpEl.style.cssText = 'padding: 10px 14px; background: rgba(45, 212, 191, 0.08); border-left: 3px solid #2DD4BF; border-radius: 8px; margin-top: 12px; font-size: 12px; color: #E2E8F0;';
-            followUpEl.textContent = `💡 ${d.follow_up_question}`;
-            aiRecommendationsList.appendChild(followUpEl);
-          }
-        }
-      }).catch(err => {
-        console.warn('[AI] Error querying safety assistant:', err);
-      });
-    }
-  }
-
-  // Chat State Input & Send Button
-  function sendChatMsg() {
-    if (!inputAiChat) return;
-    const text = inputAiChat.value.trim();
-    if (!text) return;
-
-    // Append new user bubble row
-    const userRow = document.createElement('div');
-    userRow.className = 'ai-user-bubble-row';
-    userRow.innerHTML = `
-      <div class="ai-user-msg-bubble">
-        <span>${escapeHtml(text)}</span>
-      </div>
-    `;
-
-    const aiCard = document.createElement('div');
-    aiCard.className = 'ai-response-card';
-    aiCard.innerHTML = `
-      <p class="ai-response-text">
-        Thinking through your situation...
-      </p>
-      <div class="ai-dynamic-actions-row" style="margin-top: 10px; display: flex; flex-direction: column; gap: 8px;"></div>
-    `;
-
-    if (aiChatThreadContainer) {
-      aiChatThreadContainer.appendChild(userRow);
-      aiChatThreadContainer.appendChild(aiCard);
-      aiChatThreadContainer.scrollTop = aiChatThreadContainer.scrollHeight;
-    }
-
-    inputAiChat.value = '';
-
-    if (window.SafetyApi) {
-      window.SafetyApi.sendAssistantMessage(text).then(res => {
-        const p = aiCard.querySelector('.ai-response-text');
-        const actionsRow = aiCard.querySelector('.ai-dynamic-actions-row');
-        if (res && res.success && res.data) {
-          const d = res.data;
-          if (p) p.textContent = d.message;
-
-          if (d.recommendations && actionsRow) {
-            actionsRow.innerHTML = '';
-            d.recommendations.forEach(rec => {
-              const btn = document.createElement('button');
-              btn.className = `btn-action-primary ${rec.isSos ? 'red' : 'teal'}`;
-              btn.style.cssText = 'padding: 8px 12px; font-size: 12px; font-weight: 600; text-align: left; cursor: pointer; border-radius: 8px; border: none; display: flex; align-items: center; gap: 8px;';
-              btn.innerHTML = `<span>${rec.isSos ? '🚨' : '👉'}</span> <span>${escapeHtml(rec.text)}</span>`;
-              btn.addEventListener('click', () => handleRecClick(rec));
-              actionsRow.appendChild(btn);
-            });
-          }
-
-          if (d.follow_up_question) {
-            const followEl = document.createElement('div');
-            followEl.style.cssText = 'padding: 8px 12px; background: rgba(45, 212, 191, 0.08); border-left: 3px solid #2DD4BF; border-radius: 6px; font-size: 11px; color: #CBD5E1; margin-top: 8px;';
-            followEl.textContent = `💡 ${d.follow_up_question}`;
-            aiCard.appendChild(followEl);
-          }
-        } else {
-          if (p) p.textContent = "Understood. Please stay in a well-lit location, keep your phone unlocked, and reach out to someone you trust if you feel uneasy.";
-        }
-        if (aiChatThreadContainer) aiChatThreadContainer.scrollTop = aiChatThreadContainer.scrollHeight;
-      }).catch(() => {
-        const p = aiCard.querySelector('.ai-response-text');
-        if (p) p.textContent = "Understood. Please stay in a well-lit location, keep your phone unlocked, and reach out to someone you trust if you feel uneasy.";
-        if (aiChatThreadContainer) aiChatThreadContainer.scrollTop = aiChatThreadContainer.scrollHeight;
-      });
-    }
-
-    showToast("Safety guidance updated.");
-  }
-
-
-  function escapeHtml(string) {
-    const div = document.createElement('div');
-    div.innerText = string;
-    return div.innerHTML;
-  }
-
-  if (btnAiChatSend) {
-    btnAiChatSend.addEventListener('click', sendChatMsg);
-  }
-  if (inputAiChat) {
-    inputAiChat.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') sendChatMsg();
     });
   }
 
@@ -4093,45 +4636,52 @@ document.addEventListener('DOMContentLoaded', () => {
   // 21. REAL ACTIVITY HISTORY DATA BINDING (BACKEND SYNCHRONIZATION)
   // =========================================================================
   async function renderHistoryFromBackend() {
-    const historyContainer = document.querySelector('#viewHistory .history-timeline');
-    if (!historyContainer || !window.SafetyApi) return;
+    renderActivityHistory();
+    if (!window.SafetyApi) return;
 
     try {
       const res = await window.SafetyApi.getEmergencyHistory();
-      if (res && res.success && Array.isArray(res.data) && res.data.length > 0) {
-        historyContainer.innerHTML = '';
-        res.data.forEach(item => {
-          const itemEl = document.createElement('div');
-          itemEl.className = 'history-item';
-          const isResolved = item.status === 'RESOLVED';
-          const bulletColor = isResolved ? 'green' : (item.status === 'ACTIVE' ? 'red' : 'blue');
-          
-          let dateStr = 'Recent';
-          try {
-            const dt = new Date(item.started_at);
-            dateStr = dt.toLocaleDateString([], { month: 'short', day: 'numeric' }) + ', ' +
-                      dt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          } catch (e) {
-            dateStr = item.started_at || 'Recent';
-          }
-
-          itemEl.innerHTML = `
-            <div class="history-bullet ${bulletColor}"></div>
-            <div class="history-content">
-              <div class="history-time-row">
-                <span class="history-time">${escapeHtml(dateStr)}</span>
-                <span class="history-tag">${escapeHtml(item.session_type || 'SOS')}</span>
-              </div>
-              <h5>${escapeHtml(item.session_type === 'SOS' ? 'SOS Emergency Alert' : (item.session_type || 'Safety Event'))}</h5>
-              <p>Status: <strong>${escapeHtml(item.status)}</strong> &bull; Calls: ${item.calls_count || 0} &bull; Alerts Dispatched: ${item.alerts_count || 0}</p>
-            </div>
-          `;
-          historyContainer.appendChild(itemEl);
-        });
+      if (res && res.success && Array.isArray(res.data)) {
+        cachedBackendHistoryItems = res.data;
+        renderActivityHistory();
       }
     } catch (e) {
       console.warn('[History] Could not load backend events:', e);
     }
+  }
+
+  // Clear All Activity History Modal & Handlers
+  const btnClearAllHistory = document.getElementById('btnClearAllHistory');
+  const modalClearHistoryConfirm = document.getElementById('modalClearHistoryConfirm');
+  const btnCancelClearHistory = document.getElementById('btnCancelClearHistory');
+  const btnConfirmClearHistory = document.getElementById('btnConfirmClearHistory');
+
+  if (btnClearAllHistory) {
+    btnClearAllHistory.addEventListener('click', () => {
+      if (modalClearHistoryConfirm) {
+        modalClearHistoryConfirm.classList.add('active');
+        modalClearHistoryConfirm.setAttribute('aria-hidden', 'false');
+      }
+    });
+  }
+
+  if (btnCancelClearHistory) {
+    btnCancelClearHistory.addEventListener('click', () => {
+      if (modalClearHistoryConfirm) {
+        modalClearHistoryConfirm.classList.remove('active');
+        modalClearHistoryConfirm.setAttribute('aria-hidden', 'true');
+      }
+    });
+  }
+
+  if (btnConfirmClearHistory) {
+    btnConfirmClearHistory.addEventListener('click', () => {
+      if (modalClearHistoryConfirm) {
+        modalClearHistoryConfirm.classList.remove('active');
+        modalClearHistoryConfirm.setAttribute('aria-hidden', 'true');
+      }
+      clearAllActivityHistory(false);
+    });
   }
 
   // Load history when tab is clicked
@@ -4146,28 +4696,14 @@ document.addEventListener('DOMContentLoaded', () => {
   // 22. ACTIVE SESSION RESTORATION (RELOAD RESILIENCE PROTOCOL)
   // =========================================================================
   async function restoreActiveBackendSessions() {
+    restoreLocalSafetyTimer();
     if (!window.SafetyApi) return;
 
     try {
-      // 0. Update Profile Header & Info from Backend
-      try {
-        const profRes = await window.SafetyApi.getProfile();
-        const u = profRes?.data?.profile || profRes?.data?.user;
-        if (profRes && profRes.success && u) {
-          const nameEl = document.querySelector('.profile-user-name');
-          const emailEl = document.querySelector('.profile-user-email');
-          const phoneEl = document.querySelector('.profile-user-phone');
-          const avatarEl = document.querySelector('.profile-avatar-circle span');
-          if (nameEl) nameEl.textContent = u.name || 'Atharva';
-          if (emailEl) emailEl.textContent = u.email || 'atharva@safety.app';
-          if (phoneEl) phoneEl.textContent = u.phone || '+91 98220 12345';
-          if (avatarEl) avatarEl.textContent = (u.name || 'A').charAt(0).toUpperCase();
-
-          // Automatically sync push notification device token upon profile verification
-          syncDevicePushToken();
-        }
-      } catch (pe) {
-        console.warn('[Profile] Profile sync warning:', pe);
+      // 0. Sync Profile Header & Edit Inputs cleanly without overwriting Google account info
+      await syncProfileUI();
+      if (window.SafetyApi.getToken()) {
+        syncDevicePushToken();
       }
 
       // 1. Check for active SOS emergency
@@ -4199,13 +4735,26 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
-      // 4. Check for active Safety Timer
+      // 4. Check for active Safety Timer from backend if none stored locally
       const timerRes = await window.SafetyApi.getActiveTimer();
       if (timerRes && timerRes.success && timerRes.data?.timer) {
         const t = timerRes.data.timer;
         console.log('[Restore] Active safety timer found on backend:', t.id);
         currentActiveTimerId = t.id;
-        showToast("⏱️ Active safety timer countdown in progress.");
+        if (!loadStoredSafetyTimer() && t.expires_at) {
+          const expiresMs = new Date(t.expires_at).getTime();
+          if (!Number.isNaN(expiresMs)) {
+            saveStoredSafetyTimer({
+              id: 'srv_timer_' + t.id,
+              backendId: t.id,
+              durationSec: t.duration_seconds || 900,
+              startedAtMs: Date.now(),
+              expiresAtMs: expiresMs,
+              status: expiresMs <= Date.now() ? 'awaiting_checkin' : 'running'
+            });
+            restoreLocalSafetyTimer();
+          }
+        }
       }
     } catch (e) {
       console.warn('[Restore] Active session inspection warning:', e);
@@ -4461,9 +5010,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const rawName = clerkUser.fullName || `${clerkUser.firstName || ''} ${clerkUser.lastName || ''}`.trim() || '';
     const displayName = extractDisplayNameFromIdentity(rawName, email);
     const phone = clerkUser.primaryPhoneNumber?.phoneNumber || '';
+    const photoUrl = clerkUser.imageUrl || clerkUser.profileImageUrl || '';
 
-    // Immediately update UI with user's name across Home greeting, profile card, avatar, etc.
-    updateUserProfileDisplay(displayName, email, phone);
+    // Immediately update UI with user's name & Google profile photo across header, Home greeting, profile card, etc.
+    updateUserProfileDisplay(displayName, email, phone, photoUrl);
 
     let sessionToken = '';
     try {
@@ -4636,8 +5186,11 @@ document.addEventListener('DOMContentLoaded', () => {
           const gRes = await window.Capacitor.Plugins.NativeSafety.pickGoogleAccount();
           if (gRes && gRes.success && gRes.email) {
             const email = gRes.email.trim();
-            const displayName = extractDisplayNameFromIdentity('', email);
-            updateUserProfileDisplay(displayName, email, '');
+            const storedUser = lookupLocalUserByEmail(email);
+            const displayName = extractDisplayNameFromIdentity(storedUser?.name || '', email);
+            const savedPhone = (storedUser && storedUser.phone) ? storedUser.phone : '';
+            const googlePhoto = (gRes.photoUrl || storedUser?.photoUrl || '');
+            updateUserProfileDisplay(displayName, email, savedPhone, googlePhoto);
 
             // Persist local Google auth session token immediately
             window.SafetyApi.setToken('sakhi_google_token_' + Date.now());
@@ -4648,7 +5201,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 clerk_user_id: 'google_' + email.toLowerCase(),
                 email: email,
                 name: displayName,
-                phone: ''
+                phone: savedPhone
               }).then(res => {
                 if (res && res.success && res.data?.token) {
                   window.SafetyApi.setToken(res.data.token);
@@ -4945,64 +5498,19 @@ document.addEventListener('DOMContentLoaded', () => {
       if (window.Clerk && typeof window.Clerk.signOut === 'function') {
         window.Clerk.signOut().catch(() => {});
       }
+      try { localStorage.removeItem('sakhi_user_profile'); } catch (_) {}
+      currentUserProfile = { name: 'Sakhi User', email: '', phone: '', photoUrl: '' };
+      updateUserProfileDisplay('Sakhi User', '', '', '');
       showToast("🔒 Logged out safely.");
       showAuthModal(false);
     });
   }
 
-  // =========================================================================
-  // 24. VOICE SAFETY WEB SPEECH API WIRING
-  // =========================================================================
-  const btnToggleVoiceListen = document.getElementById('btnToggleVoiceListen');
-  const btnToggleVoiceListenText = document.getElementById('btnToggleVoiceListenText');
-  const voiceMicStatus = document.getElementById('voiceMicStatus');
-  const voiceMicVisual = document.getElementById('voiceMicVisual');
-
-  if (btnToggleVoiceListen && window.VoiceSafetyController) {
-    btnToggleVoiceListen.addEventListener('click', () => {
-      if (!window.VoiceSafetyController.isSupported()) {
-        showToast("⚠️ Web Speech API not supported on this browser.");
-        return;
-      }
-
-      if (window.VoiceSafetyController.isListening()) {
-        window.VoiceSafetyController.stopListening();
-        if (btnToggleVoiceListenText) btnToggleVoiceListenText.textContent = "Start Voice Guardian";
-        if (voiceMicStatus) {
-          voiceMicStatus.textContent = "Standby / Inactive";
-          voiceMicStatus.className = "val text-amber";
-        }
-        if (voiceMicVisual) voiceMicVisual.classList.remove('active');
-        showToast("🎙️ Voice listening stopped.");
-      } else {
-        const started = window.VoiceSafetyController.startListening();
-        if (started) {
-          if (btnToggleVoiceListenText) btnToggleVoiceListenText.textContent = "Stop Voice Guardian";
-          if (voiceMicStatus) {
-            voiceMicStatus.textContent = "Active & Listening";
-            voiceMicStatus.className = "val text-emerald";
-          }
-          if (voiceMicVisual) voiceMicVisual.classList.add('active');
-          showToast("🎙️ Voice Guardian active: say 'Help Me Guardian' to trigger SOS");
-        } else {
-          showToast("❌ Microphone permission denied or unavailable");
-        }
-      }
-    });
-
-    window.addEventListener('voice-safety:trigger-detected', (e) => {
-      showToast(`🚨 Distress phrase detected: "${e.detail.phrase}"! Opening SOS.`);
-      openEmergencyFlow('activation');
-    });
-
-    window.addEventListener('voice-safety:permission-denied', () => {
-      showToast("❌ Microphone access was denied in browser permissions.");
-      if (voiceMicStatus) voiceMicStatus.textContent = "Permission Denied";
-      if (voiceMicVisual) voiceMicVisual.classList.remove('active');
-    });
-  }
-
   // Initial check: if no auth token is present, present auth modal in Sign Up mode
+  initNativeSafetyListeners();
+  syncPendingNotificationStops();
+  renderActivityHistory();
+  restoreLocalSafetyTimer();
   if (!window.SafetyApi.getToken()) {
     // Still load any locally saved contacts silently into memory
     loadEmergencyContactsFromBackend();
@@ -5031,8 +5539,6 @@ document.addEventListener('DOMContentLoaded', () => {
   window.closeLocationSharingFlow = closeLocationSharingFlow;
   window.openPrivacyScreen = openPrivacyScreen;
   window.closePrivacyScreen = closePrivacyScreen;
-  window.openAiAssistantFlow = openAiAssistantFlow;
-  window.closeAiAssistantFlow = closeAiAssistantFlow;
   window.openEmergencyContactsFlow = openEmergencyContactsFlow;
   window.closeEmergencyContactsFlow = closeEmergencyContactsFlow;
   window.openEditContactScreen = openEditContactScreen;
@@ -5040,5 +5546,7 @@ document.addEventListener('DOMContentLoaded', () => {
   window.getEmergencyContactsList = () => emergencyContactsList;
   window.setEmergencyContactsList = (list) => { emergencyContactsList = list; syncAppContactsState(); };
   window.syncAppContactsState = syncAppContactsState;
+  window.logActivityEvent = logActivityEvent;
+  window.renderActivityHistory = renderActivityHistory;
 });
 

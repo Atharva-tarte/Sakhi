@@ -1,0 +1,370 @@
+{
+  "topWebUiSkills": [
+    {
+      "name": "node-connect",
+      "slug": "clawdis-node-connect",
+      "category": "mobile",
+      "description": "Diagnose OpenClaw Android, iOS, or macOS node pairing, QR/setup code, route, auth, and connection failures.",
+      "url": "https://github.com/openclaw/openclaw/tree/HEAD/skills/node-connect",
+      "stars": 395424,
+      "isInstalled": false,
+      "foundIn": [
+        "mobile"
+      ]
+    },
+    {
+      "name": "1password",
+      "slug": "clawdis-1password",
+      "category": "security",
+      "description": "Set up and use 1Password CLI for sign-in, desktop integration, and reading or injecting secrets.",
+      "url": "https://github.com/openclaw/openclaw/tree/HEAD/skills/1password",
+      "stars": 395424,
+      "isInstalled": false,
+      "foundIn": [
+        "security"
+      ]
+    },
+    {
+      "name": "parallels-discord-roundtrip",
+      "slug": "clawdis-parallels-discord-roundtrip",
+      "category": "testing",
+      "description": "Run macOS Parallels smoke with Discord send, host verification, host reply, and guest readback proof.",
+      "url": "https://github.com/openclaw/openclaw/tree/HEAD/.agents/skills/parallels-discord-roundtrip",
+      "stars": 395424,
+      "isInstalled": false,
+      "foundIn": [
+        "testing"
+      ]
+    },
+    {
+      "name": "control-ui-e2e",
+      "slug": "clawdis-control-ui-e2e",
+      "category": "testing",
+      "description": "Use when testing, fixing, or extending the OpenClaw Control UI GUI with Vitest + Playwright end-to-end checks, mocked Gateway WebSocket flows, mocked dashboard runs, screenshots/videos, or agent-verifiable browser proof.",
+      "url": "https://github.com/openclaw/openclaw/tree/HEAD/.agents/skills/control-ui-e2e",
+      "stars": 395424,
+      "isInstalled": false,
+      "foundIn": [
+        "web-ui"
+      ]
+    },
+    {
+      "name": "imsg",
+      "slug": "clawdis-imsg",
+      "category": "communication",
+      "description": "Use the imsg CLI from OpenClaw agents for iMessage/SMS DMs, groups, replies, reactions, polls, watching, and private-API actions.",
+      "url": "https://github.com/openclaw/openclaw/tree/HEAD/extensions/imessage/skills/imsg",
+      "stars": 395424,
+      "isInstalled": false,
+      "foundIn": [
+        "react"
+      ]
+    },
+    {
+      "name": "tdd",
+      "slug": "skills-tdd",
+      "category": "testing",
+      "description": "Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions \"red-green-refactor\", or wants integration tests.",
+      "url": "https://github.com/mattpocock/skills/tree/HEAD/skills/engineering/tdd",
+      "stars": 335170,
+      "isInstalled": false,
+      "foundIn": [
+        "testing"
+      ]
+    },
+    {
+      "name": "frontend-design-direction",
+      "slug": "everything-claude-code-frontend-design-direction",
+      "category": "ui-ux",
+      "description": "Set an ECC-specific frontend design direction for production UI work. Use when building or improving websites, dashboards, applications, components, landing pages, visual tools, or any web UI that needs stronger product-specific design judgment.",
+      "url": "https://github.com/affaan-m/ecc/tree/HEAD/skills/frontend-design-direction",
+      "stars": 312716,
+      "isInstalled": false,
+      "foundIn": [
+        "ui-ux",
+        "web-ui"
+      ]
+    },
+    {
+      "name": "nextjs-turbopack",
+      "slug": "everything-claude-code-nextjs-turbopack",
+      "category": "frontend",
+      "description": "Next.js 16+ and Turbopack — incremental bundling, FS caching, dev speed, and when to use Turbopack vs webpack.",
+      "url": "https://github.com/affaan-m/ecc/tree/HEAD/.agents/skills/nextjs-turbopack",
+      "stars": 312716,
+      "isInstalled": false,
+      "foundIn": [
+        "nextjs"
+      ]
+    },
+    {
+      "name": "gitnexus-explorer",
+      "slug": "hermes-agent-gitnexus-explorer",
+      "category": "search",
+      "description": "Index a codebase with GitNexus and serve an interactive knowledge graph via web UI + Cloudflare tunnel.",
+      "url": "https://github.com/nousresearch/hermes-agent/tree/HEAD/optional-skills/research/gitnexus-explorer",
+      "stars": 266884,
+      "isInstalled": false,
+      "foundIn": [
+        "web-ui"
+      ]
+    },
+    {
+      "name": "extract-errors",
+      "slug": "react-extract-errors",
+      "category": "frontend",
+      "description": "Use when adding new error messages to React, or seeing \"unknown error code\" warnings.",
+      "url": "https://github.com/react/react/tree/HEAD/.claude/skills/extract-errors",
+      "stars": 252923,
+      "isInstalled": false,
+      "foundIn": [
+        "frontend",
+        "react"
+      ]
+    },
+    {
+      "name": "test",
+      "slug": "react-test",
+      "category": "testing",
+      "description": "Use when you need to run tests for React core. Supports source, www, stable, and experimental channels.",
+      "url": "https://github.com/react/react/tree/HEAD/.claude/skills/test",
+      "stars": 252923,
+      "isInstalled": false,
+      "foundIn": [
+        "testing"
+      ]
+    },
+    {
+      "name": "content-design",
+      "slug": "n8n-content-design",
+      "category": "ui-ux",
+      "description": "Product content designer for UI copy. Use when writing, reviewing, or auditing user-facing text: button labels, error messages, tooltips, empty states, modal copy, placeholder text, confirmation dialogs, onboarding flows, or i18n strings. Also use when the user says /copy, /content, or /ux-copy.",
+      "url": "https://github.com/n8n-io/n8n/tree/HEAD/.agents/skills/content-design",
+      "stars": 212430,
+      "isInstalled": false,
+      "foundIn": [
+        "ui-ux"
+      ]
+    },
+    {
+      "name": "reproduce-bug",
+      "slug": "n8n-reproduce-bug",
+      "category": "testing",
+      "description": "Reproduce a bug from a Linear ticket with a failing test. Expects the full ticket context (title, description, comments) to be provided as input.",
+      "url": "https://github.com/n8n-io/n8n/tree/HEAD/.agents/skills/reproduce-bug",
+      "stars": 212430,
+      "isInstalled": false,
+      "foundIn": [
+        "testing"
+      ]
+    },
+    {
+      "name": "chat-customizations-editor",
+      "slug": "vscode-chat-customizations-editor",
+      "category": "frontend",
+      "description": "Use when working on the Chat Customizations editor — the management UI for agents, skills, instructions, hooks, prompts, MCP servers, and plugins.",
+      "url": "https://github.com/microsoft/vscode/tree/HEAD/.github/skills/chat-customizations-editor",
+      "stars": 195828,
+      "isInstalled": false,
+      "foundIn": [
+        "frontend"
+      ]
+    },
+    {
+      "name": "accessibility",
+      "slug": "vscode-accessibility",
+      "category": "ui-ux",
+      "description": "Primary accessibility skill for VS Code. REQUIRED for new feature and contribution work, and also applies to updates of existing UI. Covers accessibility help dialogs, accessible views, verbosity settings, signals, ARIA announcements, keyboard navigation, and ARIA labels/roles.",
+      "url": "https://github.com/microsoft/vscode/tree/HEAD/.github/skills/accessibility",
+      "stars": 195828,
+      "isInstalled": false,
+      "foundIn": [
+        "ui-ux"
+      ]
+    },
+    {
+      "name": "update-screenshots",
+      "slug": "vscode-update-screenshots",
+      "category": "testing",
+      "description": "Download screenshot baselines from the latest CI run and commit them. Use when asked to update, accept, or refresh component screenshot baselines from CI, or after the screenshot-test GitHub Action reports differences. This skill should be run as a subagent.",
+      "url": "https://github.com/microsoft/vscode/tree/HEAD/.github/skills/update-screenshots",
+      "stars": 195828,
+      "isInstalled": false,
+      "foundIn": [
+        "testing"
+      ]
+    },
+    {
+      "name": "project-setup-info-context7",
+      "slug": "vscode-project-setup-info-context7",
+      "category": "coding",
+      "description": "Comprehensive setup steps to help the user create complete project structures in a VS Code workspace. This tool is designed for full project initialization and scaffolding, not for creating individual files. When to use this tool: when the user wants to create a new complete project from scratch; when setting up entire project frameworks (TypeScript projects, React apps, Node.js servers, etc.); when initializing Model Context Protocol (MCP) servers with full structure; when creating VS Code extensions with proper scaffolding; when setting up Next.js, Vite, or other framework-based projects; when the user asks for \\\"new project\\\", \\\"create a workspace\\\", or \\\"set up a [framework] project\\\"; when you need to establish a complete development environment with dependencies, config files, and folder structure. When NOT to use this tool: when creating single files or small code snippets; when adding individual files to existing projects; when making modifications to existing codebases; when the user asks to \\\"create a file\\\" or \\\"add a component\\\"; for simple code examples or demonstrations; for debugging or fixing existing code. This tool provides complete project setup including folder structure creation, package.json and dependency management, configuration files (tsconfig, eslint, etc.), initial boilerplate code, development environment setup, and build and run instructions. Use other file creation tools for individual files within existing projects.",
+      "url": "https://github.com/microsoft/vscode/tree/HEAD/extensions/copilot/assets/prompts/skills/project-setup-info-context7",
+      "stars": 195828,
+      "isInstalled": false,
+      "foundIn": [
+        "react"
+      ]
+    },
+    {
+      "name": "widget-generator",
+      "slug": "prompts-chat-widget-generator",
+      "category": "frontend",
+      "description": "Generate customizable widget plugins for the prompts.chat feed system",
+      "url": "https://github.com/f/prompts.chat/tree/HEAD/.windsurf/skills/widget-generator",
+      "stars": 178831,
+      "isInstalled": false,
+      "foundIn": [
+        "frontend"
+      ]
+    },
+    {
+      "name": "how-to-write-component",
+      "slug": "dify-how-to-write-component",
+      "category": "frontend",
+      "description": "Use when writing, refactoring, or reviewing React/TypeScript components in Dify web, especially decisions about component ownership, props/types, URL/query state, Jotai state, async state, generated API contracts, queries/mutations, overlays, effects, navigation, performance, and empty states.",
+      "url": "https://github.com/langgenius/dify/tree/HEAD/.agents/skills/how-to-write-component",
+      "stars": 162095,
+      "isInstalled": false,
+      "foundIn": [
+        "frontend"
+      ]
+    },
+    {
+      "name": "frontend-testing",
+      "slug": "dify-frontend-testing",
+      "category": "testing",
+      "description": "Write, update, or review Dify frontend tests using Vitest and Testing Library. Trigger for frontend specs, test coverage requests, regressions, testability, or testing strategy under web/ or packages/dify-ui/.",
+      "url": "https://github.com/langgenius/dify/tree/HEAD/.agents/skills/frontend-testing",
+      "stars": 162095,
+      "isInstalled": false,
+      "foundIn": [
+        "testing",
+        "web-ui"
+      ]
+    },
+    {
+      "name": "frontend-code-review",
+      "slug": "dify-frontend-code-review",
+      "category": "code-quality",
+      "description": "Review Dify frontend code for correctness, accessibility, component design, dify-ui usage, data/query boundaries, performance, and tests. Trigger for `.tsx`, `.ts`, `.js`, UI, React, Next.js, pending-change, or focused frontend review requests.",
+      "url": "https://github.com/langgenius/dify/tree/HEAD/.agents/skills/frontend-code-review",
+      "stars": 162095,
+      "isInstalled": false,
+      "foundIn": [
+        "react"
+      ]
+    },
+    {
+      "name": "orca-emulator",
+      "slug": "orca-orca-emulator",
+      "category": "mobile",
+      "description": "Control a mobile (iOS) emulator / simulator stream from inside Orca using the `orca` CLI. Use for taps, gestures, typing, hardware buttons, camera injection, permissions, accessibility tree, and more — all while seeing the live view in Orca's emulator pane. Prefer this over raw `npx serve-sim` or direct simctl when running agents inside Orca (the orca surface handles device scoping, helper lifecycle, and worktree context). Complements the orca-cli skill for terminals, worktrees, and the built-in browser.",
+      "url": "https://github.com/stablyai/orca/tree/HEAD/skills/orca-emulator",
+      "stars": 144406,
+      "isInstalled": false,
+      "foundIn": [
+        "mobile"
+      ]
+    },
+    {
+      "name": "orca-cli",
+      "slug": "orca-orca-cli",
+      "category": "automation",
+      "description": "Use the public `orca` CLI to operate Orca-managed worktrees, folder contexts, terminals, repos, automations, worktree comments, and the browser embedded inside the Orca app. Use when the user says \"$orca-cli\", \"use orca cli\", \"Orca worktree\", \"child worktree\", \"cardStatus\", \"spawn codex/claude in a worktree\", \"read/wait/send Orca terminal\", \"terminal send\", \"full handoff\", \"handover\", \"give this to another agent\", \"another worktree\", \"Orca browser\", or \"control the browser inside Orca\". Prefer this over raw `git worktree`, ad hoc PTYs, Playwright, or Computer Use when the task touches Orca-managed state. Use Computer Use for browser windows, webviews, or desktop UI outside Orca's embedded browser.",
+      "url": "https://github.com/stablyai/orca/tree/HEAD/skills/orca-cli",
+      "stars": 144406,
+      "isInstalled": false,
+      "foundIn": [
+        "web-ui"
+      ]
+    },
+    {
+      "name": "react-vendoring",
+      "slug": "next-js-react-vendoring",
+      "category": "frontend",
+      "description": "React vendoring and react-server layer boundaries. Use when editing entry-base.ts, $$compiled.internal.d.ts, compiled/react* packages, or taskfile.js copy_vendor_react. Covers the entry-base.ts boundary (all react-server-dom-webpack/* imports must go through it), vendored React channels, type declarations, Turbopack remap to react-server-dom-turbopack, ComponentMod access patterns, and ESLint suppression for guarded requires.",
+      "url": "https://github.com/vercel/next.js/tree/HEAD/.agents/skills/react-vendoring",
+      "stars": 143830,
+      "isInstalled": false,
+      "foundIn": [
+        "frontend",
+        "react"
+      ]
+    },
+    {
+      "name": "dce-edge",
+      "slug": "next-js-dce-edge",
+      "category": "backend",
+      "description": "DCE-safe require() patterns and edge runtime constraints. Use when writing conditional require() calls, guarding Node-only imports (node:stream etc.), or editing define-env-plugin.ts / app-render / stream-utils for edge builds. Covers if/else branching for webpack DCE, TypeScript definite assignment, the NEXT_RUNTIME vs real feature flag distinction, and forcing flags false for edge in define-env.ts.",
+      "url": "https://github.com/vercel/next.js/tree/HEAD/.agents/skills/dce-edge",
+      "stars": 143830,
+      "isInstalled": false,
+      "foundIn": [
+        "backend"
+      ]
+    },
+    {
+      "name": "router-act",
+      "slug": "next-js-router-act",
+      "category": "testing",
+      "description": "How to write end-to-end tests using createRouterAct and LinkAccordion. Use when writing or modifying tests that need to control the timing of internal Next.js requests (like prefetches) or assert on their responses. Covers the act API, fixture patterns, prefetch control via LinkAccordion, fake clocks, and avoiding flaky testing patterns.",
+      "url": "https://github.com/vercel/next.js/tree/HEAD/.agents/skills/router-act",
+      "stars": 143830,
+      "isInstalled": false,
+      "foundIn": [
+        "testing"
+      ]
+    },
+    {
+      "name": "test-tui",
+      "slug": "codex-test-tui",
+      "category": "testing",
+      "description": "Guide for testing Codex TUI interactively",
+      "url": "https://github.com/openai/codex/tree/HEAD/.codex/skills/test-tui",
+      "stars": 136743,
+      "isInstalled": false,
+      "foundIn": [
+        "testing"
+      ]
+    },
+    {
+      "name": "cloud",
+      "slug": "cloud-2",
+      "category": "automation",
+      "description": "Documentation reference for using Browser Use Cloud — the hosted API and SDK for browser automation. Use this skill whenever the user needs help with the Cloud REST API (v2 or v3), browser-use-sdk (Python or TypeScript), X-Browser-Use-API-Key authentication, cloud sessions, browser profiles, profile sync, CDP WebSocket connections, stealth browsers, residential proxies, CAPTCHA handling, webhooks, workspaces, skills marketplace, liveUrl streaming, pricing, or integration patterns (chat UI, subagent, adding browser tools to existing agents). Also trigger for questions about n8n/Make/Zapier integration, Playwright/ Puppeteer/Selenium on cloud infrastructure, or 1Password vault integration. Do NOT use this for the open-source Python library (Agent, Browser, Tools config) — use the open-source skill instead.",
+      "url": "https://github.com/browser-use/browser-use/tree/HEAD/skills/cloud",
+      "stars": 122307,
+      "isInstalled": false,
+      "foundIn": [
+        "web-ui"
+      ]
+    },
+    {
+      "name": "frontend-ui-engineering",
+      "slug": "agent-skills-frontend-ui-engineering",
+      "category": "frontend",
+      "description": "Builds production-quality, accessible, responsive user-facing UIs. Use when building or modifying interfaces and pages, creating components, implementing layouts, meeting WCAG accessibility requirements, managing state, or when the output needs to look and feel production-quality rather than AI-generated.",
+      "url": "https://github.com/addyosmani/agent-skills/tree/HEAD/skills/frontend-ui-engineering",
+      "stars": 121156,
+      "isInstalled": false,
+      "foundIn": [
+        "frontend"
+      ]
+    },
+    {
+      "name": "api-and-interface-design",
+      "slug": "agent-skills-api-and-interface-design",
+      "category": "backend",
+      "description": "Guides stable API and interface design. Use when designing APIs, module boundaries, or any public interface. Use when creating REST or GraphQL endpoints, defining type contracts between modules, or establishing boundaries between frontend and backend.",
+      "url": "https://github.com/addyosmani/agent-skills/tree/HEAD/skills/api-and-interface-design",
+      "stars": 121156,
+      "isInstalled": false,
+      "foundIn": [
+        "backend"
+      ]
+    }
+  ],
+  "installedCount": 40,
+  "missingCount": 300
+}

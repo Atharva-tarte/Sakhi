@@ -314,7 +314,12 @@
       if (!this.map || typeof maplibregl === 'undefined') return;
 
       if (this.contactMarkers.has(id)) {
-        this.contactMarkers.get(id).setLngLat(lngLat);
+        const existingMarker = this.contactMarkers.get(id);
+        existingMarker.setLngLat(lngLat);
+        const tagEl = existingMarker.getElement()?.querySelector('.contact-marker-tag');
+        if (tagEl && name) {
+          tagEl.textContent = name;
+        }
         return;
       }
 

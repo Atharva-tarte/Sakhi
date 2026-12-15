@@ -190,11 +190,6 @@ window.SafetyApi = (function () {
     deleteAllData: () => request('/privacy/delete-all', { method: 'POST', body: JSON.stringify({ confirm: true }) }),
     pruneLocations: () => request('/privacy/prune-locations', { method: 'POST' }),
 
-    // AI Safety Assistant
-    sendAssistantMessage: (message) => request('/assistant/message', { method: 'POST', body: JSON.stringify({ message }) }),
-    getAssistantHistory: () => request('/assistant/history', { method: 'GET' }),
-    clearAssistantHistory: () => request('/assistant/history', { method: 'DELETE' }),
-
     // Notifications & Device Tokens
     getNotifications: () => request('/notifications', { method: 'GET' }),
     markNotificationRead: (id) => request(`/notifications/${id}/read`, { method: 'POST' }),

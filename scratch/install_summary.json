@@ -1,0 +1,318 @@
+{
+  "installed": [],
+  "skipped": [
+    {
+      "name": "karpathy-guidelines",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "karpathy-guidelines",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "karpathy-guidelines",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "omni-cli-tools",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "omni-cli-tools",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "omni-cli-tools",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "omni-routing",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "omni-routing",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "omni-routing",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "omni-models",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "omni-models",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "omni-models",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "omni-inference",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "omni-inference",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "omni-inference",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "omni-auth",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "omni-auth",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "omni-auth",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "cli-resilience",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "cli-resilience",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "cli-resilience",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "config-codex-cli",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "config-codex-cli",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "config-codex-cli",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "frontend-ui-engineering",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "frontend-ui-engineering",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "frontend-ui-engineering",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "api-and-interface-design",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "api-and-interface-design",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "api-and-interface-design",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "security-and-hardening",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "security-and-hardening",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "security-and-hardening",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "apple-hig",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "apple-hig",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "apple-hig",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "framer-motion",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "framer-motion",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "framer-motion",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "content-design",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "content-design",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "content-design",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "accessibility",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "accessibility",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "accessibility",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "how-to-write-component",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "how-to-write-component",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "how-to-write-component",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "frontend-testing",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "frontend-testing",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "frontend-testing",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "security-audit",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "security-audit",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "security-audit",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "tdd",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "tdd",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "tdd",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "frontend-design-direction",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "frontend-design-direction",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "frontend-design-direction",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "nextjs-turbopack",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "nextjs-turbopack",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "nextjs-turbopack",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "design-is",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "design-is",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "design-is",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "design-guide",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "design-guide",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "design-guide",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "artifacts-builder",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "artifacts-builder",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "artifacts-builder",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "react",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "react",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "react",
+      "target": "C:/Users/lenovo/.agents/skills"
+    },
+    {
+      "name": "ux",
+      "target": "C:/Users/lenovo/.gemini/config/skills"
+    },
+    {
+      "name": "ux",
+      "target": "C:/Users/lenovo/.claude/skills"
+    },
+    {
+      "name": "ux",
+      "target": "C:/Users/lenovo/.agents/skills"
+    }
+  ],
+  "failed": []
+}

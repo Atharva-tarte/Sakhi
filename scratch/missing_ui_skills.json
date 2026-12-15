@@ -1,0 +1,3212 @@
+[
+  {
+    "slug": "clawdis-control-ui-e2e",
+    "name": "control-ui-e2e",
+    "description": "Use when testing, fixing, or extending the OpenClaw Control UI GUI with Vitest + Playwright end-to-end checks, mocked Gateway WebSocket flows, mocked dashboard runs, screenshots/videos, or agent-verifiable browser proof.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 395424,
+    "featured": 0,
+    "source": {
+      "repo": "openclaw/openclaw",
+      "url": "https://github.com/openclaw/openclaw/tree/HEAD/.agents/skills/control-ui-e2e"
+    }
+  },
+  {
+    "slug": "clawdis-imsg",
+    "name": "imsg",
+    "description": "Use the imsg CLI from OpenClaw agents for iMessage/SMS DMs, groups, replies, reactions, polls, watching, and private-API actions.",
+    "category": "communication",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 395424,
+    "featured": 0,
+    "source": {
+      "repo": "openclaw/openclaw",
+      "url": "https://github.com/openclaw/openclaw/tree/HEAD/extensions/imessage/skills/imsg"
+    }
+  },
+  {
+    "slug": "skills-tdd",
+    "name": "tdd",
+    "description": "Test-driven development. Use when the user wants to build features or fix bugs test-first, mentions \"red-green-refactor\", or wants integration tests.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 335170,
+    "featured": 0,
+    "source": {
+      "repo": "mattpocock/skills",
+      "url": "https://github.com/mattpocock/skills/tree/HEAD/skills/engineering/tdd"
+    }
+  },
+  {
+    "slug": "everything-claude-code-frontend-design-direction",
+    "name": "frontend-design-direction",
+    "description": "Set an ECC-specific frontend design direction for production UI work. Use when building or improving websites, dashboards, applications, components, landing pages, visual tools, or any web UI that needs stronger product-specific design judgment.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 312716,
+    "featured": 0,
+    "source": {
+      "repo": "affaan-m/ecc",
+      "url": "https://github.com/affaan-m/ecc/tree/HEAD/skills/frontend-design-direction"
+    }
+  },
+  {
+    "slug": "everything-claude-code-nextjs-turbopack",
+    "name": "nextjs-turbopack",
+    "description": "Next.js 16+ and Turbopack — incremental bundling, FS caching, dev speed, and when to use Turbopack vs webpack.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 312716,
+    "featured": 0,
+    "source": {
+      "repo": "affaan-m/ecc",
+      "url": "https://github.com/affaan-m/ecc/tree/HEAD/.agents/skills/nextjs-turbopack"
+    }
+  },
+  {
+    "slug": "hermes-agent-gitnexus-explorer",
+    "name": "gitnexus-explorer",
+    "description": "Index a codebase with GitNexus and serve an interactive knowledge graph via web UI + Cloudflare tunnel.",
+    "category": "search",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 266884,
+    "featured": 0,
+    "source": {
+      "repo": "nousresearch/hermes-agent",
+      "url": "https://github.com/nousresearch/hermes-agent/tree/HEAD/optional-skills/research/gitnexus-explorer"
+    }
+  },
+  {
+    "slug": "react-extract-errors",
+    "name": "extract-errors",
+    "description": "Use when adding new error messages to React, or seeing \"unknown error code\" warnings.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 252923,
+    "featured": 0,
+    "source": {
+      "repo": "react/react",
+      "url": "https://github.com/react/react/tree/HEAD/.claude/skills/extract-errors"
+    }
+  },
+  {
+    "slug": "react-test",
+    "name": "test",
+    "description": "Use when you need to run tests for React core. Supports source, www, stable, and experimental channels.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 252923,
+    "featured": 0,
+    "source": {
+      "repo": "react/react",
+      "url": "https://github.com/react/react/tree/HEAD/.claude/skills/test"
+    }
+  },
+  {
+    "slug": "n8n-content-design",
+    "name": "content-design",
+    "description": "Product content designer for UI copy. Use when writing, reviewing, or auditing user-facing text: button labels, error messages, tooltips, empty states, modal copy, placeholder text, confirmation dialogs, onboarding flows, or i18n strings. Also use when the user says /copy, /content, or /ux-copy.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 212430,
+    "featured": 0,
+    "source": {
+      "repo": "n8n-io/n8n",
+      "url": "https://github.com/n8n-io/n8n/tree/HEAD/.agents/skills/content-design"
+    }
+  },
+  {
+    "slug": "vscode-chat-customizations-editor",
+    "name": "chat-customizations-editor",
+    "description": "Use when working on the Chat Customizations editor — the management UI for agents, skills, instructions, hooks, prompts, MCP servers, and plugins.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 195828,
+    "featured": 0,
+    "source": {
+      "repo": "microsoft/vscode",
+      "url": "https://github.com/microsoft/vscode/tree/HEAD/.github/skills/chat-customizations-editor"
+    }
+  },
+  {
+    "slug": "vscode-accessibility",
+    "name": "accessibility",
+    "description": "Primary accessibility skill for VS Code. REQUIRED for new feature and contribution work, and also applies to updates of existing UI. Covers accessibility help dialogs, accessible views, verbosity settings, signals, ARIA announcements, keyboard navigation, and ARIA labels/roles.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 195828,
+    "featured": 0,
+    "source": {
+      "repo": "microsoft/vscode",
+      "url": "https://github.com/microsoft/vscode/tree/HEAD/.github/skills/accessibility"
+    }
+  },
+  {
+    "slug": "vscode-update-screenshots",
+    "name": "update-screenshots",
+    "description": "Download screenshot baselines from the latest CI run and commit them. Use when asked to update, accept, or refresh component screenshot baselines from CI, or after the screenshot-test GitHub Action reports differences. This skill should be run as a subagent.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 195828,
+    "featured": 0,
+    "source": {
+      "repo": "microsoft/vscode",
+      "url": "https://github.com/microsoft/vscode/tree/HEAD/.github/skills/update-screenshots"
+    }
+  },
+  {
+    "slug": "vscode-project-setup-info-context7",
+    "name": "project-setup-info-context7",
+    "description": "Comprehensive setup steps to help the user create complete project structures in a VS Code workspace. This tool is designed for full project initialization and scaffolding, not for creating individual files. When to use this tool: when the user wants to create a new complete project from scratch; when setting up entire project frameworks (TypeScript projects, React apps, Node.js servers, etc.); when initializing Model Context Protocol (MCP) servers with full structure; when creating VS Code extensions with proper scaffolding; when setting up Next.js, Vite, or other framework-based projects; when the user asks for \\\"new project\\\", \\\"create a workspace\\\", or \\\"set up a [framework] project\\\"; when you need to establish a complete development environment with dependencies, config files, and folder structure. When NOT to use this tool: when creating single files or small code snippets; when adding individual files to existing projects; when making modifications to existing codebases; when the user asks to \\\"create a file\\\" or \\\"add a component\\\"; for simple code examples or demonstrations; for debugging or fixing existing code. This tool provides complete project setup including folder structure creation, package.json and dependency management, configuration files (tsconfig, eslint, etc.), initial boilerplate code, development environment setup, and build and run instructions. Use other file creation tools for individual files within existing projects.",
+    "category": "coding",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 195828,
+    "featured": 0,
+    "source": {
+      "repo": "microsoft/vscode",
+      "url": "https://github.com/microsoft/vscode/tree/HEAD/extensions/copilot/assets/prompts/skills/project-setup-info-context7"
+    }
+  },
+  {
+    "slug": "dify-how-to-write-component",
+    "name": "how-to-write-component",
+    "description": "Use when writing, refactoring, or reviewing React/TypeScript components in Dify web, especially decisions about component ownership, props/types, URL/query state, Jotai state, async state, generated API contracts, queries/mutations, overlays, effects, navigation, performance, and empty states.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 162095,
+    "featured": 0,
+    "source": {
+      "repo": "langgenius/dify",
+      "url": "https://github.com/langgenius/dify/tree/HEAD/.agents/skills/how-to-write-component"
+    }
+  },
+  {
+    "slug": "dify-frontend-testing",
+    "name": "frontend-testing",
+    "description": "Write, update, or review Dify frontend tests using Vitest and Testing Library. Trigger for frontend specs, test coverage requests, regressions, testability, or testing strategy under web/ or packages/dify-ui/.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 162095,
+    "featured": 0,
+    "source": {
+      "repo": "langgenius/dify",
+      "url": "https://github.com/langgenius/dify/tree/HEAD/.agents/skills/frontend-testing"
+    }
+  },
+  {
+    "slug": "dify-frontend-code-review",
+    "name": "frontend-code-review",
+    "description": "Review Dify frontend code for correctness, accessibility, component design, dify-ui usage, data/query boundaries, performance, and tests. Trigger for `.tsx`, `.ts`, `.js`, UI, React, Next.js, pending-change, or focused frontend review requests.",
+    "category": "code-quality",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 162095,
+    "featured": 0,
+    "source": {
+      "repo": "langgenius/dify",
+      "url": "https://github.com/langgenius/dify/tree/HEAD/.agents/skills/frontend-code-review"
+    }
+  },
+  {
+    "slug": "orca-orca-emulator",
+    "name": "orca-emulator",
+    "description": "Control a mobile (iOS) emulator / simulator stream from inside Orca using the `orca` CLI. Use for taps, gestures, typing, hardware buttons, camera injection, permissions, accessibility tree, and more — all while seeing the live view in Orca's emulator pane. Prefer this over raw `npx serve-sim` or direct simctl when running agents inside Orca (the orca surface handles device scoping, helper lifecycle, and worktree context). Complements the orca-cli skill for terminals, worktrees, and the built-in browser.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 144406,
+    "featured": 0,
+    "source": {
+      "repo": "stablyai/orca",
+      "url": "https://github.com/stablyai/orca/tree/HEAD/skills/orca-emulator"
+    }
+  },
+  {
+    "slug": "orca-orca-cli",
+    "name": "orca-cli",
+    "description": "Use the public `orca` CLI to operate Orca-managed worktrees, folder contexts, terminals, repos, automations, worktree comments, and the browser embedded inside the Orca app. Use when the user says \"$orca-cli\", \"use orca cli\", \"Orca worktree\", \"child worktree\", \"cardStatus\", \"spawn codex/claude in a worktree\", \"read/wait/send Orca terminal\", \"terminal send\", \"full handoff\", \"handover\", \"give this to another agent\", \"another worktree\", \"Orca browser\", or \"control the browser inside Orca\". Prefer this over raw `git worktree`, ad hoc PTYs, Playwright, or Computer Use when the task touches Orca-managed state. Use Computer Use for browser windows, webviews, or desktop UI outside Orca's embedded browser.",
+    "category": "automation",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 144406,
+    "featured": 0,
+    "source": {
+      "repo": "stablyai/orca",
+      "url": "https://github.com/stablyai/orca/tree/HEAD/skills/orca-cli"
+    }
+  },
+  {
+    "slug": "next-js-react-vendoring",
+    "name": "react-vendoring",
+    "description": "React vendoring and react-server layer boundaries. Use when editing entry-base.ts, $$compiled.internal.d.ts, compiled/react* packages, or taskfile.js copy_vendor_react. Covers the entry-base.ts boundary (all react-server-dom-webpack/* imports must go through it), vendored React channels, type declarations, Turbopack remap to react-server-dom-turbopack, ComponentMod access patterns, and ESLint suppression for guarded requires.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 143830,
+    "featured": 0,
+    "source": {
+      "repo": "vercel/next.js",
+      "url": "https://github.com/vercel/next.js/tree/HEAD/.agents/skills/react-vendoring"
+    }
+  },
+  {
+    "slug": "next-js-dce-edge",
+    "name": "dce-edge",
+    "description": "DCE-safe require() patterns and edge runtime constraints. Use when writing conditional require() calls, guarding Node-only imports (node:stream etc.), or editing define-env-plugin.ts / app-render / stream-utils for edge builds. Covers if/else branching for webpack DCE, TypeScript definite assignment, the NEXT_RUNTIME vs real feature flag distinction, and forcing flags false for edge in define-env.ts.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 143830,
+    "featured": 0,
+    "source": {
+      "repo": "vercel/next.js",
+      "url": "https://github.com/vercel/next.js/tree/HEAD/.agents/skills/dce-edge"
+    }
+  },
+  {
+    "slug": "next-js-router-act",
+    "name": "router-act",
+    "description": "How to write end-to-end tests using createRouterAct and LinkAccordion. Use when writing or modifying tests that need to control the timing of internal Next.js requests (like prefetches) or assert on their responses. Covers the act API, fixture patterns, prefetch control via LinkAccordion, fake clocks, and avoiding flaky testing patterns.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 143830,
+    "featured": 0,
+    "source": {
+      "repo": "vercel/next.js",
+      "url": "https://github.com/vercel/next.js/tree/HEAD/.agents/skills/router-act"
+    }
+  },
+  {
+    "slug": "codex-test-tui",
+    "name": "test-tui",
+    "description": "Guide for testing Codex TUI interactively",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 136743,
+    "featured": 0,
+    "source": {
+      "repo": "openai/codex",
+      "url": "https://github.com/openai/codex/tree/HEAD/.codex/skills/test-tui"
+    }
+  },
+  {
+    "slug": "cloud-2",
+    "name": "cloud",
+    "description": "Documentation reference for using Browser Use Cloud — the hosted API and SDK for browser automation. Use this skill whenever the user needs help with the Cloud REST API (v2 or v3), browser-use-sdk (Python or TypeScript), X-Browser-Use-API-Key authentication, cloud sessions, browser profiles, profile sync, CDP WebSocket connections, stealth browsers, residential proxies, CAPTCHA handling, webhooks, workspaces, skills marketplace, liveUrl streaming, pricing, or integration patterns (chat UI, subagent, adding browser tools to existing agents). Also trigger for questions about n8n/Make/Zapier integration, Playwright/ Puppeteer/Selenium on cloud infrastructure, or 1Password vault integration. Do NOT use this for the open-source Python library (Agent, Browser, Tools config) — use the open-source skill instead.",
+    "category": "automation",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 122307,
+    "featured": 0,
+    "source": {
+      "repo": "browser-use/browser-use",
+      "url": "https://github.com/browser-use/browser-use/tree/HEAD/skills/cloud"
+    }
+  },
+  {
+    "slug": "agent-skills-frontend-ui-engineering",
+    "name": "frontend-ui-engineering",
+    "description": "Builds production-quality, accessible, responsive user-facing UIs. Use when building or modifying interfaces and pages, creating components, implementing layouts, meeting WCAG accessibility requirements, managing state, or when the output needs to look and feel production-quality rather than AI-generated.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 121156,
+    "featured": 0,
+    "source": {
+      "repo": "addyosmani/agent-skills",
+      "url": "https://github.com/addyosmani/agent-skills/tree/HEAD/skills/frontend-ui-engineering"
+    }
+  },
+  {
+    "slug": "agent-skills-api-and-interface-design",
+    "name": "api-and-interface-design",
+    "description": "Guides stable API and interface design. Use when designing APIs, module boundaries, or any public interface. Use when creating REST or GraphQL endpoints, defining type contracts between modules, or establishing boundaries between frontend and backend.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 121156,
+    "featured": 0,
+    "source": {
+      "repo": "addyosmani/agent-skills",
+      "url": "https://github.com/addyosmani/agent-skills/tree/HEAD/skills/api-and-interface-design"
+    }
+  },
+  {
+    "slug": "agent-skills-security-and-hardening",
+    "name": "security-and-hardening",
+    "description": "Hardens code against vulnerabilities. Use when handling user input, authentication, data storage, or external integrations. Use when building any feature that accepts untrusted data, manages user sessions, or interacts with third-party services.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 121156,
+    "featured": 0,
+    "source": {
+      "repo": "addyosmani/agent-skills",
+      "url": "https://github.com/addyosmani/agent-skills/tree/HEAD/skills/security-and-hardening"
+    }
+  },
+  {
+    "slug": "claude-mem-design-is",
+    "name": "design-is",
+    "description": "Audit a design against Dieter Rams' ten \"Good design is...\" principles, then hand off a /make-plan prompt for one of three outcomes — new design, refine design, or redesign. Use when the user says \"audit this design\", \"design review\", \"check this UI against Rams\", \"is this UI good\", \"critique this design\", \"design audit\", or asks for a critique that should lead to a plan.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 120493,
+    "featured": 0,
+    "source": {
+      "repo": "thedotmack/claude-mem",
+      "url": "https://github.com/thedotmack/claude-mem/tree/HEAD/plugin/skills/design-is"
+    }
+  },
+  {
+    "slug": "paperclip-design-guide-2",
+    "name": "design-guide",
+    "description": "Paperclip UI design system guide for building consistent, reusable frontend components. Use when creating new UI components, modifying existing ones, adding pages or features to the frontend, styling UI elements, or when you need to understand the design language and conventions. Covers: component creation, design tokens, typography, status/priority systems, composition patterns, and the /design-guide showcase page. Always use this skill alongside the frontend-design skill (for visual quality) and the web-design-guidelines skill (for web best practices).",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 118060,
+    "featured": 0,
+    "source": {
+      "repo": "paperclipai/paperclip",
+      "url": "https://github.com/paperclipai/paperclip/tree/HEAD/.claude/skills/design-guide"
+    }
+  },
+  {
+    "slug": "supabase-vercel-composition-patterns",
+    "name": "vercel-composition-patterns",
+    "description": "React composition patterns that scale. Use when refactoring components with",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 115603,
+    "featured": 0,
+    "source": {
+      "repo": "supabase/supabase",
+      "url": "https://github.com/supabase/supabase/tree/HEAD/.claude/skills/vercel-composition-patterns"
+    }
+  },
+  {
+    "slug": "supabase-copywriting",
+    "name": "copywriting",
+    "description": "Write or audit UI copy (buttons, labels, empty states, error messages, tooltips, form text) anywhere in the monorepo. Always check this before shipping or reviewing user-facing text.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 115603,
+    "featured": 0,
+    "source": {
+      "repo": "supabase/supabase",
+      "url": "https://github.com/supabase/supabase/tree/HEAD/.claude/skills/copywriting"
+    }
+  },
+  {
+    "slug": "supabase-studio-ui-patterns",
+    "name": "studio-ui-patterns",
+    "description": "Design system UI patterns for Supabase Studio. Use when building or updating",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 115603,
+    "featured": 0,
+    "source": {
+      "repo": "supabase/supabase",
+      "url": "https://github.com/supabase/supabase/tree/HEAD/.claude/skills/studio-ui-patterns"
+    }
+  },
+  {
+    "slug": "apple-hig-2",
+    "name": "apple-hig",
+    "description": "Apple Human Interface Guidelines as 14 agent skills covering platforms, foundations, components, patterns, inputs, and technologies for iOS, macOS, visionOS, watchOS, and tvOS.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 110119,
+    "featured": 0,
+    "source": {
+      "repo": "nexu-io/open-design",
+      "url": "https://github.com/nexu-io/open-design/tree/HEAD/skills/apple-hig"
+    }
+  },
+  {
+    "slug": "login-flow",
+    "name": "login-flow",
+    "description": "Mobile login and authentication flow screens",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 110119,
+    "featured": 0,
+    "source": {
+      "repo": "nexu-io/open-design",
+      "url": "https://github.com/nexu-io/open-design/tree/HEAD/skills/login-flow"
+    }
+  },
+  {
+    "slug": "build-test",
+    "name": "build-test",
+    "description": "Run the project's build / typecheck / lint / test commands and emit the build.passing + tests.passing signals devloop convergence reads.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 110119,
+    "featured": 0,
+    "source": {
+      "repo": "nexu-io/open-design",
+      "url": "https://github.com/nexu-io/open-design/tree/HEAD/plugins/_official/atoms/build-test"
+    }
+  },
+  {
+    "slug": "mobile-app",
+    "name": "mobile-app",
+    "description": "A mobile-app screen rendered inside a pixel-accurate iPhone 15 Pro frame on the page. Built by copying the seed `assets/template.html` and pasting one screen archetype from `references/layouts.md`. Use when the brief asks for \"mobile app\", \"iOS app\", \"Android app\", \"phone screen\", or \"app UI\".",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 110119,
+    "featured": 0,
+    "source": {
+      "repo": "nexu-io/open-design",
+      "url": "https://github.com/nexu-io/open-design/tree/HEAD/plugins/_official/examples/mobile-app"
+    }
+  },
+  {
+    "slug": "export-nextjs-handoff",
+    "name": "export-nextjs-handoff",
+    "description": "Use this plugin when the user wants an accepted Open Design artifact converted into a Next.js App Router handoff with clean components, styles, assets, and implementation notes.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 110119,
+    "featured": 0,
+    "source": {
+      "repo": "nexu-io/open-design",
+      "url": "https://github.com/nexu-io/open-design/tree/HEAD/plugins/spec/examples/export-nextjs-handoff"
+    }
+  },
+  {
+    "slug": "gemini-cli-behavioral-evals",
+    "name": "behavioral-evals",
+    "description": "Guidance for creating, running, fixing, and promoting behavioral evaluations. Use when verifying agent decision logic, debugging failures, debugging prompt steering, or adding workspace regression tests.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 109354,
+    "featured": 0,
+    "source": {
+      "repo": "google-gemini/gemini-cli",
+      "url": "https://github.com/google-gemini/gemini-cli/tree/HEAD/.gemini/skills/behavioral-evals"
+    }
+  },
+  {
+    "slug": "fastapi-fastapi",
+    "name": "fastapi",
+    "description": "FastAPI best practices and conventions. Use when working with FastAPI APIs, Pydantic models, dependencies, streaming responses including Server-Sent Events (SSE), and serving frontend apps. Keeps FastAPI code clean and up to date with the latest features and patterns.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 105061,
+    "featured": 0,
+    "source": {
+      "repo": "fastapi/fastapi",
+      "url": "https://github.com/fastapi/fastapi/tree/HEAD/fastapi/.agents/skills/fastapi"
+    }
+  },
+  {
+    "slug": "angular-angular-developer",
+    "name": "angular-developer",
+    "description": "Generates Angular code and provides architectural guidance. Trigger when creating projects, components, or services, or for best practices on reactivity (signals, linkedSignal, resource), forms, dependency injection, routing, SSR, accessibility (ARIA), animations, styling (component styles, Tailwind CSS), testing, or CLI tooling.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 101589,
+    "featured": 0,
+    "source": {
+      "repo": "angular/angular",
+      "url": "https://github.com/angular/angular/tree/HEAD/skills/dev-skills/angular-developer"
+    }
+  },
+  {
+    "slug": "zed-gpui-test",
+    "name": "gpui-test",
+    "description": "Use when writing, debugging, or reproducing GPUI tests in Zed, including gpui::test arguments, TestAppContext parameters, scheduler seeds, ITERATIONS/SEED reproduction, parking failures, and pending task traces.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 95948,
+    "featured": 0,
+    "source": {
+      "repo": "zed-industries/zed",
+      "url": "https://github.com/zed-industries/zed/tree/HEAD/.agents/skills/gpui-test"
+    }
+  },
+  {
+    "slug": "understand-anything-understand-figma-2",
+    "name": "understand-figma",
+    "description": "Analyze a Figma file via the Figma REST API and generate an interactive design knowledge graph (pages, screens, components, component sets, instances, design tokens) with a kind:\"design\" dashboard.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 94864,
+    "featured": 0,
+    "source": {
+      "repo": "egonex-ai/understand-anything",
+      "url": "https://github.com/egonex-ai/understand-anything/tree/HEAD/understand-anything-plugin/skills/understand-figma"
+    }
+  },
+  {
+    "slug": "hyperframes-motion-graphics",
+    "name": "motion-graphics",
+    "description": "A short, design-led motion graphic where motion is the message — kinetic typography, stat count-up, chart/data-viz hit, logo sting / brand lockup, lower-third / callout / social overlay, animated map (highlight regions, connect places, zoom to a location), animated tweet / news-article / headline, webpage / UI animation (scroll, cursor, callouts), or fusing a real image's geometry into a chart. Usually under 10s (up to ~30s), no narration or live-action subject; renders to MP4 or transparent overlay. Longer / narrated / multi-scene → /general-video. Unclear → /hyperframes.",
+    "category": "video",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 92359,
+    "featured": 0,
+    "source": {
+      "repo": "heygen-com/hyperframes",
+      "url": "https://github.com/heygen-com/hyperframes/tree/HEAD/skills/motion-graphics"
+    }
+  },
+  {
+    "slug": "hyperframes-hyperframes-core",
+    "name": "hyperframes-core",
+    "description": "The HyperFrames composition contract — build one renderable project. Use for composition structure, the `data-*` timing attributes, `class=\"clip\"`, tracks, sub-compositions, variables, framework-owned media playback, deterministic-render rules, and validation. Also covers Tailwind projects and the STORYBOARD.md / SCRIPT.md plan formats. Read before writing composition HTML.",
+    "category": "video",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 92359,
+    "featured": 0,
+    "source": {
+      "repo": "heygen-com/hyperframes",
+      "url": "https://github.com/heygen-com/hyperframes/tree/HEAD/skills/hyperframes-core"
+    }
+  },
+  {
+    "slug": "hyperframes-hyperframes-creative",
+    "name": "hyperframes-creative",
+    "description": "Non-animation creative direction for HyperFrames videos. Use for design spec (frame.md / design.md) handling, palettes, typography, narration, beat planning, audio-reactive visuals, composition patterns, and brand / style decisions. For atomic motion patterns and scene blueprints, use `hyperframes-animation`.",
+    "category": "video",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 92359,
+    "featured": 0,
+    "source": {
+      "repo": "heygen-com/hyperframes",
+      "url": "https://github.com/heygen-com/hyperframes/tree/HEAD/skills/hyperframes-creative"
+    }
+  },
+  {
+    "slug": "lobehub-ux",
+    "name": "ux",
+    "description": "LobeHub product design values / principles / checklists. Use whenever the work touches user-interface features or implementation — designing or building any user-facing flow — to get better UX results.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 86247,
+    "featured": 0,
+    "source": {
+      "repo": "lobehub/lobehub",
+      "url": "https://github.com/lobehub/lobehub/tree/HEAD/.agents/skills/ux"
+    }
+  },
+  {
+    "slug": "lobehub-testing",
+    "name": "testing",
+    "description": "Vitest testing guide. Use when writing or updating tests, fixing failing tests, improving coverage, debugging test issues, or setting up mocks.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 86247,
+    "featured": 0,
+    "source": {
+      "repo": "lobehub/lobehub",
+      "url": "https://github.com/lobehub/lobehub/tree/HEAD/.agents/skills/testing"
+    }
+  },
+  {
+    "slug": "lobehub-design-prototype",
+    "name": "design-prototype",
+    "description": "Produce an interactive single-file HTML design prototype using the REAL LobeHub design system (@lobehub/ui + antd + antd-style tokens) with production-style React — no build step, opens directly in a browser. Use when asked for a design prototype / interactive mockup / 交互原型 / 出个原型 / 设计稿 HTML for a page or flow, or to explore a redesign before committing to implementation.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 86247,
+    "featured": 0,
+    "source": {
+      "repo": "lobehub/lobehub",
+      "url": "https://github.com/lobehub/lobehub/tree/HEAD/.agents/skills/design-prototype"
+    }
+  },
+  {
+    "slug": "lobehub-react",
+    "name": "react",
+    "description": "LobeHub React component conventions. Use when editing TSX UI, choosing base-ui vs @lobehub/ui vs antd, styling with antd-style, routing, desktop variants, layouts, or component state.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 86247,
+    "featured": 0,
+    "source": {
+      "repo": "lobehub/lobehub",
+      "url": "https://github.com/lobehub/lobehub/tree/HEAD/.agents/skills/react"
+    }
+  },
+  {
+    "slug": "openmontage-setup-api-key",
+    "name": "setup-api-key",
+    "description": "Guides users through setting up an ElevenLabs API key for ElevenLabs MCP tools. Use when the user needs to configure an ElevenLabs API key, when ElevenLabs tools fail due to missing API key, or when the user mentions needing access to ElevenLabs. First checks whether ELEVENLABS_API_KEY is already configured and valid, and only runs full setup when needed.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 84182,
+    "featured": 0,
+    "source": {
+      "repo": "calesthio/openmontage",
+      "url": "https://github.com/calesthio/openmontage/tree/HEAD/.agents/skills/setup-api-key"
+    }
+  },
+  {
+    "slug": "openmontage-character-animation-qa",
+    "name": "character-animation-qa",
+    "description": "Review local character animation with schema checks, Playwright browser previews, frame sampling, and FFmpeg/ffprobe final output checks.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 84182,
+    "featured": 0,
+    "source": {
+      "repo": "calesthio/openmontage",
+      "url": "https://github.com/calesthio/openmontage/tree/HEAD/.agents/skills/character-animation-qa"
+    }
+  },
+  {
+    "slug": "openmontage-playwright-recording",
+    "name": "playwright-recording",
+    "description": "Record browser interactions as video using Playwright. Use for capturing demo videos, app walkthroughs, and UI flows for Remotion videos. Triggers include recording a demo, capturing browser video, screen recording a website, or creating walkthrough footage.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 84182,
+    "featured": 0,
+    "source": {
+      "repo": "calesthio/openmontage",
+      "url": "https://github.com/calesthio/openmontage/tree/HEAD/.agents/skills/playwright-recording"
+    }
+  },
+  {
+    "slug": "openmontage-framer-motion",
+    "name": "framer-motion",
+    "description": "Use when implementing Disney's 12 animation principles with Framer Motion in React applications",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 84182,
+    "featured": 0,
+    "source": {
+      "repo": "calesthio/openmontage",
+      "url": "https://github.com/calesthio/openmontage/tree/HEAD/.agents/skills/framer-motion"
+    }
+  },
+  {
+    "slug": "ruflo-agent-spec-mobile-react-native",
+    "name": "agent-spec-mobile-react-native",
+    "description": "Agent skill for spec-mobile-react-native - invoke with $agent-spec-mobile-react-native",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 82638,
+    "featured": 0,
+    "source": {
+      "repo": "ruvnet/ruflo",
+      "url": "https://github.com/ruvnet/ruflo/tree/HEAD/.agents/skills/agent-spec-mobile-react-native"
+    }
+  },
+  {
+    "slug": "ruflo-agent-arch-system-design",
+    "name": "agent-arch-system-design",
+    "description": "Expert agent for system architecture design, patterns, and high-level technical decisions",
+    "category": "ai-engineering",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 82638,
+    "featured": 0,
+    "source": {
+      "repo": "ruvnet/ruflo",
+      "url": "https://github.com/ruvnet/ruflo/tree/HEAD/.agents/skills/agent-arch-system-design"
+    }
+  },
+  {
+    "slug": "awesome-claude-skills-artifacts-builder",
+    "name": "artifacts-builder",
+    "description": "Suite of tools for creating elaborate, multi-component claude.ai HTML artifacts using modern frontend web technologies (React, Tailwind CSS, shadcn/ui). Use for complex artifacts requiring state management, routing, or shadcn/ui components - not for simple single-file HTML/JSX artifacts.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 80559,
+    "featured": 0,
+    "source": {
+      "repo": "composiohq/awesome-claude-skills",
+      "url": "https://github.com/composiohq/awesome-claude-skills/tree/HEAD/artifacts-builder"
+    }
+  },
+  {
+    "slug": "security-audit-skill-security-audit",
+    "name": "security-audit",
+    "description": "Security audit of a codebase — web apps, APIs, services, CLI tools, libraries, daemons, and more. Use when asked to find security bugs, do a security review, audit for vulnerabilities, or pen-test the code. Focuses on exploitable issues with real impact, not theoretical concerns or industry-standard behavior.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 79838,
+    "featured": 0,
+    "source": {
+      "repo": "cloudflare/security-audit-skill",
+      "url": "https://github.com/cloudflare/security-audit-skill/tree/HEAD/skills/security-audit"
+    }
+  },
+  {
+    "slug": "remotion-web-renderer-test",
+    "name": "web-renderer-test",
+    "description": "Add a test case to the web renderer",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 76476,
+    "featured": 0,
+    "source": {
+      "repo": "remotion-dev/remotion",
+      "url": "https://github.com/remotion-dev/remotion/tree/HEAD/.agents/skills/web-renderer-test"
+    }
+  },
+  {
+    "slug": "remotion-nullable-new-params",
+    "name": "nullable-new-params",
+    "description": "Fix newly added optional parameters, optional React props, and optional type/interface members in Remotion monorepo diffs by converting internal APIs to required nullable values and updating call sites. Use when a PR, review, or user asks to forbid new `foo?: T` / `param?: T` additions except for exported or documented public APIs where requiring the value would be breaking.",
+    "category": "code-quality",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 76476,
+    "featured": 0,
+    "source": {
+      "repo": "remotion-dev/remotion",
+      "url": "https://github.com/remotion-dev/remotion/tree/HEAD/.agents/skills/nullable-new-params"
+    }
+  },
+  {
+    "slug": "cline-opentui",
+    "name": "opentui",
+    "description": "Comprehensive OpenTUI skill for building terminal user interfaces. Covers the core imperative API, React reconciler, and Solid reconciler. Use for any TUI development task including components, layout, keyboard handling, animations, and testing.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 71977,
+    "featured": 0,
+    "source": {
+      "repo": "cline/cline",
+      "url": "https://github.com/cline/cline/tree/HEAD/.agents/skills/opentui"
+    }
+  },
+  {
+    "slug": "oh-my-opencode-frontend",
+    "name": "frontend",
+    "description": "MUST USE for frontend/web UI/UX/visual work: building, styling, redesigning pages/components, React setup, performance audits, visual QA, taste, and polish. Routes four rulesets: design taste router and brand references; perfection for Playwright/Chromium Lighthouse/Core Web Vitals; ui-ux-db palettes/fonts/guidelines; designpowers personas/accessibility/critique/handoff; plus curl-only lazyweb real-app-screen research for design direction. Triggers: frontend, UI, UX, design, redesign, styling, layout, animation, motion, premium, luxury, minimal, brutalist, Awwwards, DESIGN.md, mockup, React, Lighthouse, accessibility, WCAG, Core Web Vitals, looks generic, make it pretty, like X brand, lazyweb, design research.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 71182,
+    "featured": 0,
+    "source": {
+      "repo": "code-yeongyu/oh-my-openagent",
+      "url": "https://github.com/code-yeongyu/oh-my-openagent/tree/HEAD/packages/omo-opencode/src/features/builtin-skills/frontend"
+    }
+  },
+  {
+    "slug": "oh-my-opencode-opencode-qa",
+    "name": "opencode-qa",
+    "description": "QA opencode itself, per case: verify the CLI/terminal (opencode run, db, serve, export), prove a specific plugin hook/action/event fired via the SSE event stream, smoke-test the TUI under tmux, and investigate sessions in opencode's SQLite DB by id, title/name, or message text. Ships tested helper scripts (each with a --self-test) plus per-domain references. Use whenever someone wants to QA, smoke-test, verify, or debug opencode's CLI, HTTP server, plugin hooks/events, or TUI, or to find/inspect opencode sessions in the database. Triggers: opencode qa, qa opencode, test opencode, verify opencode hook, opencode session db, find opencode session by id/name/text, opencode tui test, opencode server health, opencode event stream.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 71182,
+    "featured": 0,
+    "source": {
+      "repo": "code-yeongyu/oh-my-openagent",
+      "url": "https://github.com/code-yeongyu/oh-my-openagent/tree/HEAD/.agents/skills/opencode-qa"
+    }
+  },
+  {
+    "slug": "oh-my-openagent-visual-qa",
+    "name": "visual-qa",
+    "description": "MUST USE after building/changing any UI or when asked whether a page, component, or TUI looks right. Rigorous visual QA across web/page and terminal UIs. Prefer browser:control-in-app-browser for unauthenticated browser/page QA in Codex, then Playwright/agent-browser/dev-browser. Captures screenshot/TUI evidence with bundled diff scripts, runs design-system/functional and visual-fidelity/CJK reviewer passes, then synthesizes a good/bad verdict. Triggers: visual QA, screenshot/pixel diff, UI looks wrong, reference fidelity, design system check, responsive check, CJK text clipping, TUI alignment, box-drawing drift.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 71182,
+    "featured": 0,
+    "source": {
+      "repo": "code-yeongyu/oh-my-openagent",
+      "url": "https://github.com/code-yeongyu/oh-my-openagent/tree/HEAD/packages/shared-skills/skills/visual-qa"
+    }
+  },
+  {
+    "slug": "mem0-mem0-test-integration",
+    "name": "mem0-test-integration",
+    "description": "Verify a Mem0 integration produced by /mem0-integrate. Runs in the same workspace on the same branch (loose coupling) — installs dependencies, runs the repo's native test suite, then exercises a real end-to-end smoke flow against the user's API key. Produces a scorecard. TRIGGER when: user has just run /mem0-integrate and says \"verify\", \"test the integration\", \"run /mem0-test-integration\", or when a .mem0-integration/ directory exists and tests have not been run yet on the current branch. DO NOT TRIGGER when: the user wants to run general project tests (defer to the repo's native test command), or when no prior /mem0-integrate run exists in the current branch (ask them to run /mem0-integrate first). This skill ONLY catches compile and runtime bugs by design. Logical integration errors — wrong data stored, wrong time retrieved, wrong user scoping — are on the human reviewer.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 69616,
+    "featured": 0,
+    "source": {
+      "repo": "mem0ai/mem0",
+      "url": "https://github.com/mem0ai/mem0/tree/HEAD/skills/mem0-test-integration"
+    }
+  },
+  {
+    "slug": "presentation-styling",
+    "name": "presentation-styling",
+    "description": "Knowledge about CSS classes, component patterns, and syntax highlighting in the presentation",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 69486,
+    "featured": 0,
+    "source": {
+      "repo": "shanraisshan/claude-code-best-practice",
+      "url": "https://github.com/shanraisshan/claude-code-best-practice/tree/HEAD/.claude/skills/presentation/presentation-styling"
+    }
+  },
+  {
+    "slug": "cli-anything-cli-anything-eez-studio",
+    "name": "cli-anything-eez-studio",
+    "description": "Use EEZ Studio from the command line: inspect and modify native .eez-project files, edit LVGL screens/widgets, manage SCPI commands, and invoke the real EEZ Studio backend for LVGL builds.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 67841,
+    "featured": 0,
+    "source": {
+      "repo": "hkuds/cli-anything",
+      "url": "https://github.com/hkuds/cli-anything/tree/HEAD/skills/cli-anything-eez-studio"
+    }
+  },
+  {
+    "slug": "cli-anything-cli-anything-adguardhome",
+    "name": "cli-anything-adguardhome",
+    "description": "Command-line interface for AdGuard Home - Network-wide ad blocking and DNS management via AdGuard Home REST API. Designed for AI agents and power users who need to manage filtering, DNS rewrites, clients, DHCP, and query logs without a GUI.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 67841,
+    "featured": 0,
+    "source": {
+      "repo": "hkuds/cli-anything",
+      "url": "https://github.com/hkuds/cli-anything/tree/HEAD/skills/cli-anything-adguardhome"
+    }
+  },
+  {
+    "slug": "cli-anything-cli-anything-web-yu-pri",
+    "name": "cli-anything-web-yu-pri",
+    "description": "Use Japan Post Web Yu-pri from a CLI by driving the real browser UI for login, inspection, screenshots, dry-run planning, and contents-form filling.",
+    "category": "business-operations",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 67841,
+    "featured": 0,
+    "source": {
+      "repo": "hkuds/cli-anything",
+      "url": "https://github.com/hkuds/cli-anything/tree/HEAD/skills/cli-anything-web-yu-pri"
+    }
+  },
+  {
+    "slug": "marketingskills-site-architecture",
+    "name": "site-architecture",
+    "description": "When the user wants to plan, map, or restructure their website's page hierarchy, navigation, URL structure, or internal linking. Also use when the user mentions \"sitemap,\" \"site map,\" \"visual sitemap,\" \"site structure,\" \"page hierarchy,\" \"information architecture,\" \"IA,\" \"navigation design,\" \"URL structure,\" \"breadcrumbs,\" \"internal linking strategy,\" \"website planning,\" \"what pages do I need,\" \"how should I organize my site,\" or \"site navigation.\" Use this whenever someone is planning what pages a website should have and how they connect. NOT for XML sitemaps (that's technical SEO — see seo-audit). For SEO audits, see seo-audit. For structured data, see schema.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 63274,
+    "featured": 0,
+    "source": {
+      "repo": "coreyhaines31/marketingskills",
+      "url": "https://github.com/coreyhaines31/marketingskills/tree/HEAD/skills/site-architecture"
+    }
+  },
+  {
+    "slug": "marketingskills-ab-testing",
+    "name": "ab-testing",
+    "description": "When the user wants to plan, design, or implement an A/B test or experiment, or build a growth experimentation program. Also use when the user mentions \"A/B test,\" \"split test,\" \"experiment,\" \"test this change,\" \"variant copy,\" \"multivariate test,\" \"hypothesis,\" \"should I test this,\" \"which version is better,\" \"test two versions,\" \"statistical significance,\" \"how long should I run this test,\" \"growth experiments,\" \"experiment velocity,\" \"experiment backlog,\" \"ICE score,\" \"experimentation program,\" or \"experiment playbook.\" Use this whenever someone is comparing two approaches and wants to measure which performs better, or when they want to build a systematic experimentation practice. For tracking implementation, see analytics. For page-level conversion optimization, see cro.",
+    "category": "marketing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 63274,
+    "featured": 0,
+    "source": {
+      "repo": "coreyhaines31/marketingskills",
+      "url": "https://github.com/coreyhaines31/marketingskills/tree/HEAD/skills/ab-testing"
+    }
+  },
+  {
+    "slug": "skills-emil-design-eng",
+    "name": "emil-design-eng",
+    "description": "This skill encodes Emil Kowalski's philosophy on UI polish, component design, animation decisions, and the invisible details that make software feel great.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 61067,
+    "featured": 0,
+    "source": {
+      "repo": "emilkowalski/skills",
+      "url": "https://github.com/emilkowalski/skills/tree/HEAD/skills/emil-design-eng"
+    }
+  },
+  {
+    "slug": "skills-apple-design",
+    "name": "apple-design",
+    "description": "Apple's approach to interface design and fluid, physical motion, translated for the web. Use when building or reviewing gesture-driven UI, spring animations, drag/swipe/sheet interactions, momentum and interruptible transitions, translucent materials and depth, typography (optical sizing, tracking, leading), reduced-motion, or the design foundations (feedback, spatial consistency, restraint) behind Apple-style interfaces.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 61067,
+    "featured": 0,
+    "source": {
+      "repo": "emilkowalski/skills",
+      "url": "https://github.com/emilkowalski/skills/tree/HEAD/skills/apple-design"
+    }
+  },
+  {
+    "slug": "chrome-devtools-mcp-a11y-debugging",
+    "name": "a11y-debugging",
+    "description": "Uses Chrome DevTools MCP for accessibility (a11y) debugging and auditing based on web.dev guidelines. Use when testing semantic HTML, ARIA labels, focus states, keyboard navigation, tap targets, and color contrast.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 59767,
+    "featured": 0,
+    "source": {
+      "repo": "chromedevtools/chrome-devtools-mcp",
+      "url": "https://github.com/chromedevtools/chrome-devtools-mcp/tree/HEAD/skills/a11y-debugging"
+    }
+  },
+  {
+    "slug": "deep-research-5",
+    "name": "deep-research",
+    "description": "Universal deep research agent team. 13-agent pipeline for rigorous academic research on any topic. 8 modes: full research, quick brief, paper review, lit-review, fact-check, three-way literature scan, Socratic guided research dialogue, and systematic review with optional meta-analysis. Covers research question formulation, Socratic mentoring, methodology design, systematic literature search, source verification, cross-source synthesis, risk of bias assessment, meta-analysis, APA 7.0 report compilation, editorial review, devil's advocate challenges, ethics review, and post-research literature monitoring. Triggers on: research, deep research, literature review, systematic review, meta-analysis, PRISMA, evidence synthesis, fact-check, WHY HOW WHAT papers, 3W literature scan, guide my research, help me think through, 研究, 深度研究, 文獻回顧, 文獻探討, 系統性回顧, 後設分析, 事實查核, 三段式文獻掃描, 引導我的研究, 幫我釐清, 幫我想想, 我不確定要研究什麼, 研究方向, 研究主題, 심층 연구, 문헌 조사, 체계적 문헌고찰, 메타분석, 사실 확인, 연구 방향을 잡아줘, 연구 주제 정하는 것을 도와줘.",
+    "category": "research",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 58985,
+    "featured": 0,
+    "source": {
+      "repo": "Imbad0202/academic-research-skills",
+      "url": "https://github.com/Imbad0202/academic-research-skills/tree/HEAD/deep-research"
+    }
+  },
+  {
+    "slug": "scientific-agent-skills-pyzotero",
+    "name": "pyzotero",
+    "description": "Interact with Zotero reference management libraries using the pyzotero Python client. Retrieve, create, update, and delete items, collections, tags, and attachments via the Zotero Web API v3. Use this skill when working with Zotero libraries programmatically, managing bibliographic references, exporting citations, searching library contents, uploading PDF attachments, or building research automation workflows that integrate with Zotero.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 58899,
+    "featured": 0,
+    "source": {
+      "repo": "k-dense-ai/scientific-agent-skills",
+      "url": "https://github.com/k-dense-ai/scientific-agent-skills/tree/HEAD/skills/pyzotero"
+    }
+  },
+  {
+    "slug": "scientific-agent-skills-imaging-data-commons",
+    "name": "imaging-data-commons",
+    "description": "Query and download public cancer imaging data from NCI Imaging Data Commons using idc-index. Use for accessing large-scale radiology (CT, MR, PET) and pathology datasets for AI training or research. No authentication required. Query by metadata, visualize in browser, check licenses.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 58899,
+    "featured": 0,
+    "source": {
+      "repo": "k-dense-ai/scientific-agent-skills",
+      "url": "https://github.com/k-dense-ai/scientific-agent-skills/tree/HEAD/skills/imaging-data-commons"
+    }
+  },
+  {
+    "slug": "scientific-agent-skills-simpy",
+    "name": "simpy",
+    "description": "Process-based discrete-event simulation framework in Python. Use this skill when building simulations of systems with processes, queues, resources, and time-based events such as manufacturing systems, service operations, network traffic, logistics, or any system where entities interact with shared resources over time.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 58899,
+    "featured": 0,
+    "source": {
+      "repo": "k-dense-ai/scientific-agent-skills",
+      "url": "https://github.com/k-dense-ai/scientific-agent-skills/tree/HEAD/skills/simpy"
+    }
+  },
+  {
+    "slug": "bmad-method-bmad-agent-ux-designer",
+    "name": "bmad-agent-ux-designer",
+    "description": "UX designer and UI specialist. Use when the user asks to talk to Sally or requests the UX designer.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 55876,
+    "featured": 0,
+    "source": {
+      "repo": "bmad-code-org/bmad-method",
+      "url": "https://github.com/bmad-code-org/bmad-method/tree/HEAD/src/bmm-skills/2-plan-workflows/bmad-agent-ux-designer"
+    }
+  },
+  {
+    "slug": "bmad-method-bmad-agent-architect",
+    "name": "bmad-agent-architect",
+    "description": "System architect and technical design leader. Use when the user asks to talk to Winston or requests the architect.",
+    "category": "coding",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 55876,
+    "featured": 0,
+    "source": {
+      "repo": "bmad-code-org/bmad-method",
+      "url": "https://github.com/bmad-code-org/bmad-method/tree/HEAD/src/bmm-skills/3-solutioning/bmad-agent-architect"
+    }
+  },
+  {
+    "slug": "agent-browser-derive-client",
+    "name": "derive-client",
+    "description": "Reverse-engineer a website's internal API by recording browser traffic into a HAR file, then generate a standalone client or CLI that calls the endpoints directly, with no browser needed after the first recording. Use when asked to \"derive a client\", \"build a CLI for <site>\", \"reverse engineer this site's API\", \"record network requests\", \"turn this site into an API\", or when the same site will be automated repeatedly and direct HTTP calls would beat driving the browser every time.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 54566,
+    "featured": 0,
+    "source": {
+      "repo": "vercel-labs/agent-browser",
+      "url": "https://github.com/vercel-labs/agent-browser/tree/HEAD/skill-data/derive-client"
+    }
+  },
+  {
+    "slug": "metabase-analytics-events",
+    "name": "analytics-events",
+    "description": "Add product analytics events to track user interactions in the Metabase frontend",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 50662,
+    "featured": 0,
+    "source": {
+      "repo": "metabase/metabase",
+      "url": "https://github.com/metabase/metabase/tree/HEAD/.claude/skills/analytics-events"
+    }
+  },
+  {
+    "slug": "nextjs-best-practices",
+    "name": "nextjs-best-practices",
+    "description": "Next.js App Router principles. Server Components, data fetching, routing patterns.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 50534,
+    "featured": 0,
+    "source": {
+      "repo": "sickn33/agentic-awesome-skills",
+      "url": "https://github.com/sickn33/agentic-awesome-skills/tree/HEAD/skills/nextjs-best-practices"
+    }
+  },
+  {
+    "slug": "mobile-design",
+    "name": "mobile-design",
+    "description": "(Mobile-First · Touch-First · Platform-Respectful)",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 50534,
+    "featured": 0,
+    "source": {
+      "repo": "sickn33/agentic-awesome-skills",
+      "url": "https://github.com/sickn33/agentic-awesome-skills/tree/HEAD/skills/mobile-design"
+    }
+  },
+  {
+    "slug": "antigravity-awesome-skills-api-security-best-practices",
+    "name": "api-security-best-practices",
+    "description": "Implement secure API design patterns including authentication, authorization, input validation, rate limiting, and protection against common API vulnerabilities",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 50534,
+    "featured": 0,
+    "source": {
+      "repo": "sickn33/agentic-awesome-skills",
+      "url": "https://github.com/sickn33/agentic-awesome-skills/tree/HEAD/plugins/agentic-awesome-skills-claude/skills/api-security-best-practices"
+    }
+  },
+  {
+    "slug": "ui-ux-designer",
+    "name": "ui-ux-designer",
+    "description": "Create interface designs, wireframes, and design systems. Masters user research, accessibility standards, and modern design tools.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 50534,
+    "featured": 0,
+    "source": {
+      "repo": "sickn33/agentic-awesome-skills",
+      "url": "https://github.com/sickn33/agentic-awesome-skills/tree/HEAD/skills/ui-ux-designer"
+    }
+  },
+  {
+    "slug": "react-nextjs-development",
+    "name": "react-nextjs-development",
+    "description": "React and Next.js 14+ application development with App Router, Server Components, TypeScript, Tailwind CSS, and modern frontend patterns.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 50534,
+    "featured": 0,
+    "source": {
+      "repo": "sickn33/agentic-awesome-skills",
+      "url": "https://github.com/sickn33/agentic-awesome-skills/tree/HEAD/skills/react-nextjs-development"
+    }
+  },
+  {
+    "slug": "claude-plugins-official-m5-onboard",
+    "name": "m5-onboard",
+    "description": "End-to-end onboarding for a freshly-plugged-in M5Stack ESP32 device (Cardputer, Cardputer-Adv, Core, CoreS3, Stick) — detect on USB, flash UIFlow 2.0 firmware, and install the Claude Buddy MicroPython app bundle. Use whenever the user plugs in or wants to flash/provision/reset an M5Stack or ESP32 board, or says \"m5-onboard go\".",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 48627,
+    "featured": 0,
+    "source": {
+      "repo": "anthropics/claude-plugins-official",
+      "url": "https://github.com/anthropics/claude-plugins-official/tree/HEAD/plugins/cwc-makers/skills/m5-onboard"
+    }
+  },
+  {
+    "slug": "streamlit-developing-with-streamlit",
+    "name": "developing-with-streamlit",
+    "description": "Use for ALL Streamlit tasks: creating, editing, debugging, beautifying, styling, theming, optimizing, or deploying Streamlit apps. Also custom components, st.components.v2, HTML/JS/CSS work. Discovers and loads version-matched reference docs from the user's installed Streamlit (>=1.57). Triggers: streamlit, st., dashboard, app.py, beautify, style, CSS, color, background, theme, button, widget styling, custom component, st.components, CCv2, session state, performance, cache, fragment, slow rerun, deploy.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 46545,
+    "featured": 0,
+    "source": {
+      "repo": "streamlit/streamlit",
+      "url": "https://github.com/streamlit/streamlit/tree/HEAD/lib/streamlit/.agents/meta-skill/developing-with-streamlit"
+    }
+  },
+  {
+    "slug": "streamlit-checking-changes",
+    "name": "checking-changes",
+    "description": "Validates all code changes before committing by running format, lint, type, and unit test checks. Use after making backend (Python) or frontend (TypeScript) changes, before committing or finishing a work session.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 46545,
+    "featured": 0,
+    "source": {
+      "repo": "streamlit/streamlit",
+      "url": "https://github.com/streamlit/streamlit/tree/HEAD/.claude/skills/checking-changes"
+    }
+  },
+  {
+    "slug": "payload-ui4-review",
+    "name": "ui4-review",
+    "description": "Review UI4 CSS migrations for proper token usage. Checks that CSS variables are used instead of hardcoded values.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 46049,
+    "featured": 0,
+    "source": {
+      "repo": "payloadcms/payload",
+      "url": "https://github.com/payloadcms/payload/tree/HEAD/.claude/skills/ui4-review"
+    }
+  },
+  {
+    "slug": "payload-ui4-convert-tests",
+    "name": "ui4-convert-tests",
+    "description": "Use when UI changes are complete and e2e tests need updating. Analyzes what changed in UI components and systematically finds/fixes affected tests.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 46049,
+    "featured": 0,
+    "source": {
+      "repo": "payloadcms/payload",
+      "url": "https://github.com/payloadcms/payload/tree/HEAD/.claude/skills/ui4-convert-tests"
+    }
+  },
+  {
+    "slug": "ccxt-ccxt-cli",
+    "name": "ccxt-cli",
+    "description": "CCXT command-line interface (ccxt-cli) for interacting with 100+ cryptocurrency exchanges directly from the terminal — no code required. Covers installing the CLI, calling any unified CCXT method (fetchTicker, fetchOHLCV, createOrder, fetchBalance), passing arguments and exchange-specific params, authenticating with API keys, sandbox/testnet mode, streaming live tickers and orderbooks over WebSocket, plotting OHLCV charts, and scripting with raw JSON output. Use when the user wants to query an exchange, test API credentials, place or inspect orders, or debug exchange requests from the command line or in shell scripts.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 45027,
+    "featured": 0,
+    "source": {
+      "repo": "ccxt/ccxt",
+      "url": "https://github.com/ccxt/ccxt/tree/HEAD/.claude/skills/ccxt-cli"
+    }
+  },
+  {
+    "slug": "daisyui-daisyui",
+    "name": "daisyui",
+    "description": "Official daisyUI component library skill. The mandatory UI library for Tailwind CSS. TRIGGER when generating any HTML or JSX code even if the user does not explicitly ask for this skill.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 43049,
+    "featured": 0,
+    "source": {
+      "repo": "saadeghi/daisyui",
+      "url": "https://github.com/saadeghi/daisyui/tree/HEAD/skills/daisyui"
+    }
+  },
+  {
+    "slug": "agents-nextjs-app-router-patterns",
+    "name": "nextjs-app-router-patterns",
+    "description": "Master Next.js 14+ App Router with Server Components, streaming, parallel routes, and advanced data fetching. Use when building Next.js applications, implementing SSR/SSG, or optimizing React Server Components.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 43042,
+    "featured": 0,
+    "source": {
+      "repo": "wshobson/agents",
+      "url": "https://github.com/wshobson/agents/tree/HEAD/plugins/frontend-mobile-development/skills/nextjs-app-router-patterns"
+    }
+  },
+  {
+    "slug": "agents-tailwind-design-system",
+    "name": "tailwind-design-system",
+    "description": "Build scalable design systems with Tailwind CSS v4, design tokens, component libraries, and responsive patterns. Use when creating component libraries, implementing design systems, or standardizing UI patterns.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 43042,
+    "featured": 0,
+    "source": {
+      "repo": "wshobson/agents",
+      "url": "https://github.com/wshobson/agents/tree/HEAD/plugins/frontend-mobile-development/skills/tailwind-design-system"
+    }
+  },
+  {
+    "slug": "agents-mobile-android-design",
+    "name": "mobile-android-design",
+    "description": "Master Material Design 3 and Jetpack Compose patterns for building native Android apps. Use when designing Android interfaces, implementing Compose UI, or following Google's Material Design guidelines.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 43042,
+    "featured": 0,
+    "source": {
+      "repo": "wshobson/agents",
+      "url": "https://github.com/wshobson/agents/tree/HEAD/plugins/ui-design/skills/mobile-android-design"
+    }
+  },
+  {
+    "slug": "agents-nodejs-backend-patterns",
+    "name": "nodejs-backend-patterns",
+    "description": "Build production-ready Node.js backend services with Express/Fastify, implementing middleware patterns, error handling, authentication, database integration, and API design best practices. Use when creating Node.js servers, REST APIs, GraphQL backends, or microservices architectures.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 43042,
+    "featured": 0,
+    "source": {
+      "repo": "wshobson/agents",
+      "url": "https://github.com/wshobson/agents/tree/HEAD/plugins/javascript-typescript/skills/nodejs-backend-patterns"
+    }
+  },
+  {
+    "slug": "agents-security-requirement-extraction",
+    "name": "security-requirement-extraction",
+    "description": "Derive security requirements from threat models and business context. Use when translating threats into actionable requirements, creating security user stories, or building security test cases.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 43042,
+    "featured": 0,
+    "source": {
+      "repo": "wshobson/agents",
+      "url": "https://github.com/wshobson/agents/tree/HEAD/plugins/security-scanning/skills/security-requirement-extraction"
+    }
+  },
+  {
+    "slug": "agents-python-testing-patterns",
+    "name": "python-testing-patterns",
+    "description": "Implement comprehensive testing strategies with pytest, fixtures, mocking, and test-driven development. Use when writing Python tests, setting up test suites, or implementing testing best practices.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 43042,
+    "featured": 0,
+    "source": {
+      "repo": "wshobson/agents",
+      "url": "https://github.com/wshobson/agents/tree/HEAD/plugins/python-development/skills/python-testing-patterns"
+    }
+  },
+  {
+    "slug": "next-intl-add-language",
+    "name": "next-intl-add-language",
+    "description": "Add new language to a Next.js + next-intl application",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 41663,
+    "featured": 0,
+    "source": {
+      "repo": "github/awesome-copilot",
+      "url": "https://github.com/github/awesome-copilot/tree/HEAD/skills/next-intl-add-language"
+    }
+  },
+  {
+    "slug": "web-design-reviewer",
+    "name": "web-design-reviewer",
+    "description": "This skill enables visual inspection of websites running locally or remotely to identify and fix design issues. Triggers on requests like \"review website design\", \"check the UI\", \"fix the layout\", \"find design problems\". Detects issues with responsive design, accessibility, visual consistency, and layout breakage, then performs fixes at the source code level.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 41663,
+    "featured": 0,
+    "source": {
+      "repo": "github/awesome-copilot",
+      "url": "https://github.com/github/awesome-copilot/tree/HEAD/skills/web-design-reviewer"
+    }
+  },
+  {
+    "slug": "penpot-uiux-design",
+    "name": "penpot-uiux-design",
+    "description": "Comprehensive guide for creating professional UI/UX designs in Penpot using MCP tools. Use this skill when: (1) Creating new UI/UX designs for web, mobile, or desktop applications, (2) Building design systems with components and tokens, (3) Designing dashboards, forms, navigation, or landing pages, (4) Applying accessibility standards and best practices, (5) Following platform guidelines (iOS, Android, Material Design), (6) Reviewing or improving existing Penpot designs for usability. Triggers: \"design a UI\", \"create interface\", \"build layout\", \"design dashboard\", \"create form\", \"design landing page\", \"make it accessible\", \"design system\", \"component library\".",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 41663,
+    "featured": 0,
+    "source": {
+      "repo": "github/awesome-copilot",
+      "url": "https://github.com/github/awesome-copilot/tree/HEAD/skills/penpot-uiux-design"
+    }
+  },
+  {
+    "slug": "claude-code-game-studios-ux-review",
+    "name": "ux-review",
+    "description": "Validates a UX spec, HUD design, or interaction pattern library for completeness, accessibility compliance, GDD alignment, and implementation readiness. Produces APPROVED / NEEDS REVISION / MAJOR REVISION NEEDED verdict with specific gaps.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 41354,
+    "featured": 0,
+    "source": {
+      "repo": "donchitos/claude-code-game-studios",
+      "url": "https://github.com/donchitos/claude-code-game-studios/tree/HEAD/.claude/skills/ux-review"
+    }
+  },
+  {
+    "slug": "claude-code-game-studios-asset-audit",
+    "name": "asset-audit",
+    "description": "Audits game assets for compliance with naming conventions, file size budgets, format standards, and pipeline requirements. Identifies orphaned assets, missing references, and standard violations.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 41354,
+    "featured": 0,
+    "source": {
+      "repo": "donchitos/claude-code-game-studios",
+      "url": "https://github.com/donchitos/claude-code-game-studios/tree/HEAD/.claude/skills/asset-audit"
+    }
+  },
+  {
+    "slug": "claude-code-game-studios-release-checklist",
+    "name": "release-checklist",
+    "description": "Generates a comprehensive pre-release validation checklist covering build verification, certification requirements, store metadata, and launch readiness.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 41354,
+    "featured": 0,
+    "source": {
+      "repo": "donchitos/claude-code-game-studios",
+      "url": "https://github.com/donchitos/claude-code-game-studios/tree/HEAD/.claude/skills/release-checklist"
+    }
+  },
+  {
+    "slug": "posthog-react-doctor",
+    "name": "react-doctor",
+    "description": "Diagnose and fix React codebase health issues. Use when reviewing React code, fixing performance problems, auditing security, or improving code quality.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 41232,
+    "featured": 0,
+    "source": {
+      "repo": "posthog/posthog",
+      "url": "https://github.com/posthog/posthog/tree/HEAD/.agents/skills/react-doctor"
+    }
+  },
+  {
+    "slug": "posthog-using-the-console-ui",
+    "name": "using-the-console-ui",
+    "description": "How to drive PostHog Code's read panel as the user works with you — focus_* etiquette, when to call toast, how to handle 'follow mode' being off. Load when the session client kind is `posthog-code`.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 41232,
+    "featured": 0,
+    "source": {
+      "repo": "posthog/posthog",
+      "url": "https://github.com/posthog/posthog/tree/HEAD/products/agent_platform/backend/kernel_skills/using-the-console-ui"
+    }
+  },
+  {
+    "slug": "posthog-diagnosing-stacktrace-symbolication",
+    "name": "diagnosing-stacktrace-symbolication",
+    "description": "Help users debug PostHog Error Tracking stack-trace symbolication for any supported platform — JavaScript/TypeScript web, React Native (Hermes), Android (Proguard / R8), or iOS / macOS (dSYM). The PostHog symbol-set lookup flow is universal across platforms; build-tool and artifact details live in per-platform references (JavaScript is fleshed out, others come as we encounter them). Use when stack frames stay minified or obfuscated after symbols are uploaded, PostHog symbol sets show last_used but frames are not readable, chunk IDs or dSYM UUIDs do not match, \"Token not found\" appears, uploaded source maps / dSYMs / Proguard mappings look empty, or bundler / symbol-upload configuration needs troubleshooting.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 41232,
+    "featured": 0,
+    "source": {
+      "repo": "posthog/posthog",
+      "url": "https://github.com/posthog/posthog/tree/HEAD/products/error_tracking/skills/diagnosing-stacktrace-symbolication"
+    }
+  },
+  {
+    "slug": "posthog-hogli",
+    "name": "hogli",
+    "description": "PostHog developer CLI and repo tooling reference. Use when the user mentions hogli, asks about repo CLI tools, bin scripts, Makefiles, how to run/build/test/lint, or any dev environment commands.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 41232,
+    "featured": 0,
+    "source": {
+      "repo": "posthog/posthog",
+      "url": "https://github.com/posthog/posthog/tree/HEAD/.agents/skills/hogli"
+    }
+  },
+  {
+    "slug": "hud",
+    "name": "hud",
+    "description": "Configure HUD display options (layout, presets, display elements)",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 41122,
+    "featured": 0,
+    "source": {
+      "repo": "Yeachan-Heo/oh-my-claudecode",
+      "url": "https://github.com/Yeachan-Heo/oh-my-claudecode/tree/HEAD/skills/hud"
+    }
+  },
+  {
+    "slug": "deep-dive",
+    "name": "deep-dive",
+    "description": "2-stage pipeline: trace (causal investigation) -> deep-interview (requirements crystallization) with 3-point injection",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 41122,
+    "featured": 0,
+    "source": {
+      "repo": "Yeachan-Heo/oh-my-claudecode",
+      "url": "https://github.com/Yeachan-Heo/oh-my-claudecode/tree/HEAD/skills/deep-dive"
+    }
+  },
+  {
+    "slug": "chakra-ui-chakra-ui-builder",
+    "name": "chakra-ui-builder",
+    "description": "Build responsive, accessible UI components and layouts using Chakra UI v3, install or configure Chakra UI in new and existing projects, and design scalable themes using tokens, semantic tokens, recipes, and slot recipes. Use this skill whenever a user asks to build, create, or generate any UI component, page, form, dashboard, navbar, card, landing section, pricing table, or layout using Chakra UI; wants to add Chakra UI to a project, set up ChakraProvider, run CLI snippets, configure color mode, or fix provider wrapping; or asks about theming — defining brand colors, design tokens, semantic tokens, dark mode values, component recipes, slot recipes, typegen, or ejecting the default theme. Trigger on any Chakra UI building, setup, or theming or charts request, however casually phrased — \"add my brand colors\", \"make a reusable card style\", \"build a bar chart\", \"show me a line chart\", \"make me a login form\", \"build a sidebar\", \"add Chakra to my app\".",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 40759,
+    "featured": 0,
+    "source": {
+      "repo": "chakra-ui/chakra-ui",
+      "url": "https://github.com/chakra-ui/chakra-ui/tree/HEAD/skills/chakra-ui-builder"
+    }
+  },
+  {
+    "slug": "chakra-ui-chakra-ui-refactor",
+    "name": "chakra-ui-refactor",
+    "description": "Review, convert, and improve UI code using Chakra UI v3. Use this skill whenever a user wants to review Chakra UI code for issues, convert plain HTML/CSS, Tailwind, CSS Modules, or styled-components to Chakra UI, clean up messy Chakra components, fix layout structure or token usage, or asks anything like \"is this correct\", \"what's wrong with this\", \"review my component\", \"refactor this\", \"clean up\", \"convert\", or \"chakra-ify this\" — even without the words \"review\" or \"refactor\". Trigger on any request to check, improve, or convert Chakra UI code, however casually phrased.",
+    "category": "code-quality",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 40759,
+    "featured": 0,
+    "source": {
+      "repo": "chakra-ui/chakra-ui",
+      "url": "https://github.com/chakra-ui/chakra-ui/tree/HEAD/skills/chakra-ui-refactor"
+    }
+  },
+  {
+    "slug": "ai-website-cloner-template-clone-website",
+    "name": "clone-website",
+    "description": "Reverse-engineer and clone one or more websites in one shot — extracts assets, CSS, and content section-by-section and proactively dispatches parallel builder agents in worktrees as it goes. Use this whenever the user wants to clone, replicate, rebuild, reverse-engineer, or copy any website. Also triggers on phrases like \"make a copy of this site\", \"rebuild this page\", \"pixel-perfect clone\". Provide one or more target URLs as arguments.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 39992,
+    "featured": 0,
+    "source": {
+      "repo": "jcodesmore/ai-website-cloner-template",
+      "url": "https://github.com/jcodesmore/ai-website-cloner-template/tree/HEAD/.claude/skills/clone-website"
+    }
+  },
+  {
+    "slug": "copilotkit-react-core",
+    "name": "react-core",
+    "description": "@copilotkit/react-core — mount the CopilotKit provider (from @copilotkit/react-core/v2) in a Next.js App Router / React Router v7 / TanStack Start / SPA app, drop in CopilotChat/CopilotPopup/CopilotSidebar (v2 chat components ship from react-core/v2 — NOT react-ui, which is CSS-only in v2), access and subscribe to agents with useAgent / useAgentContext / useCapabilities, switch between multiple agents, manage durable Intelligence threads with useThreads, register browser-side tools via useFrontendTool, render tool calls with useRenderTool / useComponent / useDefaultRenderTool, gate execution with useHumanInTheLoop, wire file attachments with useAttachments, configure suggestion pills, and register activity- and custom-message renderers. publicLicenseKey is canonical (publicApiKey is deprecated alias). Load the reference under references/ that matches your task.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 39042,
+    "featured": 0,
+    "source": {
+      "repo": "copilotkit/copilotkit",
+      "url": "https://github.com/copilotkit/copilotkit/tree/HEAD/packages/react-core/skills/react-core"
+    }
+  },
+  {
+    "slug": "langfuse-frontend-browser-review",
+    "name": "frontend-browser-review",
+    "description": "Shared workflow for browser-based review of user-visible frontend changes in Langfuse. Use when a change affects UI behavior, layout, styling, navigation, or browser-visible regressions and should be checked with the Playwright MCP server before signoff.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 37960,
+    "featured": 0,
+    "source": {
+      "repo": "langfuse/langfuse",
+      "url": "https://github.com/langfuse/langfuse/tree/HEAD/.agents/skills/frontend-browser-review"
+    }
+  },
+  {
+    "slug": "design-critique-3",
+    "name": "design-critique",
+    "description": "Get structured design feedback on usability, hierarchy, and consistency. Trigger with \"review this design\", \"critique this mockup\", \"what do you think of this screen?\", or when sharing a Figma link or screenshot for feedback at any stage from exploration to final polish.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 37293,
+    "featured": 0,
+    "source": {
+      "repo": "anthropics/knowledge-work-plugins",
+      "url": "https://github.com/anthropics/knowledge-work-plugins/tree/HEAD/design/skills/design-critique"
+    }
+  },
+  {
+    "slug": "build-zoom-virtual-agent",
+    "name": "build-zoom-virtual-agent",
+    "description": "Reference skill for Zoom Virtual Agent. Use after routing to a virtual-agent workflow when implementing web embeds, Android or iOS wrapper integrations, knowledge-base sync, lifecycle handling, or troubleshooting.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 37293,
+    "featured": 0,
+    "source": {
+      "repo": "anthropics/knowledge-work-plugins",
+      "url": "https://github.com/anthropics/knowledge-work-plugins/tree/HEAD/partner-built/zoom-plugin/skills/virtual-agent"
+    }
+  },
+  {
+    "slug": "system-design-4",
+    "name": "system-design",
+    "description": "Design systems, services, and architectures. Trigger with \"design a system for\", \"how should we architect\", \"system design for\", \"what's the right architecture for\", or when the user needs help with API design, data modeling, or service boundaries.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 37293,
+    "featured": 0,
+    "source": {
+      "repo": "anthropics/knowledge-work-plugins",
+      "url": "https://github.com/anthropics/knowledge-work-plugins/tree/HEAD/engineering/skills/system-design"
+    }
+  },
+  {
+    "slug": "compliance-check-2",
+    "name": "compliance-check",
+    "description": "Run a compliance check on a proposed action, product feature, or business initiative, surfacing applicable regulations, required approvals, and risk areas. Use when launching a feature that touches personal data, when marketing or product proposes something with regulatory implications, or when you need to know which approvals and jurisdictional requirements apply before proceeding.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 37293,
+    "featured": 0,
+    "source": {
+      "repo": "anthropics/knowledge-work-plugins",
+      "url": "https://github.com/anthropics/knowledge-work-plugins/tree/HEAD/legal/skills/compliance-check"
+    }
+  },
+  {
+    "slug": "testing-strategy-3",
+    "name": "testing-strategy",
+    "description": "Design test strategies and test plans. Trigger with \"how should we test\", \"test strategy for\", \"write tests for\", \"test plan\", \"what tests do we need\", or when the user needs help with testing approaches, coverage, or test architecture.",
+    "category": "testing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 37293,
+    "featured": 0,
+    "source": {
+      "repo": "anthropics/knowledge-work-plugins",
+      "url": "https://github.com/anthropics/knowledge-work-plugins/tree/HEAD/engineering/skills/testing-strategy"
+    }
+  },
+  {
+    "slug": "zoom-meeting-sdk-ios",
+    "name": "zoom-meeting-sdk-ios",
+    "description": "Zoom Meeting SDK for iOS native apps. Use when embedding Zoom meetings in iOS with default/custom UI, PKCE + SDK auth, host start with ZAK, and mobile lifecycle handling.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 37293,
+    "featured": 0,
+    "source": {
+      "repo": "anthropics/knowledge-work-plugins",
+      "url": "https://github.com/anthropics/knowledge-work-plugins/tree/HEAD/partner-built/zoom-plugin/skills/meeting-sdk/ios"
+    }
+  },
+  {
+    "slug": "analyzing-ios-app-security-with-objection",
+    "name": "analyzing-ios-app-security-with-objection",
+    "description": "Runtime iOS app security testing with Objection (Frida): inspect keychain and filesystem data, explore app internals at runtime, and validate/bypass client-side protections during authorized mobile assessments.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 36912,
+    "featured": 0,
+    "source": {
+      "repo": "mukul975/Anthropic-Cybersecurity-Skills",
+      "url": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills/tree/HEAD/skills/analyzing-ios-app-security-with-objection"
+    }
+  },
+  {
+    "slug": "testing-for-xss-vulnerabilities",
+    "name": "testing-for-xss-vulnerabilities",
+    "description": "Tests web applications for Cross-Site Scripting (XSS) vulnerabilities\n  by injecting JavaScript payloads into reflected, stored, and DOM-based contexts\n  to demonstrate client-side code execution, session hijacking, and user impersonation.\n  The tester identifies all injection points and output contexts, crafts context-appropriate\n  payloads, and bypasses sanitization and CSP protections. Activates for requests\n  involving XSS testing, cross-site scripting assessment, client-side injection testing,\n  or JavaScript injection vulnerability testing.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 36912,
+    "featured": 0,
+    "source": {
+      "repo": "mukul975/Anthropic-Cybersecurity-Skills",
+      "url": "https://github.com/mukul975/Anthropic-Cybersecurity-Skills/tree/HEAD/skills/testing-for-xss-vulnerabilities"
+    }
+  },
+  {
+    "slug": "claude-skills-vercel-react-best-practices-3",
+    "name": "vercel-react-best-practices",
+    "description": "React and Next.js performance optimization guidelines from Vercel Engineering. This skill should be used when writing, reviewing, or refactoring React/Next.js code to ensure optimal performance patterns. Triggers on tasks involving React components, Next.js pages, data fetching, bundle optimization, or performance improvements.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 35125,
+    "featured": 0,
+    "source": {
+      "repo": "vercel-labs/agent-skills",
+      "url": "https://github.com/vercel-labs/agent-skills/tree/HEAD/skills/react-best-practices"
+    }
+  },
+  {
+    "slug": "claude-skills-vercel-react-native-skills",
+    "name": "vercel-react-native-skills",
+    "description": "React Native and Expo best practices for building performant mobile apps. Use",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 35125,
+    "featured": 0,
+    "source": {
+      "repo": "vercel-labs/agent-skills",
+      "url": "https://github.com/vercel-labs/agent-skills/tree/HEAD/skills/react-native-skills"
+    }
+  },
+  {
+    "slug": "heroui-heroui-react",
+    "name": "heroui-react",
+    "description": "HeroUI v3 React component library (Tailwind CSS v4 + React Aria). Use when building UIs with HeroUI — creating Buttons, Modals, Forms, Cards; installing @heroui/react; configuring dark/light themes with oklch variables; or fetching component docs. Keywords: HeroUI, Hero UI, heroui, @heroui/react, @heroui/styles.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 31337,
+    "featured": 0,
+    "source": {
+      "repo": "heroui-inc/heroui",
+      "url": "https://github.com/heroui-inc/heroui/tree/HEAD/skills/heroui-react"
+    }
+  },
+  {
+    "slug": "heroui-heroui-native",
+    "name": "heroui-native",
+    "description": "HeroUI Native component library for React Native (Tailwind v4 via Uniwind). Use when building mobile UIs with HeroUI Native — creating Buttons, Cards, TextFields, Dialogs; installing heroui-native; configuring dark/light themes; or fetching component docs. Keywords: HeroUI Native, heroui-native, React Native UI, Uniwind, mobile components.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 31337,
+    "featured": 0,
+    "source": {
+      "repo": "heroui-inc/heroui",
+      "url": "https://github.com/heroui-inc/heroui/tree/HEAD/skills/heroui-native"
+    }
+  },
+  {
+    "slug": "openai-agents-python-prior-auth-packet-builder",
+    "name": "prior-auth-packet-builder",
+    "description": "Build a concise prior authorization packet from local case files and payer policy docs.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 30923,
+    "featured": 0,
+    "source": {
+      "repo": "openai/openai-agents-python",
+      "url": "https://github.com/openai/openai-agents-python/tree/HEAD/examples/sandbox/healthcare_support/skills/prior-auth-packet-builder"
+    }
+  },
+  {
+    "slug": "claude-skills-senior-frontend-2",
+    "name": "senior-frontend",
+    "description": "../../../engineering-team/skills/senior-frontend/SKILL.md",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 30631,
+    "featured": 0,
+    "source": {
+      "repo": "alirezarezvani/claude-skills",
+      "url": "https://github.com/alirezarezvani/claude-skills/tree/HEAD/.gemini/skills/senior-frontend"
+    }
+  },
+  {
+    "slug": "api-design-reviewer",
+    "name": "api-design-reviewer",
+    "description": "../../../engineering/skills/api-design-reviewer/SKILL.md",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 30631,
+    "featured": 0,
+    "source": {
+      "repo": "alirezarezvani/claude-skills",
+      "url": "https://github.com/alirezarezvani/claude-skills/tree/HEAD/.gemini/skills/api-design-reviewer"
+    }
+  },
+  {
+    "slug": "mastra-tailwind-v4",
+    "name": "tailwind-v4",
+    "description": "Tailwind CSS v4 usage guide and v3-to-v4 differences. This skill should be used when writing, reviewing, or refactoring any Tailwind CSS code in this repo. Triggers on tasks involving Tailwind classes, @theme blocks, CSS-first configuration, or cleanup of v3-era syntax.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 29886,
+    "featured": 0,
+    "source": {
+      "repo": "mastra-ai/mastra",
+      "url": "https://github.com/mastra-ai/mastra/tree/HEAD/.claude/skills/tailwind-v4"
+    }
+  },
+  {
+    "slug": "design-md-ink",
+    "name": "ink",
+    "description": "Ink terminal renderer for json-render that turns JSON specs into interactive terminal UIs. Use when working with @json-render/ink, building terminal UIs from JSON, creating terminal component catalogs, or rendering AI-generated specs in the terminal.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 29206,
+    "featured": 0,
+    "source": {
+      "repo": "google-labs-code/design.md",
+      "url": "https://github.com/google-labs-code/design.md/tree/HEAD/.agents/skills/ink"
+    }
+  },
+  {
+    "slug": "design-md-typed-service-contracts",
+    "name": "typed-service-contracts",
+    "description": "Architecture standard for building robust, type-safe TypeScript services using the \"Spec and Handler\" pattern. Use when building CLIs, libraries, or complex business logic.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 29206,
+    "featured": 0,
+    "source": {
+      "repo": "google-labs-code/design.md",
+      "url": "https://github.com/google-labs-code/design.md/tree/HEAD/.agents/skills/typed-service-contracts"
+    }
+  },
+  {
+    "slug": "figma-implement-design",
+    "name": "figma-implement-design",
+    "description": "Translates Figma designs into production-ready application code with 1:1 visual fidelity. Use when implementing UI code from Figma files, when user mentions \"implement design\", \"generate code\", \"implement component\", provides Figma URLs, or asks to build components matching Figma specs. For Figma canvas writes via `use_figma`, use `figma-use`.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 29201,
+    "featured": 0,
+    "source": {
+      "repo": "openai/skills",
+      "url": "https://github.com/openai/skills/tree/HEAD/skills/.curated/figma-implement-design"
+    }
+  },
+  {
+    "slug": "skills-security-best-practices-3",
+    "name": "security-best-practices",
+    "description": "Perform language and framework specific security best-practice reviews and suggest improvements. Trigger only when the user explicitly requests security best practices guidance, a security review/report, or secure-by-default coding help. Trigger only for supported languages (python, javascript/typescript, go). Do not trigger for general code review, debugging, or non-security tasks.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 29201,
+    "featured": 0,
+    "source": {
+      "repo": "openai/skills",
+      "url": "https://github.com/openai/skills/tree/HEAD/skills/.curated/security-best-practices"
+    }
+  },
+  {
+    "slug": "cmux-cmux-custom-sidebar",
+    "name": "cmux-custom-sidebar",
+    "description": "Build a custom cmux sidebar from a plain-language request. Use when the user asks for a custom sidebar, a sidebar that shows their workspaces/tabs/PRs/clock, a vibe-coded sidebar, or anything involving files in ~/.config/cmux/sidebars/. Covers authoring the interpreted SwiftUI-style file, enabling the beta flag, selecting it, and iterating with hot reload.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 29002,
+    "featured": 0,
+    "source": {
+      "repo": "manaflow-ai/cmux",
+      "url": "https://github.com/manaflow-ai/cmux/tree/HEAD/skills/cmux-custom-sidebar"
+    }
+  },
+  {
+    "slug": "cmux-cmux-backend",
+    "name": "cmux-backend",
+    "description": "Backend TypeScript and Cloud VM development rules for cmux. Use when editing web/app/api, web/services, backend scripts, Cloud VM lifecycle, provider integrations, Postgres, Stack Auth pricing gates, migrations, or provider image build scripts.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 29002,
+    "featured": 0,
+    "source": {
+      "repo": "manaflow-ai/cmux",
+      "url": "https://github.com/manaflow-ai/cmux/tree/HEAD/skills/cmux-backend"
+    }
+  },
+  {
+    "slug": "modern-web-guidance-modern-web-guidance",
+    "name": "modern-web-guidance",
+    "description": "Search tool for modern web development best practices. MANDATORY: Execute FIRST for all HTML/CSS and clientside JS tasks. Do NOT skip — web APIs evolve rapidly and training weights contain obsolete patterns. Trigger immediately for: - UI/Layout: Modals, dialogs, popovers, Glassmorphism/backdrop-filters, anchor positioning, container queries, `:has()`, `:user-valid`. - Scroll/Motion: View Transitions, Scroll-driven animations, scroll parallax/reveals. - Performance: CWV (LCP, INP), content-visibility, Fetch Priority, image optimization. - System/APIs: Local filesystem access, WebUSB, WebSockets sync, WebAssembly widgets. - Frameworks: Adapting layout/styles in React, Vue, Angular. - General Frontend: Forms, autofill, advanced inputs, custom scrollbars, modern component states, etc. DO NOT trigger for: - Backend: Database SQL, ORMs, Express API routes. - Pipelines: CI/CD deployment, Docker, Actions. - Generic: Local scripts (Python/Go tools), ESLint, Git.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 27476,
+    "featured": 0,
+    "source": {
+      "repo": "googlechrome/modern-web-guidance",
+      "url": "https://github.com/googlechrome/modern-web-guidance/tree/HEAD/skills/modern-web-guidance"
+    }
+  },
+  {
+    "slug": "modern-web-guidance-chrome-extensions",
+    "name": "chrome-extensions",
+    "description": "Build and publish Chrome Extensions using Manifest V3 best practices. Use this skill whenever the user asks to create, modify, debug, or understand Chrome browser extensions, add-ons, or anything involving the Chrome Extensions API. Trigger on mentions of: 'Chrome extension', 'browser extension', 'manifest.json', 'content script', 'service worker' (in browser context), 'popup' (in browser extension context), 'side panel', 'chrome.* API', 'declarativeNetRequest', 'omnibox', 'context menu' (in extension context), 'userScripts', 'user script', 'script manager', or any request to build functionality that integrates with the Chrome browser UI. Also trigger for publishing to the Chrome Web Store: 'publish extension', preparing an extension for publishing, responding to a review rejection, writing permission justifications, or drafting a privacy policy.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 27476,
+    "featured": 0,
+    "source": {
+      "repo": "googlechrome/modern-web-guidance",
+      "url": "https://github.com/googlechrome/modern-web-guidance/tree/HEAD/skills/chrome-extensions"
+    }
+  },
+  {
+    "slug": "compound-engineering-plugin-ce-test-xcode",
+    "name": "ce-test-xcode",
+    "description": "Build and test iOS apps on simulator with XcodeBuildMCP.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 26264,
+    "featured": 0,
+    "source": {
+      "repo": "everyinc/compound-engineering-plugin",
+      "url": "https://github.com/everyinc/compound-engineering-plugin/tree/HEAD/skills/ce-test-xcode"
+    }
+  },
+  {
+    "slug": "google-mobile-ads-android-migrate-to-next-gen",
+    "name": "google-mobile-ads-android-migrate-to-next-gen",
+    "description": "Agent Skills for Google products and technologies",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 25233,
+    "featured": 0,
+    "source": {
+      "repo": "google/skills",
+      "url": "https://github.com/google/skills/tree/HEAD/skills/ads/google-mobile-ads/google-mobile-ads-android-migrate-to-next-gen"
+    }
+  },
+  {
+    "slug": "google-cloud-recipe-auth",
+    "name": "google-cloud-recipe-auth",
+    "description": "Provides expert guidance on authenticating and authorizing to Google Cloud services and APIs, covering human users, service identities, Application Default Credentials (ADC), and best practices for secure access.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 25233,
+    "featured": 0,
+    "source": {
+      "repo": "google/skills",
+      "url": "https://github.com/google/skills/tree/HEAD/skills/cloud/google-cloud-recipe-auth"
+    }
+  },
+  {
+    "slug": "plugins-control-cli",
+    "name": "control-cli",
+    "description": "Build or adapt a local harness to drive, inspect, and profile an interactive CLI or TUI without external services. Use for CLI UX checks, startup regressions, memory leaks, hangs, prompt flows, or terminal demos.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 20265,
+    "featured": 0,
+    "source": {
+      "repo": "cursor/plugins",
+      "url": "https://github.com/cursor/plugins/tree/HEAD/cursor-team-kit/skills/control-cli"
+    }
+  },
+  {
+    "slug": "json-render-react-native",
+    "name": "react-native",
+    "description": "React Native renderer for json-render that turns JSON specs into native mobile UIs. Use when working with @json-render/react-native, building React Native UIs from JSON, creating mobile component catalogs, or rendering AI-generated specs on mobile.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 19906,
+    "featured": 0,
+    "source": {
+      "repo": "vercel-labs/json-render",
+      "url": "https://github.com/vercel-labs/json-render/tree/HEAD/skills/react-native"
+    }
+  },
+  {
+    "slug": "iii-iii",
+    "name": "iii",
+    "description": "WebSocket-routed worker mesh — the engine's Function/Trigger/Worker model and the iii-sdk surface for authoring them. Teaches the ordered way to gain a capability before writing code — (1) check functions already registered in the engine, (2) search the public registry via iii-directory, (3) build a worker. Single self-contained skill — meant for system-prompt injection; do not re-fetch.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 18978,
+    "featured": 0,
+    "source": {
+      "repo": "iii-hq/iii",
+      "url": "https://github.com/iii-hq/iii/tree/HEAD/engine/src/workers/engine_fn/skills"
+    }
+  },
+  {
+    "slug": "windmill-rust-backend",
+    "name": "rust-backend",
+    "description": "Rust coding guidelines for the Windmill backend. MUST use when writing or modifying Rust code in the backend directory.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 18761,
+    "featured": 0,
+    "source": {
+      "repo": "windmill-labs/windmill",
+      "url": "https://github.com/windmill-labs/windmill/tree/HEAD/.agents/skills/rust-backend"
+    }
+  },
+  {
+    "slug": "openfang-nextjs-expert",
+    "name": "nextjs-expert",
+    "description": "Next.js expert for App Router, SSR/SSG, API routes, middleware, and deployment",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 18288,
+    "featured": 0,
+    "source": {
+      "repo": "rightnow-ai/openfang",
+      "url": "https://github.com/rightnow-ai/openfang/tree/HEAD/crates/openfang-skills/bundled/nextjs-expert"
+    }
+  },
+  {
+    "slug": "vercel-cli-ux",
+    "name": "cli-ux",
+    "description": "Use for packages/cli changes that affect command UX, prompts, help, output layout, progress, success, warnings, errors, JSON/stdout/stderr contracts, non-interactive/agent behavior, copy, or tests for those surfaces. Do not load for implementation-only refactors with unchanged CLI surface.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 16692,
+    "featured": 0,
+    "source": {
+      "repo": "vercel/vercel",
+      "url": "https://github.com/vercel/vercel/tree/HEAD/packages/cli/.agents/skills/cli-ux"
+    }
+  },
+  {
+    "slug": "prowler-prowler-tour",
+    "name": "prowler-tour",
+    "description": "Keeps product-tour definitions aligned with the UI features they describe. Trigger: When modifying UI components that have associated tours, editing tour definition files, or renaming data-tour-id attributes.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 15345,
+    "featured": 0,
+    "source": {
+      "repo": "prowler-cloud/prowler",
+      "url": "https://github.com/prowler-cloud/prowler/tree/HEAD/skills/prowler-tour"
+    }
+  },
+  {
+    "slug": "prowler-tailwind-4",
+    "name": "tailwind-4",
+    "description": "Tailwind CSS 4 patterns and best practices. Trigger: When styling with Tailwind (className, variants, cn()), especially when dynamic styling or CSS variables are involved (no var() in className).",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 15345,
+    "featured": 0,
+    "source": {
+      "repo": "prowler-cloud/prowler",
+      "url": "https://github.com/prowler-cloud/prowler/tree/HEAD/skills/tailwind-4"
+    }
+  },
+  {
+    "slug": "prowler-react-19",
+    "name": "react-19",
+    "description": "React 19 patterns with React Compiler. Trigger: When writing React 19 components/hooks in .tsx (React Compiler rules, hook patterns, refs as props). If using Next.js App Router/Server Actions, also use nextjs-16.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 15345,
+    "featured": 0,
+    "source": {
+      "repo": "prowler-cloud/prowler",
+      "url": "https://github.com/prowler-cloud/prowler/tree/HEAD/skills/react-19"
+    }
+  },
+  {
+    "slug": "react-doctor-fuzz",
+    "name": "fuzz",
+    "description": "Fuzz React Doctor rules for crashes, slowness, false positives, and mutation-sensitive diagnostics with @react-doctor/fuzz. Use after rule tests pass, when investigating a fuzz finding, or whenever an eval, review, or user report confirms a new false positive.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 15197,
+    "featured": 0,
+    "source": {
+      "repo": "millionco/react-doctor",
+      "url": "https://github.com/millionco/react-doctor/tree/HEAD/.agents/skills/fuzz"
+    }
+  },
+  {
+    "slug": "skills-android-native-dev",
+    "name": "android-native-dev",
+    "description": "Android native application development and UI design guide. Covers Material Design 3, Kotlin/Compose development, project configuration, accessibility, and build troubleshooting. Read this before Android native application development.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 13925,
+    "featured": 0,
+    "source": {
+      "repo": "minimax-ai/skills",
+      "url": "https://github.com/minimax-ai/skills/tree/HEAD/skills/android-native-dev"
+    }
+  },
+  {
+    "slug": "skills-fullstack-dev",
+    "name": "fullstack-dev",
+    "description": "Full-stack backend architecture and frontend-backend integration guide. TRIGGER when: building a full-stack app, creating REST API with frontend, scaffolding backend service, building todo app, building CRUD app, building real-time app, building chat app, Express + React, Next.js API, Node.js backend, Python backend, Go backend, designing service layers, implementing error handling, managing config/auth, setting up API clients, implementing auth flows, handling file uploads, adding real-time features (SSE/WebSocket), hardening for production. DO NOT TRIGGER when: pure frontend UI work, pure CSS/styling, database schema only.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 13925,
+    "featured": 0,
+    "source": {
+      "repo": "minimax-ai/skills",
+      "url": "https://github.com/minimax-ai/skills/tree/HEAD/skills/fullstack-dev"
+    }
+  },
+  {
+    "slug": "skills-ios-application-dev",
+    "name": "ios-application-dev",
+    "description": "iOS application development guide covering UIKit, SnapKit, and SwiftUI. Includes touch targets, safe areas, navigation patterns, Dynamic Type, Dark Mode, accessibility, collection views, common UI components, and SwiftUI design guidelines. For detailed references on specific topics, see the reference files. Use when: developing iOS apps, implementing UI, reviewing iOS code, working with UIKit/SnapKit/SwiftUI layouts, building iPhone interfaces, Swift mobile development, Apple HIG compliance, iOS accessibility implementation.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 13925,
+    "featured": 0,
+    "source": {
+      "repo": "minimax-ai/skills",
+      "url": "https://github.com/minimax-ai/skills/tree/HEAD/skills/ios-application-dev"
+    }
+  },
+  {
+    "slug": "skills-react-native-dev",
+    "name": "react-native-dev",
+    "description": "React Native and Expo development guide covering components, styling, animations, navigation, state management, forms, networking, performance optimization, testing, native capabilities, and engineering (project structure, deployment, SDK upgrades, CI/CD). Use when: building React Native or Expo apps, implementing animations or native UI, managing state, fetching data, writing tests, optimizing performance, deploying to App Store/Play Store, setting up CI/CD, upgrading Expo SDK, or configuring Tailwind/NativeWind.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 13925,
+    "featured": 0,
+    "source": {
+      "repo": "minimax-ai/skills",
+      "url": "https://github.com/minimax-ai/skills/tree/HEAD/skills/react-native-dev"
+    }
+  },
+  {
+    "slug": "skills-better-ui",
+    "name": "better-ui",
+    "description": "Design engineering principles for making interfaces feel polished. Use when building UI components, reviewing frontend code, implementing animations, hover states, shadows, borders, micro-interactions, enter/exit animations, or any visual detail work. Triggers on UI polish, design details, \"make it feel better\", \"feels off\", stagger animations, border radius, optical alignment, image outlines, box shadows.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 13016,
+    "featured": 0,
+    "source": {
+      "repo": "jakubkrehel/skills",
+      "url": "https://github.com/jakubkrehel/skills/tree/HEAD/skills/better-ui"
+    }
+  },
+  {
+    "slug": "skills-better-colors",
+    "name": "better-colors",
+    "description": "OKLCH color space for web projects. Convert hex/rgb/hsl to oklch, generate palettes, check contrast, handle gamut boundaries, and theme with Tailwind v4. Triggers on oklch, color conversion, palette generation, contrast ratio, gamut, display p3, design tokens, hue drift, chroma, dark mode colors.",
+    "category": "marketing",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 13016,
+    "featured": 0,
+    "source": {
+      "repo": "jakubkrehel/skills",
+      "url": "https://github.com/jakubkrehel/skills/tree/HEAD/skills/better-colors"
+    }
+  },
+  {
+    "slug": "claude-skills-flutter-expert",
+    "name": "flutter-expert",
+    "description": "Use when building cross-platform applications with Flutter 3+ and Dart. Invoke for widget development, Riverpod/Bloc state management, GoRouter navigation, platform-specific implementations, performance optimization.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 12552,
+    "featured": 0,
+    "source": {
+      "repo": "jeffallan/claude-skills",
+      "url": "https://github.com/jeffallan/claude-skills/tree/HEAD/skills/flutter-expert"
+    }
+  },
+  {
+    "slug": "claude-skills-golang-pro",
+    "name": "golang-pro",
+    "description": "Implements concurrent Go patterns using goroutines and channels, designs and builds microservices with gRPC or REST, optimizes Go application performance with pprof, and enforces idiomatic Go with generics, interfaces, and robust error handling. Use when building Go applications requiring concurrent programming, microservices architecture, or high-performance systems. Invoke for goroutines, channels, Go generics, gRPC integration, CLI tools, benchmarks, or table-driven testing.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 12552,
+    "featured": 0,
+    "source": {
+      "repo": "jeffallan/claude-skills",
+      "url": "https://github.com/jeffallan/claude-skills/tree/HEAD/skills/golang-pro"
+    }
+  },
+  {
+    "slug": "claude-skills-security-reviewer",
+    "name": "security-reviewer",
+    "description": "Identifies security vulnerabilities, generates structured audit reports with severity ratings, and provides actionable remediation guidance. Use when conducting security audits, reviewing code for vulnerabilities, or analyzing infrastructure security. Invoke for SAST scans, penetration testing, DevSecOps practices, cloud security reviews, dependency audits, secrets scanning, or compliance checks. Produces vulnerability reports, prioritized recommendations, and compliance checklists.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 12552,
+    "featured": 0,
+    "source": {
+      "repo": "jeffallan/claude-skills",
+      "url": "https://github.com/jeffallan/claude-skills/tree/HEAD/skills/security-reviewer"
+    }
+  },
+  {
+    "slug": "claude-skills-nextjs-developer",
+    "name": "nextjs-developer",
+    "description": "Use when building Next.js 14+ applications with App Router, server components, or server actions. Invoke to configure route handlers, implement middleware, set up API routes, add streaming SSR, write generateMetadata for SEO, scaffold loading.tsx/error.tsx boundaries, or deploy to Vercel. Triggers on: Next.js, Next.js 14, App Router, RSC, use server, Server Components, Server Actions, React Server Components, generateMetadata, loading.tsx, Next.js deployment, Vercel, Next.js performance.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 12552,
+    "featured": 0,
+    "source": {
+      "repo": "jeffallan/claude-skills",
+      "url": "https://github.com/jeffallan/claude-skills/tree/HEAD/skills/nextjs-developer"
+    }
+  },
+  {
+    "slug": "phoenix-phoenix-cli",
+    "name": "phoenix-cli",
+    "description": "Debug LLM applications using the Phoenix CLI. Fetch traces, analyze errors, structure trace review with open coding and axial coding, inspect datasets, review experiments, query annotation configs, and use the GraphQL API. Use whenever the user is analyzing traces or spans, investigating LLM/agent failures, deciding what to do after instrumenting an app, building failure taxonomies, choosing what evals to write, or asking \"what's going wrong\", \"what kinds of mistakes\", or \"where do I focus\" — even without naming a technique.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 12476,
+    "featured": 0,
+    "source": {
+      "repo": "arize-ai/phoenix",
+      "url": "https://github.com/arize-ai/phoenix/tree/HEAD/.agents/skills/phoenix-cli"
+    }
+  },
+  {
+    "slug": "awesome-gamedev-agent-skills-game-ui-ux",
+    "name": "game-ui-ux",
+    "description": "Design and build game UI/UX — HUDs, menus, and overlays — that survive every screen: anchor- based responsive layout, resolution/aspect scaling and safe areas, keyboard/gamepad focus navigation, a screen/menu state stack, and event-driven (not polled) HUD updates. Engine- neutral patterns that pair with the detected engine's UI skill. Use when the user mentions HUD, health bar, main menu, pause menu, settings screen, UI layout, anchors, UI scaling, aspect ratio, safe area, controller/keyboard menu navigation, or wiring UI to game state.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 12170,
+    "featured": 0,
+    "source": {
+      "repo": "gamedev-skills/awesome-gamedev-agent-skills",
+      "url": "https://github.com/gamedev-skills/awesome-gamedev-agent-skills/tree/HEAD/skills/disciplines/game-ui-ux"
+    }
+  },
+  {
+    "slug": "ui-skills-baseline-ui",
+    "name": "baseline-ui",
+    "description": "Quickly deslop UI code by fixing spacing, hierarchy, typography, and small layout issues. Use when the interface needs a fast cleanup or polish pass.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 11520,
+    "featured": 0,
+    "source": {
+      "repo": "ibelick/ui-skills",
+      "url": "https://github.com/ibelick/ui-skills/tree/HEAD/skills/baseline-ui"
+    }
+  },
+  {
+    "slug": "skills-huggingface-trackio",
+    "name": "huggingface-trackio",
+    "description": "Track and visualize ML training experiments with Trackio. Use when logging metrics during training (Python API), firing alerts for training diagnostics, or retrieving/analyzing logged metrics (CLI). Supports real-time dashboard visualization, alerts with webhooks, HF Space syncing, and JSON output for automation.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 11416,
+    "featured": 0,
+    "source": {
+      "repo": "huggingface/skills",
+      "url": "https://github.com/huggingface/skills/tree/HEAD/skills/huggingface-trackio"
+    }
+  },
+  {
+    "slug": "entity-compliance",
+    "name": "entity-compliance",
+    "description": "Entity compliance tracker — initialize, report upcoming deadlines, update status, run health audit, export to CSV. Maintains a compliance-tracker.yaml built from the entity table, calculates filing deadlines by entity and jurisdiction, and surfaces what's due in the next 30/60/90 days. Use when user says \"entity compliance\", \"filing deadlines\", \"annual reports due\", \"entity tracker\", \"what filings are due\", \"entity health\", or \"good standing\".",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 10126,
+    "featured": 0,
+    "source": {
+      "repo": "anthropics/claude-for-legal",
+      "url": "https://github.com/anthropics/claude-for-legal/tree/HEAD/corporate-legal/skills/entity-compliance"
+    }
+  },
+  {
+    "slug": "claude-trading-skills-sector-analyst",
+    "name": "sector-analyst",
+    "description": "This skill should be used when analyzing sector rotation patterns and market cycle positioning. It fetches sector uptrend data from CSV (no API key required) and optionally accepts chart images for supplementary analysis. Use this skill when the user requests sector rotation analysis, cyclical vs defensive assessment, overbought/oversold identification, or market cycle phase estimation. All analysis and output are conducted in English.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 8902,
+    "featured": 0,
+    "source": {
+      "repo": "tradermonty/claude-trading-skills",
+      "url": "https://github.com/tradermonty/claude-trading-skills/tree/HEAD/skills/sector-analyst"
+    }
+  },
+  {
+    "slug": "k-skill-household-waste-info",
+    "name": "household-waste-info",
+    "description": "Use when the user asks for 생활쓰레기 배출 요일/시간/장소 정보 by 지역명(시군구) and wants official data.go.kr household waste guidance.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 8563,
+    "featured": 0,
+    "source": {
+      "repo": "nomadamas/k-skill",
+      "url": "https://github.com/nomadamas/k-skill/tree/HEAD/household-waste-info"
+    }
+  },
+  {
+    "slug": "antigravity-kit-api-patterns",
+    "name": "api-patterns",
+    "description": "API design principles and decision-making. REST vs GraphQL vs tRPC selection, response formats, versioning, pagination.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 8246,
+    "featured": 0,
+    "source": {
+      "repo": "vudovn/ag-kit",
+      "url": "https://github.com/vudovn/ag-kit/tree/HEAD/.agents/skills/api-patterns"
+    }
+  },
+  {
+    "slug": "antigravity-kit-tailwind-patterns",
+    "name": "tailwind-patterns",
+    "description": "Tailwind CSS v4 principles. CSS-first configuration, container queries, modern patterns, design token architecture.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 8246,
+    "featured": 0,
+    "source": {
+      "repo": "vudovn/ag-kit",
+      "url": "https://github.com/vudovn/ag-kit/tree/HEAD/.agents/skills/tailwind-patterns"
+    }
+  },
+  {
+    "slug": "antigravity-kit-nextjs-react-expert",
+    "name": "nextjs-react-expert",
+    "description": "React and Next.js performance optimization from Vercel Engineering. Use when building React components, optimizing performance, eliminating waterfalls, reducing bundle size, reviewing code for performance issues, or implementing server/client-side optimizations.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 8246,
+    "featured": 0,
+    "source": {
+      "repo": "vudovn/ag-kit",
+      "url": "https://github.com/vudovn/ag-kit/tree/HEAD/.agents/skills/nextjs-react-expert"
+    }
+  },
+  {
+    "slug": "agent-scripts-swiftui-liquid-glass",
+    "name": "swiftui-liquid-glass",
+    "description": "SwiftUI Liquid Glass: implement, adopt, refactor, review correctness/perf/design.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 7575,
+    "featured": 0,
+    "source": {
+      "repo": "steipete/agent-scripts",
+      "url": "https://github.com/steipete/agent-scripts/tree/HEAD/skills/swiftui-liquid-glass"
+    }
+  },
+  {
+    "slug": "civitai-ux-design",
+    "name": "ux-design",
+    "description": "UX design methodology and external consultation. Use when creating user flows, wireframes, interaction patterns, or getting UX feedback. Provides structured frameworks for user-centered design.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 7335,
+    "featured": 0,
+    "source": {
+      "repo": "civitai/civitai",
+      "url": "https://github.com/civitai/civitai/tree/HEAD/.claude/skills/ux-design"
+    }
+  },
+  {
+    "slug": "agent-skills-react-native-expert",
+    "name": "react-native-expert",
+    "description": "Senior React Native and Expo engineer for building production-ready cross-platform mobile apps. Use when building React Native components, implementing navigation with Expo Router, optimizing list and scroll performance, working with animations via Reanimated, handling platform-specific code (iOS/Android), integrating native modules, or structuring Expo projects. Triggers on React Native, Expo, mobile app, iOS app, Android app, cross-platform, native module, FlatList, FlashList, LegendList, Reanimated, Expo Router, mobile performance, app store. Do NOT use for Flutter, web-only React, or backend Node.js tasks.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 7228,
+    "featured": 0,
+    "source": {
+      "repo": "tech-leads-club/agent-skills",
+      "url": "https://github.com/tech-leads-club/agent-skills/tree/HEAD/packages/skills-catalog/skills/(development)/react-native-expert"
+    }
+  },
+  {
+    "slug": "agent-skills-nestjs-modular-monolith",
+    "name": "nestjs-modular-monolith",
+    "description": "Specialist in designing and implementing scalable modular monolith architectures using NestJS with DDD, Clean Architecture, and CQRS patterns. Use when building modular monolith backends, designing bounded contexts, creating domain modules, implementing event-driven module communication, or when user mentions \"modular monolith\", \"bounded contexts\", \"module boundaries\", \"DDD\", \"CQRS\", \"clean architecture NestJS\", or \"monolith to microservices\". Do NOT use for simple CRUD APIs, frontend work, or general NestJS questions without architectural context.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 7228,
+    "featured": 0,
+    "source": {
+      "repo": "tech-leads-club/agent-skills",
+      "url": "https://github.com/tech-leads-club/agent-skills/tree/HEAD/packages/skills-catalog/skills/(development)/nestjs-modular-monolith"
+    }
+  },
+  {
+    "slug": "xcodebuildmcp-xcodebuildmcp",
+    "name": "xcodebuildmcp",
+    "description": "Official skill for XcodeBuildMCP. Use when doing iOS/macOS/watchOS/tvOS/visionOS work (build, test, run, debug, log, UI automation).",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 6610,
+    "featured": 0,
+    "source": {
+      "repo": "getsentry/xcodebuildmcp",
+      "url": "https://github.com/getsentry/xcodebuildmcp/tree/HEAD/skills/xcodebuildmcp"
+    }
+  },
+  {
+    "slug": "skills-github-project-contributor-finder-api-skill",
+    "name": "github-project-contributor-finder-api-skill",
+    "description": "This skill helps users extract GitHub repository project details and contributor contact information using keywords, stars, and update dates. Agent should proactively apply this skill when users express needs like search for GitHub projects by keywords, find top open-source contributors in specific domains, extract developer contacts from GitHub repositories, discover trending repositories with high stars, gather contributor profiles and social links for tech recruiting, retrieve GitHub project descriptions and metrics, build developer communities by finding active contributors, search for repositories updated recently, collect personal website and Twitter links of developers, generate targeted leads for developer tools, or track active open-source contributors for collaboration.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 6447,
+    "featured": 0,
+    "source": {
+      "repo": "browser-act/skills",
+      "url": "https://github.com/browser-act/skills/tree/HEAD/solutions/lead-generation/github-project-contributor-finder-api-skill"
+    }
+  },
+  {
+    "slug": "sanity-default-plugins",
+    "name": "sanity-default-plugins",
+    "description": "Create and wire Sanity core plugins using the monorepo's default plugin conventions. Use when adding, modifying, or reviewing plugins under packages/sanity/src/core, especially plugins added through resolveDefaultPlugins or studio.components middleware.",
+    "category": "backend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 6407,
+    "featured": 0,
+    "source": {
+      "repo": "sanity-io/sanity",
+      "url": "https://github.com/sanity-io/sanity/tree/HEAD/.agents/skills/sanity-default-plugins"
+    }
+  },
+  {
+    "slug": "skills-maui-app-lifecycle",
+    "name": "maui-app-lifecycle",
+    "description": ".NET MAUI app lifecycle guidance — the four app states, cross-platform Window lifecycle events (Created, Activated, Deactivated, Stopped, Resumed, Destroying), platform-specific lifecycle mapping, backgrounding and resume behavior, and state-preservation patterns. USE FOR: \"app lifecycle\", \"window lifecycle events\", \"save state on background\", \"resume app\", \"OnStopped\", \"OnResumed\", \"backgrounding\", \"deactivated event\", \"ConfigureLifecycleEvents\", \"platform lifecycle hooks\". DO NOT USE FOR: navigation events (use maui-shell-navigation), dependency injection setup (use maui-dependency-injection), platform API invocation (use conditional compilation and partial classes).",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 6398,
+    "featured": 0,
+    "source": {
+      "repo": "dotnet/skills",
+      "url": "https://github.com/dotnet/skills/tree/HEAD/plugins/dotnet-maui/skills/maui-app-lifecycle"
+    }
+  },
+  {
+    "slug": "mobile-pentest",
+    "name": "mobile-pentest",
+    "description": "Mobile app pentest for bug bounty (Android APK + iOS IPA) — runtime-first workflow: install app, proxy through Burp/mitmproxy, drive the UI, capture packets, then test the API exactly like a web target; escalate to decompile (apktool/jadx) and Frida/objection only when traffic is SSL-pinned, encrypted, or absent. Covers APK/IPA decompile for hardcoded secrets + hidden API endpoints + base URLs the web app never exposes, exported-activity and deeplink intent injection, WebView addJavascriptInterface bridge abuse, SSL pinning bypass (objection patchapk / Frida CertificatePinner + checkServerTrusted hooks), OkHttp interceptor chain to recover request signing, JNI native-lib triage, and the quick apktool/grep secret + endpoint sweep. Use when the program scope includes a mobile app, when web recon dries up and you need a fresh attack surface, or when traffic is pinned and you must MitM it.",
+    "category": "security",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 6108,
+    "featured": 0,
+    "source": {
+      "repo": "shuvonsec/claude-bug-bounty",
+      "url": "https://github.com/shuvonsec/claude-bug-bounty/tree/HEAD/skills/mobile-pentest"
+    }
+  },
+  {
+    "slug": "agent-device-agent-device",
+    "name": "agent-device",
+    "description": "Automates Apple-platform apps (iOS, tvOS, macOS) and Android devices. Use when navigating apps, taking snapshots/screenshots, tapping, typing, scrolling, extracting UI info, collecting logs/network/perf evidence, or planning agent-device CLI commands.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 5549,
+    "featured": 0,
+    "source": {
+      "repo": "callstack/agent-device",
+      "url": "https://github.com/callstack/agent-device/tree/HEAD/skills/agent-device"
+    }
+  },
+  {
+    "slug": "expo-expo-dev-client",
+    "name": "expo-dev-client",
+    "description": "Framework (OSS). Build and distribute Expo development clients locally or via TestFlight for internal testing. For production TestFlight releases and store submission, use the eas-app-stores skill.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 4256,
+    "featured": 0,
+    "source": {
+      "repo": "expo/skills",
+      "url": "https://github.com/expo/skills/tree/HEAD/plugins/expo/skills/expo-dev-client"
+    }
+  },
+  {
+    "slug": "skills-swiftui-performance-audit",
+    "name": "swiftui-performance-audit",
+    "description": "Audit and improve SwiftUI runtime performance from code review and architecture. Use for requests to diagnose slow rendering, janky scrolling, high CPU/memory usage, excessive view updates, or layout thrash in SwiftUI apps, and to provide guidance for user-run Instruments profiling when code review alone is insufficient.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 4045,
+    "featured": 0,
+    "source": {
+      "repo": "Dimillian/Skills",
+      "url": "https://github.com/Dimillian/Skills/tree/HEAD/swiftui-performance-audit"
+    }
+  },
+  {
+    "slug": "swiftui-agent-skill-swiftui-expert-skill",
+    "name": "swiftui-expert-skill",
+    "description": "Use when writing, reviewing, or refactoring SwiftUI code for iOS or macOS, including state management and `@Observable` data flow, view composition and invalidation/performance, lists and `ForEach` identity, environment usage, localization, animations, Liquid Glass adoption, migrating soft-deprecated APIs, or Instruments `.trace` capture/analysis for hangs, hitches, CPU hotspots, or",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 3946,
+    "featured": 0,
+    "source": {
+      "repo": "AvdLee/SwiftUI-Agent-Skill",
+      "url": "https://github.com/AvdLee/SwiftUI-Agent-Skill/tree/HEAD/swiftui-expert-skill"
+    }
+  },
+  {
+    "slug": "boost-tailwindcss-development",
+    "name": "tailwindcss-development",
+    "description": "Always invoke when the user's message includes 'tailwind' in any form. Also invoke for: building responsive grid layouts (multi-column card grids, product grids), flex/grid page structures (dashboards with sidebars, fixed topbars, mobile-toggle navs), styling UI components (cards, tables, navbars, pricing sections, forms, inputs, badges), adding dark mode variants, fixing spacing or typography, and Tailwind v3/v4 work. The core use case: writing or fixing Tailwind utility classes in HTML templates (Blade, JSX, Vue). Skip for backend PHP logic, database queries, API routes, JavaScript with no HTML/CSS component, CSS file audits, build tool configuration, and vanilla CSS.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 3698,
+    "featured": 0,
+    "source": {
+      "repo": "laravel/boost",
+      "url": "https://github.com/laravel/boost/tree/HEAD/.ai/tailwindcss/3/skill/tailwindcss-development"
+    }
+  },
+  {
+    "slug": "react-native-testing-library-react-native-testing",
+    "name": "react-native-testing",
+    "description": "Write tests using React Native Testing Library (RNTL) v13 and v14 (`@testing-library/react-native`). Use when writing, reviewing, or fixing React Native component tests. Covers: render, screen, queries (getBy/getAllBy/queryBy/findBy), Jest matchers, userEvent, fireEvent, waitFor, and async patterns. Supports v13 (React 18, sync render) and v14 (React 19+, async render). Triggers on: test files for React Native components, RNTL imports, mentions of \"testing library\", \"write tests\", \"component tests\", or \"RNTL\".",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 3430,
+    "featured": 0,
+    "source": {
+      "repo": "callstack/react-native-testing-library",
+      "url": "https://github.com/callstack/react-native-testing-library/tree/HEAD/skills/react-native-testing"
+    }
+  },
+  {
+    "slug": "argent-argent-android-emulator-setup",
+    "name": "argent-android-emulator-setup",
+    "description": "Set up and connect to an Android emulator using argent MCP tools. Use when starting a new session on Android, booting an emulator, getting a device serial, or before any UI interaction task.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 3266,
+    "featured": 0,
+    "source": {
+      "repo": "software-mansion/argent",
+      "url": "https://github.com/software-mansion/argent/tree/HEAD/packages/skills/skills/argent-android-emulator-setup"
+    }
+  },
+  {
+    "slug": "token-build",
+    "name": "token-build",
+    "description": "Set up or run the token build pipeline — transform the DTCG tokens/*.json (source of truth) into platform artifacts (CSS variables, Tailwind @theme, JS/TS, iOS Asset Catalog, Android, Compose) with Style Dictionary / Tokens Studio / W3C DTCG export. Use when the user wants to generate platform theme files from tokens, wire token CI, or multi-platform token output.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 3250,
+    "featured": 0,
+    "source": {
+      "repo": "plugin87/ux-ui-agent-skills",
+      "url": "https://github.com/plugin87/ux-ui-agent-skills/tree/HEAD/.claude/skills/token-build"
+    }
+  },
+  {
+    "slug": "flutter-apply-architecture-best-practices",
+    "name": "flutter-apply-architecture-best-practices",
+    "description": "Architects a Flutter application using the recommended layered approach (UI, Logic, Data). Use when structuring a new project or refactoring for scalability.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 3222,
+    "featured": 0,
+    "source": {
+      "repo": "flutter/agent-plugins",
+      "url": "https://github.com/flutter/agent-plugins/tree/HEAD/skills/flutter-apply-architecture-best-practices"
+    }
+  },
+  {
+    "slug": "flutter-build-responsive-layout",
+    "name": "flutter-build-responsive-layout",
+    "description": "Use `LayoutBuilder`, `MediaQuery`, or `Expanded/Flexible` to create a layout that adapts to different screen sizes. Use when you need the UI to look good on both mobile and tablet/desktop form factors.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 3222,
+    "featured": 0,
+    "source": {
+      "repo": "flutter/agent-plugins",
+      "url": "https://github.com/flutter/agent-plugins/tree/HEAD/skills/flutter-build-responsive-layout"
+    }
+  },
+  {
+    "slug": "claude-code-plugins-plus-skills-ios-hig-design",
+    "name": "ios-hig-design",
+    "description": "Design native iOS interfaces following Apple Human Interface Guidelines. Use when the user mentions \"iPhone app\", \"iPad layout\", \"SwiftUI\", \"UIKit\", \"Dynamic Island\", \"safe areas\", \"HIG compliance\", \"SF Symbols\", \"haptic feedback\", \"iOS accessibility\", \"make my app feel native\", or \"follow Apple design guidelines\". Also trigger when building tab bars, navigation stacks, sheets, or modals for iOS, implementing dark mode, or adapting layouts across screen sizes. Covers navigation patterns, accessibility, SF Symbols, and platform conventions. For general UI polish, see refactoring-ui. For affordance design, see design-everyday-things.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 2958,
+    "featured": 0,
+    "source": {
+      "repo": "jeremylongshore/claude-code-plugins-plus-skills",
+      "url": "https://github.com/jeremylongshore/claude-code-plugins-plus-skills/tree/HEAD/plugins/design/wondelai-ios-hig-design"
+    }
+  },
+  {
+    "slug": "serve-sim-serve-sim",
+    "name": "serve-sim",
+    "description": "Control and stream a running iOS, iPad, or Apple Watch Simulator with npx serve-sim. Use for simulator preview, taps, gestures, hardware buttons, rotation, camera injection, permissions, accessibility, and CoreAnimation debug.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 2958,
+    "featured": 0,
+    "source": {
+      "repo": "evanbacon/serve-sim",
+      "url": "https://github.com/evanbacon/serve-sim/tree/HEAD/skills/serve-sim"
+    }
+  },
+  {
+    "slug": "web-haptics-web-haptics",
+    "name": "web-haptics",
+    "description": "Add haptic feedback to web apps using the web-haptics library. Use when building mobile-facing UIs that need tactile feedback on buttons, toggles, forms, pickers, and other interactive elements.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 2859,
+    "featured": 0,
+    "source": {
+      "repo": "lochie/web-haptics",
+      "url": "https://github.com/lochie/web-haptics"
+    }
+  },
+  {
+    "slug": "flutter-shadcn-ui-shadcn-ui-flutter",
+    "name": "shadcn-ui-flutter",
+    "description": "A comprehensive Flutter UI library inspired by shadcn/ui. Provides high-quality, customizable, and accessible components including Buttons, Cards, Forms, and more. Use this skill when building Flutter UIs, implementing design systems, or needing specific component usage examples.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 2853,
+    "featured": 0,
+    "source": {
+      "repo": "nank1ro/flutter-shadcn-ui",
+      "url": "https://github.com/nank1ro/flutter-shadcn-ui/tree/HEAD/skills/shadcn-ui-flutter"
+    }
+  },
+  {
+    "slug": "myclaude-prototype-prompt-generator",
+    "name": "prototype-prompt-generator",
+    "description": "This skill should be used when users need to generate detailed, structured prompts for creating UI/UX prototypes. Trigger when users request help with \"create a prototype prompt\", \"design a mobile app\", \"generate UI specifications\", or need comprehensive design documentation for web/mobile applications. Works with multiple design systems including WeChat Work, iOS Native, Material Design, and Ant Design Mobile.",
+    "category": "ui-ux",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 2755,
+    "featured": 0,
+    "source": {
+      "repo": "stellarlinkco/myclaude",
+      "url": "https://github.com/stellarlinkco/myclaude/tree/HEAD/skills/prototype-prompt-generator"
+    }
+  },
+  {
+    "slug": "hack-skills-ios-pentesting-tricks",
+    "name": "ios-pentesting-tricks",
+    "description": "iOS pentesting playbook. Use when testing iOS applications for keychain extraction, URL scheme hijacking, Universal Links exploitation, runtime manipulation, binary protection analysis, data storage issues, and transport security bypass during authorized mobile security assessments.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 2722,
+    "featured": 0,
+    "source": {
+      "repo": "yaklang/hack-skills",
+      "url": "https://github.com/yaklang/hack-skills/tree/HEAD/skills/ios-pentesting-tricks"
+    }
+  },
+  {
+    "slug": "figma-swiftui",
+    "name": "figma-swiftui",
+    "description": "SwiftUI ↔ Figma translation. Use whenever the user mentions Swift, SwiftUI, iOS, iPhone, or iPad — in EITHER direction — translating a Figma design into SwiftUI (design → code), or pushing SwiftUI views / screens / tokens back into a Figma file (code → design). Triggers on phrases like 'implement this Figma design in SwiftUI', 'build this screen in Swift', 'push this SwiftUI view to Figma', 'mirror my Swift code in a Figma file', or whenever a Figma URL appears alongside `.swift` files / an `.xcodeproj`. Routes to a direction-specific reference doc; loads alongside `figma-use` for the code → design path.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 2245,
+    "featured": 0,
+    "source": {
+      "repo": "figma/mcp-server-guide",
+      "url": "https://github.com/figma/mcp-server-guide/tree/HEAD/skills/figma-swiftui"
+    }
+  },
+  {
+    "slug": "antigravity-skills-ios-developer",
+    "name": "ios-developer",
+    "description": "Develop native iOS applications with Swift/SwiftUI. Masters iOS 18,",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 2140,
+    "featured": 0,
+    "source": {
+      "repo": "rmyndharis/antigravity-skills",
+      "url": "https://github.com/rmyndharis/antigravity-skills/tree/HEAD/skills/ios-developer"
+    }
+  },
+  {
+    "slug": "taches-cc-resources-build-macos-apps",
+    "name": "build-macos-apps",
+    "description": "Build professional native macOS apps in Swift with SwiftUI and AppKit. Full lifecycle - build, debug, test, optimize, ship. CLI-only, no Xcode.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 1987,
+    "featured": 0,
+    "source": {
+      "repo": "glittercowboy/taches-cc-resources",
+      "url": "https://github.com/glittercowboy/taches-cc-resources/tree/HEAD/skills/expertise/macos-apps"
+    }
+  },
+  {
+    "slug": "swift-concurrency-agent-skill-swift-concurrency",
+    "name": "swift-concurrency",
+    "description": "Diagnose Swift Concurrency issues, refactor callback-based code to async/await, and guide Swift 6 migration when working with tasks, actors, @MainActor, Sendable, data races, thread safety, or concurrency-related compiler and linter warnings.",
+    "category": "mobile",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 1739,
+    "featured": 0,
+    "source": {
+      "repo": "avdlee/swift-concurrency-agent-skill",
+      "url": "https://github.com/avdlee/swift-concurrency-agent-skill/tree/HEAD/swift-concurrency"
+    }
+  },
+  {
+    "slug": "mobile-apps-create",
+    "name": "mobile-apps-create",
+    "description": "The entry point for building any Salesforce native mobile app on iOS or Android. TRIGGER when the user says: \\\"build a Salesforce iOS app\\\", \\\"add Salesforce login to my Android app\\\", \\\"set up Mobile SDK\\\", \\\"add MobileSync / SmartStore offline storage\\\", \\\"embed an Agentforce agent in my mobile app\\\", \\\"add Agentforce chat to iOS/Android\\\", or otherwise asks to create, extend, or integrate a Salesforce mobile experience in Swift or Kotlin (MSDK, Agentforce SDK, or both). SKIP when the user is building a non-Salesforce mobile app, using React Native / Flutter / Ionic without Salesforce integration, asking about generic mobile UI design, or working on a Salesforce-adjacent web/desktop surface (LWC, Experience Cloud, Mobile Publisher branding-only).",
+    "category": "integrations",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 1199,
+    "featured": 0,
+    "source": {
+      "repo": "forcedotcom/sf-skills",
+      "url": "https://github.com/forcedotcom/sf-skills/tree/HEAD/skills/mobile-apps-create"
+    }
+  },
+  {
+    "slug": "design-standards",
+    "name": "design-standards",
+    "description": "Apply production-grade design standards when building or reviewing pages, components, or UI. Use this skill whenever the user asks to build a page, design a component, lay out a section, review the UI, fix the layout, or check design quality. Triggers on build a page, create a component, design a section, hero, card, CTA, layout, review the UI, fix the design, design system, design tokens, spacing, typography scale, button standards, mobile design. Also triggers for any production design decision where contrast, accessibility, spacing, or visual hierarchy matters.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 1136,
+    "featured": 0,
+    "source": {
+      "repo": "rampstackco/claude-skills",
+      "url": "https://github.com/rampstackco/claude-skills/tree/HEAD/skills/design-standards"
+    }
+  },
+  {
+    "slug": "my-skills-nextjs15-init",
+    "name": "nextjs15-init",
+    "description": "Use when user wants to create a new Next.js 15 project (Todo/Blog/Dashboard/E-commerce/Custom domain) with App Router, ShadCN, Zustand, Tanstack Query, and modern Next.js stack",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 947,
+    "featured": 0,
+    "source": {
+      "repo": "bear2u/my-skills",
+      "url": "https://github.com/bear2u/my-skills/tree/HEAD/skills/nextjs15-init"
+    }
+  },
+  {
+    "slug": "claude-bootstrap-supabase-nextjs",
+    "name": "supabase-nextjs",
+    "description": "Next.js with Supabase and Drizzle ORM",
+    "category": "database",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 712,
+    "featured": 0,
+    "source": {
+      "repo": "alinaqi/maggy",
+      "url": "https://github.com/alinaqi/maggy/tree/HEAD/skills/supabase-nextjs"
+    }
+  },
+  {
+    "slug": "gentleman-skills-nextjs-15",
+    "name": "nextjs-15",
+    "description": "Next.js 15 App Router patterns. Trigger: When working with Next.js - routing, Server Actions, data fetching.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 681,
+    "featured": 0,
+    "source": {
+      "repo": "gentleman-programming/gentleman-skills",
+      "url": "https://github.com/gentleman-programming/gentleman-skills/tree/HEAD/curated/nextjs-15"
+    }
+  },
+  {
+    "slug": "nextjs-architecture",
+    "name": "nextjs-architecture",
+    "description": "Next.js architecture specialist. Use when designing Next.js applications,",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 506,
+    "featured": 0,
+    "source": {
+      "repo": "aiskillstore/marketplace",
+      "url": "https://github.com/aiskillstore/marketplace/tree/HEAD/skills/89jobrien/nextjs-architecture"
+    }
+  },
+  {
+    "slug": "developer-kit-nextjs-performance",
+    "name": "nextjs-performance",
+    "description": "Expert Next.js performance optimization skill covering Core Web Vitals, image/font optimization, caching strategies, streaming, bundle optimization, and Server Components best practices. Use when optimizing Next.js applications for Core Web Vitals (LCP, INP, CLS), implementing next/image and next/font, configuring caching with unstable_cache and revalidateTag, converting Client Components to Server Components, implementing Suspense streaming, or analyzing and reducing bundle size. Supports Next.js 16 + React 19 patterns.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 372,
+    "featured": 0,
+    "source": {
+      "repo": "giuseppe-trisciuoglio/developer-kit",
+      "url": "https://github.com/giuseppe-trisciuoglio/developer-kit/tree/HEAD/plugins/developer-kit-typescript/skills/nextjs-performance"
+    }
+  },
+  {
+    "slug": "skills-nextjs-react-typescript",
+    "name": "nextjs-react-typescript",
+    "description": "Expert in TypeScript, Node.js, Next.js App Router, React, Shadcn UI, Radix UI and Tailwind",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 321,
+    "featured": 0,
+    "source": {
+      "repo": "mindrally/skills",
+      "url": "https://github.com/mindrally/skills/tree/HEAD/nextjs-react-typescript"
+    }
+  },
+  {
+    "slug": "sentry-nextjs-sdk",
+    "name": "sentry-nextjs-sdk",
+    "description": "Teach your AI coding assistant how to use Sentry - setup, debugging, alerts, and more",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 283,
+    "featured": 0,
+    "source": {
+      "repo": "getsentry/sentry-for-ai",
+      "url": "https://github.com/getsentry/sentry-for-ai/tree/HEAD/skills/sentry-nextjs-sdk"
+    }
+  },
+  {
+    "slug": "some-claude-skills-nextjs-app-router-expert",
+    "name": "nextjs-app-router-expert",
+    "description": "Expert in Next.js 14/15 App Router architecture, React Server Components (RSC), Server Actions, and modern full-stack React development. Specializes in routing patterns, data fetching strategies,",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 278,
+    "featured": 0,
+    "source": {
+      "repo": "curiositech/some_claude_skills",
+      "url": "https://github.com/curiositech/some_claude_skills/tree/HEAD/.claude/skills/nextjs-app-router-expert"
+    }
+  },
+  {
+    "slug": "claude-skills-bun-nextjs",
+    "name": "bun-nextjs",
+    "description": "This skill should be used when the user asks about \"Next.js with Bun\", \"Bun and Next\", \"running Next.js on Bun\", \"Next.js development with Bun\", \"create-next-app with Bun\", or building Next.js applications using Bun as the runtime.",
+    "category": "coding",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 257,
+    "featured": 0,
+    "source": {
+      "repo": "secondsky/claude-skills",
+      "url": "https://github.com/secondsky/claude-skills/tree/HEAD/plugins/bun/skills/bun-nextjs"
+    }
+  },
+  {
+    "slug": "skills-for-antigravity-nextjs-app-router",
+    "name": "nextjs-app-router",
+    "description": "Expert knowledge for Next.js 13+ App Router architectureUse when \"next.js app router, server component, client component, use client, use server, server action, next 13, next 14, next 15, app directory, nextjs, next, react, app-router, rsc, server-components, ssr\" mentioned.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 237,
+    "featured": 0,
+    "source": {
+      "repo": "omer-metin/skills-for-antigravity",
+      "url": "https://github.com/omer-metin/skills-for-antigravity/tree/HEAD/skills/nextjs-app-router"
+    }
+  },
+  {
+    "slug": "nextjs-2",
+    "name": "nextjs",
+    "description": "Next.js 16 App Router performance, caching, server components, server actions, routing, and codebase-hygiene best practices — plus a category-major review/refactor algorithm with codebase-level (remove/dedup/reuse) findings. This skill should be used when writing Next.js 16 App Router code, configuring caching with 'use cache', building Server Components, setting up parallel/intercepting routes, configuring next.config.js OR proxy.ts, OR auditing/refactoring a Next.js codebase (single file or whole repo). This skill does NOT cover generic React 19 patterns (use react skill) or non-Next.js server rendering.",
+    "category": "frontend",
+    "type": "skill",
+    "confidence": "high",
+    "origin": "catalog",
+    "stars": 228,
+    "featured": 0,
+    "source": {
+      "repo": "pproenca/dot-skills",
+      "url": "https://github.com/pproenca/dot-skills/tree/HEAD/skills/.curated/nextjs"
+    }
+  }
+]
