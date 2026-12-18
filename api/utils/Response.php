@@ -36,4 +36,14 @@ class Response
         echo json_encode($payload, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
         exit;
     }
+
+    public static function notFound(string $message = 'Endpoint not found.'): void
+    {
+        self::error('NOT_FOUND', $message, 404);
+    }
+
+    public static function serverError(string $message = 'An internal server error occurred.'): void
+    {
+        self::error('SERVER_ERROR', $message, 500);
+    }
 }

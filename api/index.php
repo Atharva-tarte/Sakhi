@@ -137,21 +137,42 @@ try {
         exit;
     }
 
-    // Public Telephony Webhook Callback (Twilio Status Callback)
+    // Public Telephony Webhook Callback (Twilio Status Callback — HMAC-SHA1 signature verified)
     if ($method === 'POST' && preg_match('#^/emergencies/([a-zA-Z0-9_\-]+)/calls/callback$#', $path, $matches)) {
+        $twilioAuthToken = trim((string)Environment::get('TWILIO_AUTH_TOKEN', ''));
+        $providedSig = trim((string)($_SERVER['HTTP_X_TWILIO_SIGNATURE'] ?? ''));
+        if (empty($twilioAuthToken)) {
+            Logger::audit('TWILIO_WEBHOOK_REJECTED_NO_SECRET', 'system', ['session_id' => $matches[1]]);
+            Response::error('WEBHOOK_NOT_CONFIGURED', 'Twilio webhook verification secret is not configured.', 403);
+        }
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $fullUrl = $scheme . '://' . $host . ($_SERVER['REQUEST_URI'] ?? '');
+        $postParams = !empty($_POST) ? $_POST : $body;
+        if (is_array($postParams)) {
+            ksort($postParams);
+            foreach ($postParams as $k => $v) {
+                $fullUrl .= $k . (is_scalar($v) ? (string)$v : '');
+            }
+        }
+        $expectedSig = base64_encode(hash_hmac('sha1', $fullUrl, $twilioAuthToken, true));
+        if (empty($providedSig) || !hash_equals($expectedSig, $providedSig)) {
+            Logger::audit('TWILIO_WEBHOOK_INVALID_SIGNATURE', 'system', ['session_id' => $matches[1]]);
+            Response::error('INVALID_WEBHOOK_SIGNATURE', 'Invalid webhook signature.', 403);
+        }
+
         (new EmergencyController())->handleCallCallback($matches[1], $body);
         exit;
     }
 
-    // Public WhatsApp Webhook (Meta Graph API verification & delivery status)
+    // Public WhatsApp Webhook (Meta Graph API verification & X-Hub-Signature-256 signed receipts)
     if ($path === '/webhooks/whatsapp') {
         if ($method === 'GET') {
-            // Webhook challenge verification from Meta
-            $verifyToken = (string)Environment::get('WHATSAPP_WEBHOOK_VERIFY_TOKEN', 'gavali_safe_verify_token_2026');
+            $verifyToken = trim((string)Environment::get('WHATSAPP_WEBHOOK_VERIFY_TOKEN', ''));
             $mode = $queryParams['hub_mode'] ?? '';
-            $token = $queryParams['hub_verify_token'] ?? '';
+            $token = (string)($queryParams['hub_verify_token'] ?? '');
             $challenge = $queryParams['hub_challenge'] ?? '';
-            if ($mode === 'subscribe' && $token === $verifyToken) {
+            if (!empty($verifyToken) && $mode === 'subscribe' && hash_equals($verifyToken, $token)) {
                 header('Content-Type: text/plain');
                 echo $challenge;
                 exit;
@@ -160,6 +181,18 @@ try {
             exit;
         }
         if ($method === 'POST') {
+            $appSecret = trim((string)Environment::get('WHATSAPP_APP_SECRET', ''));
+            $sigHeader = trim((string)($_SERVER['HTTP_X_HUB_SIGNATURE_256'] ?? ''));
+            if (empty($appSecret)) {
+                Logger::audit('WHATSAPP_WEBHOOK_REJECTED_NO_SECRET', 'system', []);
+                Response::error('WEBHOOK_NOT_CONFIGURED', 'WhatsApp webhook app secret is not configured.', 403);
+            }
+            $expectedHubSig = 'sha256=' . hash_hmac('sha256', (string)$rawInput, $appSecret);
+            if (empty($sigHeader) || !hash_equals($expectedHubSig, $sigHeader)) {
+                Logger::audit('WHATSAPP_WEBHOOK_INVALID_SIGNATURE', 'system', []);
+                Response::error('INVALID_WEBHOOK_SIGNATURE', 'Invalid webhook signature.', 403);
+            }
+
             // Process delivery receipts (delivered, read, failed)
             Logger::audit('WHATSAPP_WEBHOOK_EVENT', 'system', ['payload' => $body]);
 
@@ -438,5 +471,5 @@ try {
         'file' => $e->getFile(),
         'line' => $e->getLine()
     ]);
-    Response::serverError($e->getMessage());
+    Response::serverError('An internal server error occurred.');
 }

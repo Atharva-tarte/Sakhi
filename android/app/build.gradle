@@ -1,27 +1,32 @@
 apply plugin: 'com.android.application'
 
+def keystoreProps = new Properties()
+def keystorePropsFile = rootProject.file('keystore.properties')
+if (keystorePropsFile.exists()) {
+    keystorePropsFile.withInputStream { keystoreProps.load(it) }
+}
+
+def releaseStorePath = keystoreProps.getProperty('storeFile') ?: System.getenv('SAKHI_KEYSTORE_PATH')
+def releaseStorePassword = keystoreProps.getProperty('storePassword') ?: System.getenv('SAKHI_KEYSTORE_PASSWORD')
+def releaseKeyAlias = keystoreProps.getProperty('keyAlias') ?: System.getenv('SAKHI_KEY_ALIAS')
+def releaseKeyPassword = keystoreProps.getProperty('keyPassword') ?: System.getenv('SAKHI_KEY_PASSWORD')
+def hasReleaseSigning = releaseStorePath && releaseStorePassword && releaseKeyAlias && releaseKeyPassword && file(releaseStorePath).exists()
+
 android {
     namespace "com.gavali.safetyapp"
     compileSdk rootProject.ext.compileSdkVersion
 
     signingConfigs {
-        release {
-            storeFile file("sakhi-release-key.jks")
-            storePassword "SakhiSafety@2026"
-            keyAlias "sakhi_safety"
-            keyPassword "SakhiSafety@2026"
-            enableV1Signing true
-            enableV2Signing true
-            enableV3Signing false
-        }
-        debug {
-            storeFile file("sakhi-release-key.jks")
-            storePassword "SakhiSafety@2026"
-            keyAlias "sakhi_safety"
-            keyPassword "SakhiSafety@2026"
-            enableV1Signing true
-            enableV2Signing true
-            enableV3Signing false
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(releaseStorePath)
+                storePassword releaseStorePassword
+                keyAlias releaseKeyAlias
+                keyPassword releaseKeyPassword
+                enableV1Signing true
+                enableV2Signing true
+                enableV3Signing false
+            }
         }
     }
 
@@ -29,8 +34,8 @@ android {
         applicationId "com.sakhi.safetyapp"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 7
-        versionName "3.4"
+        versionCode 8
+        versionName "3.5"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -40,10 +45,12 @@ android {
     }
     buildTypes {
         debug {
-            signingConfig signingConfigs.release
+            // Standard debug signing — never reuse release signing keys for debug builds
         }
         release {
-            signingConfig signingConfigs.release
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

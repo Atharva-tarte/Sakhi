@@ -214,10 +214,11 @@ try {
             break;
     }
 } catch (Throwable $e) {
+    error_log('[Sakhi Location API] ' . $e->getMessage());
     http_response_code(500);
     echo json_encode([
         'success' => false,
         'error' => 'SERVER_ERROR',
-        'message' => $e->getMessage()
+        'message' => 'An internal server error occurred.'
     ]);
 }

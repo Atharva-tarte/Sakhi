@@ -1,7 +1,23 @@
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.rnd
+
+# Android Keystores & Signing Configs (Never track in Git)
+*.jks
+*.keystore
+*.p12
+keystore.properties
+android/keystore.properties
+
 # Local database files
 data/*.db
 data/*.db-wal
 data/*.db-shm
+data/*.sqlite*
 
 # Playwright artifacts
 .playwright-mcp/
@@ -16,4 +32,3 @@ android/build/
 
 # Reference repositories
 references/
-

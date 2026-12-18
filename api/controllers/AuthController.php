@@ -214,48 +214,92 @@ class AuthController
 
     public function clerkLogin(array $body): void
     {
-        $clerkUserId = trim((string)($body['clerk_user_id'] ?? ''));
-        $email = strtolower(trim((string)($body['email'] ?? '')));
-        $name = trim((string)($body['name'] ?? 'Clerk Safety User'));
-        $phone = trim((string)($body['phone'] ?? ''));
-
-        if (empty($clerkUserId) && empty($email)) {
-            Response::error('MISSING_IDENTIFIER', 'Clerk user ID or verified email is required.', 422);
+        $sessionToken = trim((string)($body['session_token'] ?? ''));
+        if (empty($sessionToken)) {
+            $authHeader = $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '');
+            if ($authHeader && preg_match('/Bearer\s+(\S+)/i', $authHeader, $m)) {
+                $sessionToken = trim($m[1]);
+            }
         }
 
-        // 1. Try to find user by existing Clerk ID (stored in google_id or lookup by email)
-        $user = null;
-        if (!empty($clerkUserId)) {
-            $user = $this->userRepo->findByGoogleId('clerk_' . $clerkUserId);
+        if (empty($sessionToken)) {
+            Response::error('MISSING_CLERK_TOKEN', 'A verified Clerk session token is required.', 401);
         }
 
-        // 2. If not found by Clerk ID, match by verified email (Account Linking)
-        if (!$user && !empty($email)) {
-            $user = $this->userRepo->findByEmail($email);
-            if ($user && !empty($clerkUserId)) {
+        $claims = self::verifyClerkJwt($sessionToken);
+        if (!$claims || empty($claims['sub'])) {
+            Logger::audit('CLERK_AUTH_INVALID_JWT', null, []);
+            Response::error('INVALID_CLERK_TOKEN', 'Clerk session token verification failed or expired.', 401);
+        }
+
+        $clerkUserId = trim((string)$claims['sub']);
+        $verifiedEmail = '';
+        $isEmailVerified = false;
+        $clerkProfileName = trim((string)($claims['name'] ?? ''));
+        $clerkAvatar = trim((string)($claims['picture'] ?? 'assets/avatar.png'));
+
+        if (!empty($claims['email']) && ($claims['email_verified'] === true || $claims['email_verified'] === 'true' || $claims['email_verified'] === 1)) {
+            $verifiedEmail = strtolower(trim((string)$claims['email']));
+            $isEmailVerified = true;
+        }
+
+        // If secret key is configured and email not in verified JWT claims, fetch verified primary email from Clerk Backend API
+        $clerkSecretKey = trim((string)Environment::get('CLERK_SECRET_KEY', ''));
+        if (!$isEmailVerified && !empty($clerkSecretKey)) {
+            $clerkUserObj = self::fetchClerkUserById($clerkUserId, $clerkSecretKey);
+            if (is_array($clerkUserObj)) {
+                $primaryId = $clerkUserObj['primary_email_address_id'] ?? null;
+                foreach ($clerkUserObj['email_addresses'] ?? [] as $addr) {
+                    $status = $addr['verification']['status'] ?? '';
+                    if (($addr['id'] ?? null) === $primaryId && $status === 'verified' && !empty($addr['email_address'])) {
+                        $verifiedEmail = strtolower(trim((string)$addr['email_address']));
+                        $isEmailVerified = true;
+                        break;
+                    }
+                }
+                $fullNameFromClerk = trim((string)(($clerkUserObj['first_name'] ?? '') . ' ' . ($clerkUserObj['last_name'] ?? '')));
+                if (!empty($fullNameFromClerk)) {
+                    $clerkProfileName = $fullNameFromClerk;
+                }
+                if (!empty($clerkUserObj['image_url'])) {
+                    $clerkAvatar = (string)$clerkUserObj['image_url'];
+                }
+            }
+        }
+
+        // 1. Find strictly by cryptographically verified Clerk user ID (`sub`)
+        $user = $this->userRepo->findByGoogleId('clerk_' . $clerkUserId);
+
+        // 2. Link by email ONLY when email was cryptographically verified by Clerk
+        if (!$user && $isEmailVerified && !empty($verifiedEmail)) {
+            $user = $this->userRepo->findByEmail($verifiedEmail);
+            if ($user) {
                 $this->userRepo->linkGoogleId($user['id'], 'clerk_' . $clerkUserId);
                 $user['google_id'] = 'clerk_' . $clerkUserId;
             }
         }
 
         $isNewUser = false;
-        // 3. If still not found, create new user
+        // 3. Create new account strictly bound to verified Clerk `sub` and verified email
         if (!$user) {
             $isNewUser = true;
+            $safeName = !empty($clerkProfileName)
+                ? $clerkProfileName
+                : trim((string)($body['name'] ?? 'Clerk Safety User'));
             $newUserId = $this->userRepo->create([
-                'name' => Sanitizer::cleanString($name),
-                'email' => $email ?: ('clerk_' . $clerkUserId . '@safety.app'),
-                'phone' => $phone ?: '',
+                'name' => Sanitizer::cleanString($safeName),
+                'email' => $isEmailVerified && !empty($verifiedEmail) ? $verifiedEmail : ('clerk_' . preg_replace('/[^a-zA-Z0-9_-]/', '', $clerkUserId) . '@clerk.local'),
+                'phone' => Sanitizer::cleanString((string)($body['phone'] ?? '')),
                 'password_hash' => password_hash(bin2hex(random_bytes(24)), PASSWORD_DEFAULT),
-                'avatar' => 'assets/avatar.png',
+                'avatar' => $clerkAvatar ?: 'assets/avatar.png',
                 'auth_provider' => 'clerk',
-                'google_id' => !empty($clerkUserId) ? ('clerk_' . $clerkUserId) : null,
-                'email_verified' => true
+                'google_id' => 'clerk_' . $clerkUserId,
+                'email_verified' => $isEmailVerified
             ]);
             $user = $this->userRepo->findById($newUserId);
-            Logger::audit('USER_REGISTERED_CLERK', $newUserId, ['email' => $email, 'clerk_id' => $clerkUserId]);
+            Logger::audit('USER_REGISTERED_CLERK', $newUserId, ['clerk_id' => $clerkUserId, 'email_verified' => $isEmailVerified]);
         } else {
-            Logger::audit('LOGIN_SUCCESS_CLERK', $user['id'], ['email' => $email, 'clerk_id' => $clerkUserId]);
+            Logger::audit('LOGIN_SUCCESS_CLERK', $user['id'], ['clerk_id' => $clerkUserId]);
         }
 
         if (isset($user['password_hash'])) {
@@ -269,6 +313,179 @@ class AuthController
             'token' => $token,
             'is_new_user' => $isNewUser
         ], $isNewUser ? 'Account registered successfully with Clerk.' : 'Clerk authentication successful.');
+    }
+
+    public static function verifyClerkJwt(string $jwt, ?array $overrideJwks = null): ?array
+    {
+        $parts = explode('.', $jwt);
+        if (count($parts) !== 3) {
+            return null;
+        }
+
+        [$headerB64, $payloadB64, $sigB64] = $parts;
+        $headerJson = self::base64UrlDecode($headerB64);
+        $payloadJson = self::base64UrlDecode($payloadB64);
+        $signature = self::base64UrlDecode($sigB64);
+
+        if ($headerJson === false || $payloadJson === false || $signature === false) {
+            return null;
+        }
+
+        $header = json_decode($headerJson, true);
+        $claims = json_decode($payloadJson, true);
+        if (!is_array($header) || !is_array($claims)) {
+            return null;
+        }
+
+        if (($header['alg'] ?? '') !== 'RS256' || empty($header['kid']) || empty($claims['sub'])) {
+            return null;
+        }
+
+        $now = time();
+        if (!isset($claims['exp']) || (int)$claims['exp'] < ($now - 30)) {
+            return null;
+        }
+        if (isset($claims['nbf']) && (int)$claims['nbf'] > ($now + 30)) {
+            return null;
+        }
+
+        $expectedIssuer = rtrim((string)Environment::get('CLERK_ISSUER', 'https://correct-primate-6771.clerk.accounts.dev'), '/');
+        $actualIssuer = rtrim((string)($claims['iss'] ?? ''), '/');
+        if (!empty($expectedIssuer) && !hash_equals($expectedIssuer, $actualIssuer)) {
+            return null;
+        }
+
+        $jwks = $overrideJwks ?? self::fetchClerkJwks((string)$header['kid']);
+        if (!is_array($jwks) || empty($jwks['keys'])) {
+            return null;
+        }
+
+        $matchedJwk = null;
+        foreach ($jwks['keys'] as $jwk) {
+            if (($jwk['kid'] ?? '') === $header['kid'] && ($jwk['kty'] ?? '') === 'RSA') {
+                $matchedJwk = $jwk;
+                break;
+            }
+        }
+        if (!$matchedJwk || empty($matchedJwk['n']) || empty($matchedJwk['e'])) {
+            return null;
+        }
+
+        $pem = self::jwkRsaToPem((string)$matchedJwk['n'], (string)$matchedJwk['e']);
+        if (!$pem) {
+            return null;
+        }
+
+        $verified = openssl_verify($headerB64 . '.' . $payloadB64, $signature, $pem, OPENSSL_ALGO_SHA256);
+        return ($verified === 1) ? $claims : null;
+    }
+
+    private static function fetchClerkJwks(string $kid): ?array
+    {
+        $cacheFile = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'sakhi_clerk_jwks.json';
+        if (file_exists($cacheFile) && (time() - filemtime($cacheFile) < 3600)) {
+            $cached = json_decode((string)file_get_contents($cacheFile), true);
+            if (is_array($cached) && !empty($cached['keys'])) {
+                foreach ($cached['keys'] as $k) {
+                    if (($k['kid'] ?? '') === $kid) {
+                        return $cached;
+                    }
+                }
+            }
+        }
+
+        $jwksUrl = trim((string)Environment::get('CLERK_JWKS_URL', ''));
+        if (empty($jwksUrl)) {
+            $issuer = rtrim((string)Environment::get('CLERK_ISSUER', 'https://correct-primate-6771.clerk.accounts.dev'), '/');
+            $jwksUrl = $issuer . '/.well-known/jwks.json';
+        }
+
+        $ch = curl_init($jwksUrl);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 8,
+            CURLOPT_SSL_VERIFYPEER => true
+        ]);
+        $resp = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($resp === false || $httpCode !== 200) {
+            return null;
+        }
+
+        $decoded = json_decode($resp, true);
+        if (is_array($decoded) && !empty($decoded['keys'])) {
+            @file_put_contents($cacheFile, $resp);
+            return $decoded;
+        }
+        return null;
+    }
+
+    private static function fetchClerkUserById(string $clerkUserId, string $secretKey): ?array
+    {
+        $url = 'https://api.clerk.com/v1/users/' . rawurlencode($clerkUserId);
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT => 8,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $secretKey]
+        ]);
+        $resp = curl_exec($ch);
+        $httpCode = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($resp === false || $httpCode !== 200) {
+            return null;
+        }
+        $decoded = json_decode($resp, true);
+        return is_array($decoded) ? $decoded : null;
+    }
+
+    private static function base64UrlDecode(string $data): string|false
+    {
+        $pad = strlen($data) % 4;
+        if ($pad > 0) {
+            $data .= str_repeat('=', 4 - $pad);
+        }
+        return base64_decode(strtr($data, '-_', '+/'), true);
+    }
+
+    private static function asn1Length(int $len): string
+    {
+        if ($len <= 0x7F) {
+            return chr($len);
+        }
+        $temp = ltrim(pack('N', $len), "\x00");
+        return chr(0x80 | strlen($temp)) . $temp;
+    }
+
+    private static function asn1Integer(string $raw): string
+    {
+        $raw = ltrim($raw, "\x00");
+        if ($raw === '' || (ord($raw[0]) & 0x80) !== 0) {
+            $raw = "\x00" . $raw;
+        }
+        return "\x02" . self::asn1Length(strlen($raw)) . $raw;
+    }
+
+    private static function jwkRsaToPem(string $nB64, string $eB64): ?string
+    {
+        $n = self::base64UrlDecode($nB64);
+        $e = self::base64UrlDecode($eB64);
+        if ($n === false || $e === false) {
+            return null;
+        }
+
+        $rsaPub = self::asn1Integer($n) . self::asn1Integer($e);
+        $rsaSeq = "\x30" . self::asn1Length(strlen($rsaPub)) . $rsaPub;
+        $bitString = "\x03" . self::asn1Length(strlen($rsaSeq) + 1) . "\x00" . $rsaSeq;
+        // rsaEncryption OID 1.2.840.113549.1.1.1 + NULL
+        $algId = "\x30\x0d\x06\x09\x2a\x86\x48\x86\xf7\x0d\x01\x01\x01\x05\x00";
+        $spkiInner = $algId . $bitString;
+        $spki = "\x30" . self::asn1Length(strlen($spkiInner)) . $spkiInner;
+
+        return "-----BEGIN PUBLIC KEY-----\n" . chunk_split(base64_encode($spki), 64, "\n") . "-----END PUBLIC KEY-----\n";
     }
 
     public function me(array $user): void

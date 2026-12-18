@@ -12,8 +12,8 @@ window.SafetyApi = (function () {
                              window.Capacitor.isNativePlatform()) ||
                             (window.location.protocol === 'https:' && window.location.hostname === 'localhost' && !window.location.port);
 
-  // Production backend API URL for mobile APK connectivity
-  const PRODUCTION_API_URL = 'http://techbridge.byethost17.com/api';
+  // Production backend API URL for mobile APK connectivity (HTTPS enforced)
+  const PRODUCTION_API_URL = 'https://techbridge.byethost17.com/api';
 
   // Determine base API url dynamically for root or subfolder deployments (e.g., http://localhost/Gavali App/)
   const currentPath = window.location.pathname;
@@ -128,7 +128,7 @@ window.SafetyApi = (function () {
     escalateEmergency: (id) => request(`/emergencies/${id}/escalate`, { method: 'POST' }),
 
     // Live Location & Sharing
-    sendLocationUpdate: (lat, lng, accuracy = null, speed = null, heading = null, altitude = null, sessionId = null) => {
+    sendLocationUpdate: (lat, lng, accuracy = null, speed = null, heading = null, altitude = null, sessionId = null, authSecret = null) => {
       return request('/location/update', {
         method: 'POST',
         body: JSON.stringify({
@@ -138,7 +138,8 @@ window.SafetyApi = (function () {
           speed,
           heading,
           altitude,
-          session_id: sessionId
+          session_id: sessionId,
+          auth_secret: authSecret
         })
       });
     },

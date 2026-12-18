@@ -117,26 +117,6 @@
           }
         }
 
-        // Fallback to legacy session.php if unauthenticated / offline
-        if (!resData) {
-          const payload = {
-            session_type: 'SOS',
-            contacts: contacts,
-            initial_location: initLocPayload
-          };
-          const res = await fetch('api/session.php?action=start', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-          });
-          if (res.ok) {
-            const data = await res.json();
-            if (data.success) {
-              resData = data;
-            }
-          }
-        }
-
         if (resData) {
           this.currentSosSession = {
             sessionId: resData.session_id,
@@ -194,20 +174,11 @@
         this.sosMap.showState('ended', 'Emergency session concluded.');
       }
 
-      // Terminate on backend
+      // Terminate on authenticated backend
       if (this.currentSosSession) {
         try {
           if (window.SafetyApi && window.SafetyApi.getToken()) {
             await window.SafetyApi.endEmergency(this.currentSosSession.sessionId, 'USER_CONFIRMED_SAFE');
-          } else {
-            await fetch('api/session.php?action=end', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({
-                session_id: this.currentSosSession.sessionId,
-                auth_secret: this.currentSosSession.authSecret
-              })
-            });
           }
         } catch (e) {
           console.warn('[SafetyLiveSync] Error ending backend session:', e);
@@ -337,29 +308,21 @@
         this._renderRelativeContactMarkers(this.locShareMap, initialPos, selectedContacts);
       }
 
-      // Register sharing session on backend
-      try {
-        const res = await fetch('api/session.php?action=start', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            session_type: 'LOCATION_SHARE',
-            contacts: selectedContacts,
-            initial_location: initialPos ? {
-              latitude: initialPos.latitude,
-              longitude: initialPos.longitude,
-              accuracy: initialPos.accuracy,
-              speed: initialPos.speed,
-              heading: initialPos.heading,
-              altitude: initialPos.altitude,
-              recorded_at: initialPos.isoTime
-            } : null
-          })
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success) {
+      // Register sharing session on authenticated backend
+      if (window.SafetyApi && window.SafetyApi.getToken()) {
+        try {
+          const initLoc = initialPos ? {
+            latitude: initialPos.latitude,
+            longitude: initialPos.longitude,
+            accuracy: initialPos.accuracy,
+            speed: initialPos.speed,
+            heading: initialPos.heading,
+            altitude: initialPos.altitude,
+            recorded_at: initialPos.isoTime
+          } : null;
+          const apiRes = await window.SafetyApi.startLocationSharing(selectedContacts, initLoc);
+          if (apiRes && apiRes.success && apiRes.data) {
+            const data = apiRes.data;
             this.currentShareSession = {
               sessionId: data.session_id,
               authSecret: data.auth_secret,
@@ -367,15 +330,13 @@
               liveUrl: data.primary_live_url,
               deliveryResults: data.delivery_results || []
             };
-
-            // Update UI chips with WhatsApp delivery feedback
             if (typeof window.updateSharedChipsDeliveryStatus === 'function') {
               window.updateSharedChipsDeliveryStatus(data.delivery_results || []);
             }
           }
+        } catch (err) {
+          console.warn('[SafetyLiveSync] Share session backend sync warning:', err);
         }
-      } catch (err) {
-        console.warn('[SafetyLiveSync] Share session backend sync warning:', err);
       }
 
       // Continuous stream via subscription
@@ -399,14 +360,9 @@
 
       if (this.currentShareSession) {
         try {
-          await fetch('api/session.php?action=end', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              session_id: this.currentShareSession.sessionId,
-              auth_secret: this.currentShareSession.authSecret
-            })
-          });
+          if (window.SafetyApi && window.SafetyApi.getToken()) {
+            await window.SafetyApi.stopLocationSharing(this.currentShareSession.sessionId, this.currentShareSession.authSecret);
+          }
         } catch (e) {
           console.warn('[SafetyLiveSync] Error stopping share session:', e);
         }
@@ -652,40 +608,27 @@
         }
       }
 
-      // Register journey session on backend
-      try {
-        const res = await fetch('api/session.php?action=start', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            session_type: 'JOURNEY',
-            contacts: [trustedContact],
-            meta: { destination: destinationName, coordinates: destLngLat },
-            initial_location: initialPos ? {
-              latitude: initialPos.latitude,
-              longitude: initialPos.longitude,
-              accuracy: initialPos.accuracy,
-              speed: initialPos.speed,
-              heading: initialPos.heading,
-              altitude: initialPos.altitude,
-              recorded_at: initialPos.isoTime
-            } : null
-          })
-        });
-
-        if (res.ok) {
-          const data = await res.json();
-          if (data.success) {
+      // Register journey session on authenticated backend
+      if (window.SafetyApi && window.SafetyApi.getToken()) {
+        try {
+          const apiRes = await window.SafetyApi.startJourney({
+            destination_name: destinationName,
+            destination_latitude: Array.isArray(destLngLat) ? destLngLat[1] : null,
+            destination_longitude: Array.isArray(destLngLat) ? destLngLat[0] : null,
+            origin_latitude: initialPos ? initialPos.latitude : null,
+            origin_longitude: initialPos ? initialPos.longitude : null
+          });
+          if (apiRes && apiRes.success && apiRes.data?.journey) {
+            const j = apiRes.data.journey;
             this.currentJourneySession = {
-              sessionId: data.session_id,
-              authSecret: data.auth_secret,
-              primaryToken: data.primary_token,
-              liveUrl: data.primary_live_url
+              journeyId: j.id,
+              sessionId: j.emergency_session_id || j.id,
+              authSecret: j.auth_secret || null
             };
           }
+        } catch (err) {
+          console.warn('[SafetyLiveSync] Journey backend sync warning:', err);
         }
-      } catch (err) {
-        console.warn('[SafetyLiveSync] Journey backend sync warning:', err);
       }
 
       // Subscribe to continuous GPS updates & perform real off-route deviation checks
@@ -749,14 +692,9 @@
 
       if (this.currentJourneySession) {
         try {
-          await fetch('api/session.php?action=end', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              session_id: this.currentJourneySession.sessionId,
-              auth_secret: this.currentJourneySession.authSecret
-            })
-          });
+          if (window.SafetyApi && window.SafetyApi.getToken() && this.currentJourneySession.journeyId) {
+            await window.SafetyApi.endJourney(this.currentJourneySession.journeyId, 'completed');
+          }
         } catch (e) {
           console.warn('[SafetyLiveSync] Error ending journey session:', e);
         }
@@ -774,6 +712,7 @@
        ========================================================================= */
     _pushLocationUpdate(session, pos) {
       if (!session || !session.sessionId || !session.authSecret) return;
+      if (!window.SafetyApi || !window.SafetyApi.getToken()) return;
 
       const now = Date.now();
       if (now - this.lastSentUpdate < this.apiThrottleMs) {
@@ -781,21 +720,16 @@
       }
       this.lastSentUpdate = now;
 
-      fetch('api/location.php?action=update', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          session_id: session.sessionId,
-          auth_secret: session.authSecret,
-          latitude: pos.latitude,
-          longitude: pos.longitude,
-          accuracy: pos.accuracy,
-          speed: pos.speed,
-          heading: pos.heading,
-          altitude: pos.altitude,
-          recorded_at: pos.isoTime
-        })
-      }).catch(err => {
+      window.SafetyApi.sendLocationUpdate(
+        pos.latitude,
+        pos.longitude,
+        pos.accuracy,
+        pos.speed,
+        pos.heading,
+        pos.altitude,
+        session.sessionId,
+        session.authSecret
+      ).catch(err => {
         console.warn('[SafetyLiveSync] Location push error:', err);
       });
     }

@@ -5192,22 +5192,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const googlePhoto = (gRes.photoUrl || storedUser?.photoUrl || '');
             updateUserProfileDisplay(displayName, email, savedPhone, googlePhoto);
 
-            // Persist local Google auth session token immediately
+            // Persist local Google auth session token cleanly (server /auth/clerk strictly requires verified Clerk JWT)
             window.SafetyApi.setToken('sakhi_google_token_' + Date.now());
-
-            // Non-blocking backend profile sync if reachable
-            if (window.SafetyApi && typeof window.SafetyApi.clerkLogin === 'function') {
-              window.SafetyApi.clerkLogin({
-                clerk_user_id: 'google_' + email.toLowerCase(),
-                email: email,
-                name: displayName,
-                phone: savedPhone
-              }).then(res => {
-                if (res && res.success && res.data?.token) {
-                  window.SafetyApi.setToken(res.data.token);
-                }
-              }).catch(() => {});
-            }
 
             await checkOnboardingAndEnterApp(displayName, false);
             return;

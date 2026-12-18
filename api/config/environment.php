@@ -17,10 +17,10 @@ class Environment
 
         // Default configurations
         self::$env = [
-            'APP_ENV' => 'development',
+            'APP_ENV' => getenv('APP_ENV') ?: 'development',
             'APP_NAME' => 'Women Safety & Security Alert System',
-            'APP_URL' => 'http://127.0.0.1:8088',
-            'APP_SECRET' => 'dev_safety_secret_key_change_in_production_32b',
+            'APP_URL' => getenv('APP_URL') ?: 'https://techbridge.byethost17.com',
+            'APP_SECRET' => getenv('APP_SECRET') ?: '',
             'DB_DRIVER' => 'sqlite',
             'DB_SQLITE_PATH' => dirname(__DIR__, 2) . '/data/safety_system.db',
             'DB_HOST' => '127.0.0.1',
@@ -28,7 +28,10 @@ class Environment
             'DB_DATABASE' => 'safety_system',
             'DB_USERNAME' => 'root',
             'DB_PASSWORD' => '',
-            'JWT_SECRET' => 'dev_jwt_secret_token_key_64_characters_long_for_safety_app_2026',
+            'JWT_SECRET' => getenv('JWT_SECRET') ?: '',
+            'CLERK_ISSUER' => getenv('CLERK_ISSUER') ?: 'https://correct-primate-6771.clerk.accounts.dev',
+            'CLERK_JWKS_URL' => getenv('CLERK_JWKS_URL') ?: 'https://correct-primate-6771.clerk.accounts.dev/.well-known/jwks.json',
+            'CLERK_SECRET_KEY' => getenv('CLERK_SECRET_KEY') ?: '',
             'SESSION_LIFETIME_HOURS' => '720',
             'RATE_LIMIT_WINDOW_SEC' => '60',
             'RATE_LIMIT_MAX_REQUESTS' => '120',
@@ -45,6 +48,8 @@ class Environment
             'WHATSAPP_PROVIDER' => 'mock', // 'mock', 'cloud_api', 'meta_graph'
             'WHATSAPP_PHONE_NUMBER_ID' => '',
             'WHATSAPP_ACCESS_TOKEN' => '',
+            'WHATSAPP_APP_SECRET' => getenv('WHATSAPP_APP_SECRET') ?: '',
+            'WHATSAPP_WEBHOOK_VERIFY_TOKEN' => getenv('WHATSAPP_WEBHOOK_VERIFY_TOKEN') ?: '',
             'WHATSAPP_TEMPLATE_NAME' => 'location_share_alert',
             'WHATSAPP_TEMPLATE_LANG' => 'en_US',
             'WHATSAPP_TEST_MODE' => 'true',

@@ -22,6 +22,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
     exit;
 }
 
+require_once __DIR__ . '/middleware/AuthMiddleware.php';
+require_once __DIR__ . '/repositories/EmergencyContactRepository.php';
 require_once __DIR__ . '/repository.php';
 
 $repository = new EmergencySessionRepository();
@@ -46,15 +48,18 @@ try {
                 exit;
             }
 
+            // Require authenticated session before creating safety sessions or dispatching notifications
+            $user = AuthMiddleware::authenticate();
+
             $sessionType = strtoupper((string)($jsonBody['session_type'] ?? 'SOS'));
             if (!in_array($sessionType, ['SOS', 'LOCATION_SHARE', 'JOURNEY'], true)) {
                 $sessionType = 'SOS';
             }
 
-            // Cryptographically secure identifiers
+            // Cryptographically secure identifiers bound strictly to authenticated user
             $sessionId = 'sess_' . bin2hex(random_bytes(16));
-            $authSecret = bin2hex(random_bytes(32)); // Secret owned strictly by device to authorize updates
-            $userId = (string)($jsonBody['user_id'] ?? 'user_device_' . substr(bin2hex(random_bytes(6)), 0, 8));
+            $authSecret = bin2hex(random_bytes(32));
+            $userId = (string)$user['id'];
             $meta = isset($jsonBody['meta']) ? json_encode($jsonBody['meta']) : null;
 
             $created = $repository->createSession($sessionId, $userId, $sessionType, $authSecret, $meta);
@@ -78,27 +83,27 @@ try {
                 }
             }
 
-            // Generate cryptographically random tokens for each designated contact
-            // E.g. Mother, Father, Best Friend, Emergency Services
-            $contacts = $jsonBody['contacts'] ?? ['Emergency Contacts'];
-            if (!is_array($contacts) || empty($contacts)) {
-                $contacts = ['Emergency Contacts'];
-            }
+            // Generate share tokens ONLY for verified saved contacts owned by this authenticated user
+            $contactRepo = new EmergencyContactRepository();
+            $savedContacts = $contactRepo->getAllByUser($userId);
+            $requestedNames = is_array($jsonBody['contacts'] ?? null) ? array_map('strtolower', array_map('strval', $jsonBody['contacts'])) : [];
 
             $tokensList = [];
-            $expiryHours = ($sessionType === 'SOS') ? 24 : 12; // SOS links remain active 24h or until canceled
+            $expiryHours = ($sessionType === 'SOS') ? 24 : 12;
             $expiresAt = gmdate('Y-m-d H:i:s', time() + ($expiryHours * 3600));
 
             require_once __DIR__ . '/services/WhatsAppService.php';
             $whatsAppService = new WhatsAppService();
             $deliveryResults = [];
-            $userName = (string)($jsonBody['user_name'] ?? 'User');
+            $userName = (string)($user['name'] ?? 'Sakhi User');
 
-            foreach ($contacts as $contactName) {
-                $cleanName = htmlspecialchars(trim((string)$contactName), ENT_QUOTES, 'UTF-8');
+            foreach ($savedContacts as $savedContact) {
+                $cleanName = trim((string)($savedContact['name'] ?? ''));
                 if (empty($cleanName)) continue;
+                if (!empty($requestedNames) && !in_array(strtolower($cleanName), $requestedNames, true)) {
+                    continue;
+                }
 
-                // 256-bit cryptographically random token
                 $token = bin2hex(random_bytes(32));
                 $repository->createShareToken($token, $sessionId, $cleanName, 'WHATSAPP', $expiresAt);
                 $liveUrl = 'live.html?token=' . $token;
@@ -110,20 +115,21 @@ try {
                     'expires_at' => $expiresAt
                 ];
 
-                // Attempt WhatsApp delivery for named contact
-                $contactPhone = (string)($jsonBody['contact_phones'][$cleanName] ?? '+919822012345');
-                $waResult = $whatsAppService->sendLiveLocationLink(
-                    $sessionId,
-                    [
-                        'id' => 'c_' . substr(md5($cleanName), 0, 8),
-                        'name' => $cleanName,
-                        'phone_number' => $contactPhone
-                    ],
-                    $userName,
-                    $liveUrl,
-                    $sessionType
-                );
-                $deliveryResults[] = $waResult;
+                $contactPhone = (string)($savedContact['phone_number'] ?? '');
+                if (!empty($contactPhone)) {
+                    $waResult = $whatsAppService->sendLiveLocationLink(
+                        $sessionId,
+                        [
+                            'id' => $savedContact['id'],
+                            'name' => $cleanName,
+                            'phone_number' => $contactPhone
+                        ],
+                        $userName,
+                        $liveUrl,
+                        $sessionType
+                    );
+                    $deliveryResults[] = $waResult;
+                }
             }
 
             echo json_encode([
@@ -146,6 +152,7 @@ try {
                 exit;
             }
 
+            $user = AuthMiddleware::authenticate();
             $sessionId = (string)($jsonBody['session_id'] ?? '');
             $authSecret = (string)($jsonBody['auth_secret'] ?? '');
 
@@ -162,8 +169,8 @@ try {
                 exit;
             }
 
-            // Strictly verify ownership secret
-            if (!hash_equals($session['auth_secret'], $authSecret)) {
+            // Strictly verify both authenticated owner and ownership secret
+            if (($session['user_id'] ?? '') !== $user['id'] || !hash_equals($session['auth_secret'], $authSecret)) {
                 http_response_code(403);
                 echo json_encode(['success' => false, 'error' => 'UNAUTHORIZED_SECRET']);
                 exit;
@@ -182,6 +189,7 @@ try {
             break;
 
         case 'status':
+            $user = AuthMiddleware::authenticate();
             $sessionId = (string)($_GET['session_id'] ?? ($jsonBody['session_id'] ?? ''));
             if (empty($sessionId)) {
                 http_response_code(400);
@@ -193,6 +201,12 @@ try {
             if (!$session) {
                 http_response_code(404);
                 echo json_encode(['success' => false, 'error' => 'SESSION_NOT_FOUND']);
+                exit;
+            }
+
+            if (($session['user_id'] ?? '') !== $user['id']) {
+                http_response_code(403);
+                echo json_encode(['success' => false, 'error' => 'UNAUTHORIZED_SESSION']);
                 exit;
             }
 
@@ -210,10 +224,11 @@ try {
             break;
     }
 } catch (Throwable $e) {
+    error_log('[Sakhi Session API] ' . $e->getMessage());
     http_response_code(500);
     echo json_encode([
         'success' => false,
         'error' => 'SERVER_ERROR',
-        'message' => $e->getMessage()
+        'message' => 'An internal server error occurred.'
     ]);
 }

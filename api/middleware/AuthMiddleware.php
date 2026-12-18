@@ -81,11 +81,6 @@ class AuthMiddleware
             return trim($_SERVER['HTTP_X_SESSION_TOKEN']);
         }
 
-        // 3. Query string fallback for testing
-        if (!empty($_GET['auth_token'])) {
-            return trim((string)$_GET['auth_token']);
-        }
-
         return null;
     }
 }
